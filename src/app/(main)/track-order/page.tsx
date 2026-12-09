@@ -5,23 +5,7 @@ import { useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import { format } from "date-fns";
-import {
-  FiSearch,
-  FiPackage,
-  FiClock,
-  FiCheckCircle,
-  FiTruck,
-  FiShoppingBag,
-  FiAlertCircle,
-  FiPhone,
-  FiMapPin,
-  FiCreditCard,
-  FiXCircle,
-  FiUser,
-  FiArrowRight,
-  FiRefreshCw,
-  FiAlertTriangle,
-} from "react-icons/fi";
+import { FiSearch, FiPackage, FiClock, FiCheckCircle, FiTruck, FiAlertCircle, FiPhone, FiMapPin, FiCreditCard, FiXCircle, FiUser, FiRefreshCw, FiAlertTriangle } from "react-icons/fi";
 import { toast } from "react-hot-toast";
 import {
   useTrackOrderQuery,
@@ -90,7 +74,7 @@ function TrackOrderContent() {
   const initialPhoneParam = searchParams.get("phone") || "";
 
   const [orderInput, setOrderInput] = useState(initialOrderParam);
-  const [phoneInput, setPhoneInput] = useState(initialPhoneParam);
+  const [phoneInput] = useState(initialPhoneParam);
   const [activeOrderQuery, setActiveOrderQuery] = useState(initialOrderParam);
 
   // Cancellation modal state
@@ -366,10 +350,6 @@ function TrackOrderContent() {
                       {order.paymentStatus}
                     </span>
                   </span>
-                </div>
-                <div>
-                  <span className="text-gray-400 block">Delivery Type</span>
-                  <span className="font-bold text-gray-800 capitalize">{order.deliveryType}</span>
                 </div>
                 <div>
                   <span className="text-gray-400 block">Estimated Time</span>

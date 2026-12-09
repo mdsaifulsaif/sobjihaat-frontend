@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState } from 'react';
-import { FiSearch, FiMail, FiPhone, FiMapPin, FiEdit2, FiTrash2, FiEye, FiUserPlus } from 'react-icons/fi';
+import { useState } from 'react';
+import { FiSearch, FiMail, FiPhone, FiEdit2, FiTrash2, FiEye, FiUserPlus } from 'react-icons/fi';
 
 // Demo customers
 const customersData = [

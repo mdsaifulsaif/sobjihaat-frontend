@@ -14,43 +14,11 @@ import "swiper/css";
 import "swiper/css/navigation";
 import "swiper/css/grid";
 import SectionHeader from "../shared/SectionHeader";
-import SectionHeading from "../shared/SectionHeading";
 import { BiLeaf } from "react-icons/bi";
 
 /* =========================================================================
    Brand color: --color-primary: #619d23
    ========================================================================= */
-
-const StarBadgeIcon = () => (
-  <svg width="13" height="13" viewBox="0 0 24 24" fill="none">
-    <circle cx="12" cy="12" r="10" fill="var(--color-primary)" />
-    <path
-      d="M12 6.5l1.6 3.3 3.6.5-2.6 2.6.6 3.6-3.2-1.7-3.2 1.7.6-3.6-2.6-2.6 3.6-.5L12 6.5Z"
-      fill="#fff"
-    />
-  </svg>
-);
-
-const ArrowRightIcon: React.FC<{ size?: number }> = ({ size = 14 }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-    <path
-      d="M5 12h14M13 6l6 6-6 6"
-      stroke="var(--color-primary)"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-  </svg>
-);
-
-const GridIcon = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-    <rect x="4" y="4" width="7" height="7" rx="1.5" fill="var(--color-primary)" />
-    <rect x="13" y="4" width="7" height="7" rx="1.5" fill="var(--color-primary)" />
-    <rect x="4" y="13" width="7" height="7" rx="1.5" fill="var(--color-primary)" />
-    <rect x="13" y="13" width="7" height="7" rx="1.5" fill="var(--color-primary)" />
-  </svg>
-);
 
 /* ---------------------------------------------------------------------------
    Skeleton Loader

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo } from "react";
+import { useMemo } from "react";
 import Link from "next/link";
 import {
   FiCheckCircle,
@@ -82,13 +82,6 @@ export default function SmartUpsellNudge({
         );
       })
       .sort((a: any, b: any) => a.minPurchase - b.minPurchase);
-
-    // Highest threshold for progress bar scale
-    const highestCoupon = validCoupons[validCoupons.length - 1];
-    const maxTarget = Math.max(
-      freeShippingTarget,
-      highestCoupon ? Number(highestCoupon.minPurchase) : freeShippingTarget
-    );
 
     // ✅ Free shipping is unlocked only if subtotal reached target, or explicit coupon/offer is applied
     const isFreeShippingUnlocked =

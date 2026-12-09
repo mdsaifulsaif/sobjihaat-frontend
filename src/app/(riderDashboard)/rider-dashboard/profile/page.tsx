@@ -5,26 +5,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useState } from 'react';
-import {
-  FiMapPin,
-  FiTruck,
-  FiStar,
-  FiDollarSign,
-  FiClock,
-  FiEdit2,
-  FiRefreshCw,
-  FiUser,
-  FiPhone,
-  FiCreditCard,
-  FiCheckCircle,
-  FiAlertCircle,
-  FiChevronRight,
-  FiHome,
-  FiMail,
-  FiCalendar,
-  FiAward,
-  FiActivity,
-} from 'react-icons/fi';
+import { FiMapPin, FiTruck, FiStar, FiDollarSign, FiClock, FiRefreshCw, FiUser, FiPhone, FiCreditCard, FiCheckCircle, FiAlertCircle, FiChevronRight, FiHome, FiCalendar, FiActivity } from 'react-icons/fi';
 import { useGetMyRiderProfileQuery } from '@/redux/api/riderApi';
 import { useUpdateRiderStatusMutation } from '@/redux/api/riderApi';
 

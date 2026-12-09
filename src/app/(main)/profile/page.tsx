@@ -3,22 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useGetMeQuery, useUpdateProfileMutation } from '@/redux/api/authApi';
 import { useGetAllAreasQuery } from '@/redux/api/areaApi';
-import { 
-  FiUser, 
-  FiPhone, 
-  FiMapPin, 
-  FiCamera, 
-  FiSave, 
-  FiArrowLeft, 
-  FiMail, 
-  FiCheckCircle, 
-  FiShield, 
-  FiCalendar, 
-  FiTruck,
-  FiActivity,
-  FiShoppingBag,
-  FiChevronDown
-} from 'react-icons/fi';
+import { FiUser, FiPhone, FiMapPin, FiCamera, FiSave, FiArrowLeft, FiMail, FiCheckCircle, FiShield, FiCalendar, FiTruck, FiShoppingBag, FiChevronDown } from 'react-icons/fi';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { toast } from 'react-hot-toast';

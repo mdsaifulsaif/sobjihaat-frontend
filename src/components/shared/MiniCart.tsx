@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo } from 'react';
+import { useMemo } from 'react';
 import { FiTrash2, FiShoppingBag, FiInfo, FiChevronsRight } from 'react-icons/fi';
 import { useAppDispatch, useAppSelector } from '@/redux';
 import { useGetShippingConfigQuery } from '@/redux/api/shippingApi';

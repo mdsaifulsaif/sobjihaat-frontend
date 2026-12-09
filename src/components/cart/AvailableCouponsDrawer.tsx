@@ -1,16 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
-import {
-  FiTag,
-  FiX,
-  FiCheck,
-  FiCopy,
-  FiClock,
-  FiAlertCircle,
-  FiShoppingBag,
-  FiArrowRight,
-} from "react-icons/fi";
+import { useState } from "react";
+import { FiTag, FiX, FiCheck, FiCopy, FiClock, FiAlertCircle } from "react-icons/fi";
 import { useGetAvailableCouponsQuery } from "@/redux/api/couponApi";
 import { useSession } from "next-auth/react";
 import toast from "react-hot-toast";

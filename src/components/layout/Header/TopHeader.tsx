@@ -3,7 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { useDispatch } from "react-redux";
-import { FiPhone, FiMail, FiMapPin, FiTwitter, FiFacebook, FiInstagram, FiLinkedin } from 'react-icons/fi';
+import { FiPhone, FiTwitter, FiFacebook, FiInstagram, FiLinkedin } from 'react-icons/fi';
 import { BsWhatsapp } from 'react-icons/bs';
 import { openComplainModal } from '@/redux/slices/uiSlice';
 

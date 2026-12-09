@@ -1,17 +1,13 @@
 
 
 import { Hero, HomeCategory, PromotionalBanners } from '@/components/home';
-import AppDownloadPromo from '@/components/home/Appdownloadpromo';
 import ComboProducts from '@/components/home/ComboProducts';
 import SubscriptionPackages from '@/components/home/SubscriptionPackages';
-import DeliveryBanner from '@/components/home/DeliveryBanner';
 import DeliveryCharges from '@/components/home/DeliveryCharges';
 import DeliveryCoverage from '@/components/home/Deliverycoverage';
-import Faq from '@/components/home/Faq';
 import FeaturedProducts from '@/components/home/FeaturedProducts';
 import ReadyToCookProducts from '@/components/home/ReadyToCookProducts';
 import HappyCustomers from '@/components/home/Happycustomers';
-import OurCommitment from '@/components/home/Ourcommitment';
 import TrustedBrands from '@/components/home/Trustedbrands';
 import { serverFetch } from '@/services/api';
 
@@ -52,13 +48,9 @@ export default async function Home() {
       <TrustedBrands initialBrands={brandsData?.data} />
       <SubscriptionPackages initialPackages={subscriptionPackagesData?.data || []} />
 
-      {/* <DeliveryBanner /> */}
       <DeliveryCharges initialData={shippingData?.data} />
-      {/* <OurCommitment /> */}
       <HappyCustomers initialReviews={reviewsData?.data} />
-      {/* <AppDownloadPromo /> */}
       <DeliveryCoverage areas={areasData?.data || []} />
-      {/* <Faq /> */}
     </>
   );
 }

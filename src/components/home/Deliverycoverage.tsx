@@ -339,7 +339,6 @@ const DeliveryCoverage: React.FC<DeliveryCoverageProps> = ({ areas = [] }) => {
     });
   }, [areas]);
 
-  const activeZones = zones.filter((z) => z.status === 'active');
 
   return (
     <section className="py-6 sm:py-8 bg-white">

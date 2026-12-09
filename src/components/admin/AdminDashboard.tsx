@@ -2,25 +2,9 @@
 
 "use client";
 
-import React, { useState } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
-import {
-  FiTruck,
-  FiDollarSign,
-  FiPackage,
-  FiClock,
-  FiArrowRight,
-  FiTrendingUp,
-  FiMapPin,
-  FiCheckCircle,
-  FiAlertCircle,
-  FiRefreshCw,
-  FiCalendar,
-  FiUser,
-  FiStar,
-  FiCreditCard,
-  FiPhone,
-} from 'react-icons/fi';
+import { FiTruck, FiDollarSign, FiPackage, FiClock, FiArrowRight, FiTrendingUp, FiMapPin, FiRefreshCw, FiCalendar, FiStar, FiPhone } from 'react-icons/fi';
 import { useGetDashboardOverviewQuery } from '@/redux/api/dashboardApi';
 
 type RangeType = 'today' | 'weekly' | 'monthly' | 'yearly' | 'all';

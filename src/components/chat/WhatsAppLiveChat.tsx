@@ -50,7 +50,7 @@ export default function WhatsAppLiveChat() {
   }, []);
 
   // Poll messages every 3.5s when open, or every 15s when closed to update unread badge
-  const { data: chatData, isLoading } = useGetChatMessagesQuery(sessionId, {
+  const { data: chatData } = useGetChatMessagesQuery(sessionId, {
     skip: !sessionId,
     pollingInterval: isOpen ? 3500 : 15000,
   });

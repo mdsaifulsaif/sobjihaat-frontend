@@ -1,19 +1,3 @@
-// import { baseApi } from "./baseApi";
-
-// export const shippingApi = baseApi.injectEndpoints({
-//     endpoints: (builder) => ({
-//         // Zones
-//         getZones: builder.query({
-//             query: () => '/shipping/local',
-//             providesTags: ['Shipping'],
-//         }),
-
-//     }),
-// });
-
-// export const {
-//     useGetZonesQuery,
-// } = shippingApi;
 
 import { baseApi } from "./baseApi";
 
@@ -25,8 +9,8 @@ interface ShippingPreviewResponse {
   };
 }
 
+// ✅ শুধু local delivery — deliveryType পাঠানোর দরকার নেই
 interface ShippingPreviewArgs {
-  deliveryType: "local" | "nationwide";
   subtotal: number;
 }
 
@@ -38,7 +22,7 @@ export const shippingApi = baseApi.injectEndpoints({
       providesTags: ["Shipping"],
     }),
 
-    // ✅ Get Active Shipping Config by type (e.g. local or nationwide)
+    // ✅ Active local shipping config
     getShippingConfig: builder.query<{
       success: boolean;
       data: {
@@ -57,8 +41,7 @@ export const shippingApi = baseApi.injectEndpoints({
       ShippingPreviewResponse,
       ShippingPreviewArgs
     >({
-      query: ({ deliveryType, subtotal }) =>
-        `/shipping/preview?deliveryType=${deliveryType}&subtotal=${subtotal}`,
+      query: ({ subtotal }) => `/shipping/preview?subtotal=${subtotal}`,
       providesTags: ["Shipping"],
     }),
   }),

@@ -4,26 +4,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import {
-  FiHome,
-  FiUsers,
-  FiShoppingCart,
-  FiLogOut,
-  FiMenu,
-  FiX,
-  FiBell,
-  FiSearch,
-  FiChevronDown,
-  FiCreditCard,
-  FiTruck,
-  FiDollarSign,
-  FiClock,
-  FiMapPin,
-  FiPackage,
-  FiPower,
-  FiGlobe,
-  FiExternalLink,
-} from "react-icons/fi";
+import { FiHome, FiUsers, FiShoppingCart, FiLogOut, FiMenu, FiX, FiBell, FiSearch, FiChevronDown, FiCreditCard, FiTruck, FiDollarSign, FiClock, FiMapPin, FiPackage, FiGlobe, FiExternalLink } from "react-icons/fi";
 import { useSocket } from "@/lib/socket";
 import { useGetMyRiderProfileQuery, useUpdateRiderStatusMutation } from "@/redux/api/riderApi";
 import { toast } from "react-hot-toast";
@@ -92,7 +73,6 @@ const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
   const notificationRef = useRef<HTMLDivElement>(null);
 
   const {
-    isConnected,
     notifications,
     unreadCount,
     riderAreas,

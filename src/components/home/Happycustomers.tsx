@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
-import { useRouter } from "next/navigation";
 import SectionHeader from '../shared/SectionHeader';
 import { BiLeaf } from 'react-icons/bi';
 
@@ -114,20 +113,6 @@ const mapReviewToTestimonial = (
 /* ---------------------------------------------------------------------------
    UI Icons: Heart, Quote, Verified Check
 --------------------------------------------------------------------------- */
-
-const HeartIcon: React.FC<{ size?: number; filled?: boolean }> = ({
-  size = 14,
-  filled = true,
-}) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-    <path
-      d="M12 20.3S3.5 15.3 3.5 9.4A4.9 4.9 0 0 1 12 6.3a4.9 4.9 0 0 1 8.5 3.1c0 5.9-8.5 10.9-8.5 10.9Z"
-      fill={filled ? 'var(--color-primary)' : 'none'}
-      stroke="var(--color-primary)"
-      strokeWidth={filled ? 0 : 1.8}
-    />
-  </svg>
-);
 
 const QuoteIcon = () => (
   <svg width="22" height="18" viewBox="0 0 32 24" fill="none">
@@ -245,7 +230,6 @@ const TestimonialSkeleton = () => (
 export default function HappyCustomers({ initialReviews = [] }: HappyCustomersProps) {
   const [isMounted, setIsMounted] = useState(false);
 
-  const router = useRouter();
 
   useEffect(() => {
     setIsMounted(true);

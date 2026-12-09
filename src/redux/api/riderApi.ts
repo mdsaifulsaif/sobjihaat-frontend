@@ -86,13 +86,6 @@ export const riderApi = baseApi.injectEndpoints({
     }),
 
     // ==================== ADMIN RIDER MANAGEMENT ====================
-    getAllRiders: builder.query({
-      query: (params = {}) => ({
-        url: '/admin/rider/all',
-        params,
-      }),
-      providesTags: ['Riders'],
-    }),
 
     getRiderById: builder.query({
       query: (id) => `/rider/admin/${id}`,
@@ -130,7 +123,6 @@ export const {
   useUpdateRiderStatusMutation,
   useUpdateRiderLocationMutation,
 
-  useGetAllRidersQuery,
   useGetRiderByIdQuery,
   useUpdateRiderAssignedAreasMutation,
   useToggleRiderActiveStatusMutation,

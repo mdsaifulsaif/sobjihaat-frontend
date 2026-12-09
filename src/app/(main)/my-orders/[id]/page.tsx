@@ -1,27 +1,12 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import { useGetMyOrderByIdQuery, useCancelOrderMutation } from "@/redux/api/orderApi";
 import { format } from "date-fns";
-import {
-  FiArrowLeft,
-  FiMapPin,
-  FiPhone,
-  FiPackage,
-  FiClock,
-  FiCheckCircle,
-  FiTruck,
-  FiShoppingBag,
-  FiAlertCircle,
-  FiCreditCard,
-  FiUser,
-  FiXCircle,
-  FiRefreshCw,
-  FiAlertTriangle,
-} from "react-icons/fi";
+import { FiArrowLeft, FiMapPin, FiPhone, FiPackage, FiClock, FiCheckCircle, FiTruck, FiAlertCircle, FiCreditCard, FiUser, FiXCircle, FiAlertTriangle } from "react-icons/fi";
 import { toast } from "react-hot-toast";
 import { useSocket } from "@/lib/socket";
 

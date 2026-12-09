@@ -1,22 +1,9 @@
 "use client";
 
-import React, { useState } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { useParams } from 'next/navigation';
-import {
-    FiCalendar,
-    FiUser,
-    FiMessageSquare,
-    FiChevronRight,
-    FiFacebook,
-    FiTwitter,
-    FiLinkedin,
-    FiInstagram,
-    FiSearch,
-    FiCornerDownRight,
-    FiClock
-} from 'react-icons/fi';
+import { FiCalendar, FiUser, FiChevronRight, FiFacebook, FiTwitter, FiLinkedin, FiSearch, FiCornerDownRight, FiClock } from 'react-icons/fi';
 
 const blogPosts = [
     {
@@ -106,7 +93,6 @@ const recentPosts = [
 ];
 
 export default function BlogPostPage() {
-    const { id } = useParams();
     const post = blogPosts[0];
     const [commentText, setCommentText] = useState('');
 

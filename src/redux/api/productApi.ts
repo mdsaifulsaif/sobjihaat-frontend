@@ -63,10 +63,6 @@ export const productApi = baseApi.injectEndpoints({
       query: (id) => `/products/${id}`,
       providesTags: (result, error, id) => [{ type: "Products", id }],
     }),
-    getProductStats: builder.query({
-      query: () => "/products/admin/stats",
-      providesTags: ["Products"],
-    }),
     createProduct: builder.mutation({
       query: (data) => ({
         url: "/products/create-product",
@@ -95,33 +91,6 @@ export const productApi = baseApi.injectEndpoints({
       }),
       invalidatesTags: ["Products"],
     }),
-    updateStock: builder.mutation({
-      query: ({ id, quantity }) => ({
-        url: `/products/${id}/stock`,
-        method: "PATCH",
-        body: { quantity },
-      }),
-      invalidatesTags: (result, error, { id }) => [
-        "Products",
-        { type: "Products", id },
-      ],
-    }),
-    bulkUpdateStatus: builder.mutation({
-      query: (data) => ({
-        url: "/products/admin/bulk-status",
-        method: "PATCH",
-        body: data,
-      }),
-      invalidatesTags: ["Products"],
-    }),
-    bulkDelete: builder.mutation({
-      query: (data) => ({
-        url: "/products/admin/bulk-delete",
-        method: "DELETE",
-        body: data,
-      }),
-      invalidatesTags: ["Products"],
-    }),
     getFeaturedProdcut: builder.query({
       query: (params = {}) => ({
         url: "/products/featured",
@@ -144,13 +113,9 @@ export const {
   useGetProductsQuery,
   useGetProductsByCategorySlugQuery,
   useGetProductByIdQuery,
-  useGetProductStatsQuery,
   useCreateProductMutation,
   useUpdateProductMutation,
   useDeleteProductMutation,
-  useUpdateStockMutation,
-  useBulkUpdateStatusMutation,
-  useBulkDeleteMutation,
   useGetFeaturedProdcutQuery,
   useGetRelatedProductsQuery,
 } = productApi;

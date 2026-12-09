@@ -63,7 +63,6 @@ const CategoryPageClient: React.FC<CategoryPageClientProps> = ({ slug }) => {
     setSelectedProduct(null);
   };
 
-  const categoryName = products[0]?.categoryDetails?.name || slug;
 
   return (
     <>

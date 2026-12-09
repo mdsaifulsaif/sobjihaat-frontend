@@ -1,9 +1,9 @@
 "use client";
 
-import React, { Suspense } from 'react';
+import { Suspense } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { FiCheckCircle, FiPackage, FiArrowRight, FiShoppingBag } from 'react-icons/fi';
+import { FiCheckCircle, FiPackage, FiShoppingBag } from 'react-icons/fi';
 
 const SuccessContent = () => {
     const orderNumber = useSearchParams().get('order');

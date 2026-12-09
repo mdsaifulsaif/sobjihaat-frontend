@@ -7,26 +7,9 @@ import React, { useState, useMemo, useEffect, useRef } from 'react';
 import Image from 'next/image';
 import { useDispatch, useSelector } from 'react-redux';
 import { useRouter } from 'next/navigation';
-import {
-  FiX,
-  FiZap,
-  FiStar,
-  FiMessageCircle,
-  FiTruck,
-  FiCheckCircle,
-  FiAlertCircle,
-  FiSend,
-  FiPackage,
-  FiShoppingBag,
-  FiChevronLeft,
-  FiChevronRight,
-  FiChevronDown,
-  FiChevronUp,
-  FiHeart,
-  FiRepeat,
-} from 'react-icons/fi';
+import { FiX, FiZap, FiStar, FiMessageCircle, FiTruck, FiCheckCircle, FiAlertCircle, FiSend, FiPackage, FiShoppingBag, FiChevronLeft, FiChevronRight, FiChevronDown, FiChevronUp, FiHeart } from 'react-icons/fi';
 import { FaWhatsapp } from 'react-icons/fa';
-import { addToCart, increaseQuantity, decreaseQuantity } from '@/redux/slices/cartSlice';
+import { addToCart, decreaseQuantity } from '@/redux/slices/cartSlice';
 import { toggleWishlist } from '@/redux/slices/wishlistSlice';
 import { useCreateReviewMutation, useGetProductReviewsQuery } from '@/redux/api/reviewApi';
 import { useGetRelatedProductsQuery, useGetProductByIdQuery } from '@/redux/api/productApi';

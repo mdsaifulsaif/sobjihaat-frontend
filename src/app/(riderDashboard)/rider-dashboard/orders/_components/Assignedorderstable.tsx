@@ -369,7 +369,8 @@ const AssignedOrdersTable = () => {
                           )}
 
                           {/* Doorstep Return / Failed Delivery Report (Rider cannot Cancel) */}
-                          {(isOutForDelivery || order.status === "assigned" || isDelivered) && !isTerminal && (
+                          {/* ✅ delivered order return করা যাবে না (backend ও block করে) */}
+                          {(isOutForDelivery || order.status === "assigned") && !isTerminal && !isDelivered && (
                             <button
                               onClick={() => {
                                 if (!isOnline) {

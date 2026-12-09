@@ -37,7 +37,12 @@ export default function WhatsAppLiveChat() {
     if (typeof window !== 'undefined') {
       let stored = localStorage.getItem('sobjihaat_chat_session');
       if (!stored) {
-        stored = 'sb_' + Math.random().toString(36).substring(2, 9) + '_' + Date.now();
+        // ✅ আন্দাজ করা যায় না এমন ID (আগে Math.random 7 অক্ষর)
+        stored =
+          'sb_' +
+          Array.from(window.crypto.getRandomValues(new Uint8Array(16)), (b) =>
+            b.toString(16).padStart(2, '0'),
+          ).join('');
         localStorage.setItem('sobjihaat_chat_session', stored);
       }
       setSessionId(stored);

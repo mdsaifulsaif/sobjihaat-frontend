@@ -924,6 +924,10 @@ import { useSession } from "next-auth/react";
 import { useAppDispatch, useAppSelector } from "@/redux";
 import { clearCart, setPlacingOrder } from "@/redux/slices/cartSlice";
 import { useCreateOrderMutation } from "@/redux/api/orderApi";
+import {
+  useGetPaymentConfigQuery,
+  useInitOnlinePaymentMutation,
+} from "@/redux/api/paymentApi";
 import { useGetAllAreasQuery } from "@/redux/api/areaApi";
 import { useGetShippingPreviewQuery } from "@/redux/api/shippingApi";
 import { useApplyCouponMutation } from "@/redux/api/couponApi";
@@ -1030,6 +1034,11 @@ const CheckoutContent = () => {
   const searchParams = useSearchParams();
   const dispatch = useAppDispatch();
   const [createOrder, { isLoading: isPlacingOrder }] = useCreateOrderMutation();
+  // ✅ Online payment (SSLCommerz) — backend এ চালু থাকলেই option দেখাবে
+  const { data: paymentConfigRes } = useGetPaymentConfigQuery(undefined);
+  const onlinePaymentEnabled = Boolean(paymentConfigRes?.data?.onlineEnabled);
+  const [initOnlinePayment] = useInitOnlinePaymentMutation();
+  const redirectingRef = React.useRef(false);
   const [applyCouponMutation, { isLoading: isApplyingCoupon }] = useApplyCouponMutation();
 
   const { data: areasResponse, isLoading: isLoadingAreas } =
@@ -1323,12 +1332,38 @@ console.log("shippingPreview:", shippingPreview, "error:", shippingError);
       }
     }
 
+    if (orderData.paymentMethod === "online" && !onlinePaymentEnabled) {
+      orderData.paymentMethod = "cod";
+    }
+
     dispatch(setPlacingOrder(true));
     try {
-      await createOrder(orderData).unwrap();
+      const res: any = await createOrder(orderData).unwrap();
+      const created = res?.data;
+      const orderRef = encodeURIComponent(created?.orderNumber || "");
+
+      if (orderData.paymentMethod === "online" && created?._id) {
+        try {
+          const pay: any = await initOnlinePayment(created._id).unwrap();
+          redirectingRef.current = true;
+          dispatch(clearCart());
+          toast.success("Payment page এ নিয়ে যাওয়া হচ্ছে...");
+          window.location.assign(pay.data.gatewayUrl);
+          return;
+        } catch (payErr: any) {
+          // order হয়ে গেছে কিন্তু gateway খোলেনি — payment page থেকে আবার চেষ্টা করা যাবে
+          redirectingRef.current = true;
+          dispatch(clearCart());
+          toast.error(payErr?.data?.message || "Payment শুরু করা যায়নি, আবার চেষ্টা করুন");
+          router.push(`/payment/fail?order=${orderRef}`);
+          return;
+        }
+      }
+
+      redirectingRef.current = true;
       dispatch(clearCart());
       toast.success("Order placed successfully! 🛍️", { duration: 5000 });
-      router.push("/checkout/success");
+      router.push(`/checkout/success?order=${orderRef}`);
     } catch (err: any) {
       toast.error(
         err?.data?.message || "Failed to place order. Please try again.",
@@ -1341,7 +1376,11 @@ console.log("shippingPreview:", shippingPreview, "error:", shippingError);
   useEffect(() => {
     if (status === "unauthenticated") {
       router.push("/login?redirect=/checkout");
-    } else if (status === "authenticated" && (!items || items.length === 0)) {
+    } else if (
+      status === "authenticated" &&
+      (!items || items.length === 0) &&
+      !redirectingRef.current
+    ) {
       router.push("/cart");
     }
   }, [status, items, router]);
@@ -2014,13 +2053,37 @@ console.log("shippingPreview:", shippingPreview, "error:", shippingError);
               </h2>
             </div>
 
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-[var(--color-primary)]/30 bg-[var(--color-primary)]/10 text-[var(--color-primary)] text-xs sm:text-sm font-semibold shrink-0">
-              <div className="w-4 h-4 rounded-full bg-[var(--color-primary)] text-white flex items-center justify-center shrink-0">
-                <FiCheck size={10} strokeWidth={3} />
-              </div>
-              <span>Cash on Delivery</span>
+            <div className="flex flex-wrap items-center justify-end gap-2">
+              {[
+                { value: "cod", label: "Cash on Delivery" },
+                ...(onlinePaymentEnabled
+                  ? [{ value: "online", label: "Online (bKash / Nagad / Card)" }]
+                  : []),
+              ].map((m) => {
+                const active = (formData.paymentMethod || "cod") === m.value;
+                return (
+                  <button
+                    key={m.value}
+                    type="button"
+                    onClick={() => setFormData((p: any) => ({ ...p, paymentMethod: m.value }))}
+                    className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border text-xs sm:text-sm font-semibold shrink-0 transition-all ${
+                      active
+                        ? "border-[var(--color-primary)]/30 bg-[var(--color-primary)]/10 text-[var(--color-primary)]"
+                        : "border-gray-200 bg-white text-[var(--color-text-secondary)] hover:border-[var(--color-primary)]/40"
+                    }`}
+                  >
+                    <span
+                      className={`w-4 h-4 rounded-full flex items-center justify-center shrink-0 ${
+                        active ? "bg-[var(--color-primary)] text-white" : "border border-gray-300"
+                      }`}
+                    >
+                      {active && <FiCheck size={10} strokeWidth={3} />}
+                    </span>
+                    <span>{m.label}</span>
+                  </button>
+                );
+              })}
             </div>
-            <input type="hidden" name="paymentMethod" value="cod" />
           </div>
 
           {/* ===== MOBILE ONLY: 1-Line Clean Coupon Bar & Compact Bill Summary ===== */}

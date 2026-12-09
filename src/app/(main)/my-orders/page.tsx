@@ -276,6 +276,17 @@ const MyOrdersPage = () => {
                             </span>
                           </span>
                         </span>
+                        {ord.paymentMethod === "online" &&
+                          ord.paymentStatus === "unpaid" &&
+                          ord.status === "pending" && (
+                            <Link
+                              href={`/payment/pending?order=${encodeURIComponent(ord.orderNumber)}`}
+                              onClick={(e) => e.stopPropagation()}
+                              className="text-xs px-2.5 py-1 rounded-sm font-bold text-white bg-[var(--color-primary)] hover:opacity-90"
+                            >
+                              Pay Now
+                            </Link>
+                          )}
                       </div>
                     </div>
 

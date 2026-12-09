@@ -45,10 +45,18 @@ const Earnings = () => {
     },
     {
       title: 'Total Paid',
-      value: `৳${(profile?.totalEarnings || 0) - (profile?.pendingPayout || 0)}`,
+      // ✅ আগে totalEarnings - pendingPayout ছিল — pending request কেও paid দেখাতো
+      value: `৳${earnings?.summary?.totalPaid ?? profile?.totalPaid ?? 0}`,
       icon: FiCheckCircle,
       color: '#3B82F6',
       bgColor: 'rgba(59, 130, 246, 0.15)',
+    },
+    {
+      title: 'হাতে COD নগদ (জমা দিতে হবে)',
+      value: `৳${earnings?.summary?.cashInHand ?? profile?.cashInHand ?? 0}`,
+      icon: FiDollarSign,
+      color: '#F97316',
+      bgColor: 'rgba(249, 115, 22, 0.15)',
     },
     {
       title: 'Total Deliveries',
@@ -101,7 +109,7 @@ const Earnings = () => {
       </div>
 
       {/* Summary Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6">
         {summaryCards.map((card, index) => (
           <div
             key={index}

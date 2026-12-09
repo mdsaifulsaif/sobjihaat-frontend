@@ -1,10 +1,12 @@
 "use client";
 
-import React from 'react';
+import React, { Suspense } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { FiCheckCircle, FiPackage, FiArrowRight, FiShoppingBag } from 'react-icons/fi';
 
-const SuccessPage = () => {
+const SuccessContent = () => {
+    const orderNumber = useSearchParams().get('order');
     return (
         <div className="bg-gray-50/50 min-h-screen flex items-center justify-center py-20 px-4">
             <div className="max-w-md w-full bg-white rounded-md border border-gray-100 shadow-2xl shadow-gray-200/50 p-10 text-center animate-fadeIn">
@@ -27,7 +29,7 @@ const SuccessPage = () => {
                     </Link>
 
                     <Link
-                        href="/dashboard/user/orders"
+                        href="/my-orders"
                         className="w-full flex items-center justify-center gap-3 py-4 bg-white border border-gray-100 text-gray-700 rounded-md font-bold text-sm tracking-widest hover:border-[var(--color-primary)] hover:text-[var(--color-primary)] transition-all shadow-sm hover:scale-[1.02] active:scale-[0.98] group"
                     >
                         View My Orders
@@ -35,9 +37,15 @@ const SuccessPage = () => {
                     </Link>
                 </div>
 
-                <p className="mt-10 text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em]">
-                    Order Tracking ID: <span className="text-gray-900">MG-{Math.random().toString(36).substr(2, 9).toUpperCase()}</span>
-                </p>
+                {/* ✅ আগে Math.random দিয়ে নকল ID দেখাতো — এখন আসল order number */}
+                {orderNumber && (
+                    <p className="mt-10 text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em]">
+                        Order Number:{' '}
+                        <Link href={`/track-order?orderNumber=${encodeURIComponent(orderNumber)}`} className="text-gray-900 hover:text-[var(--color-primary)]">
+                            {orderNumber}
+                        </Link>
+                    </p>
+                )}
             </div>
 
             <style jsx>{`
@@ -59,5 +67,11 @@ const SuccessPage = () => {
         </div>
     );
 };
+
+const SuccessPage = () => (
+    <Suspense fallback={null}>
+        <SuccessContent />
+    </Suspense>
+);
 
 export default SuccessPage;

@@ -121,8 +121,8 @@ export default function RiderProfilePage() {
           <section>
             <Head n="01" title="Delivery details" />
             <Row label="Phone" value={rider.phone || '—'} />
-            <Row label="Vehicle" value={<span style={{ textTransform: 'capitalize' }}>{rider.vehicleType || '—'}</span>} />
-            <Row label="Vehicle number" value={rider.vehicleNumber || '—'} />
+            <Row label="Vehicle" value={<span style={{ textTransform: 'capitalize' }}>{rider.vehicleType?.replace('_', ' ') || '—'}</span>} />
+            {rider.vehicleNumber && <Row label="Vehicle number" value={rider.vehicleNumber} />}
           </section>
 
           <section>

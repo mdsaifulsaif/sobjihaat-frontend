@@ -171,7 +171,7 @@ export default function OrderDetailView({ order, refetch, eyebrow = "Order detai
                   <div className="mm-cap">Your rider</div>
                   <div style={{ fontWeight: 600, fontSize: 16 }}>{order.assignedRider.fullName}</div>
                   <div className="mm-cap">
-                    {order.assignedRider.vehicleType || "Delivery bike"}
+                    {order.assignedRider.vehicleType?.replace("_", " ") || "Delivery rider"}
                     {order.assignedRider.vehicleNumber && ` · ${order.assignedRider.vehicleNumber}`}
                   </div>
                 </div>

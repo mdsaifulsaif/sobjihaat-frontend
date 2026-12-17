@@ -99,9 +99,9 @@ export const productApi = baseApi.injectEndpoints({
       providesTags: ["Products"],
     }),
     getRelatedProducts: builder.query({
-      query: (categoryId: string) => ({
+      query: ({ categoryId, productId }: { categoryId: string; productId?: string }) => ({
         url: "/products/related-products",
-        params: { categoryId },
+        params: { categoryId, productId },
       }),
       providesTags: ["Products"],
     }),

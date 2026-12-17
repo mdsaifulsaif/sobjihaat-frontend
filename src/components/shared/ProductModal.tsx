@@ -8,9 +8,9 @@ import toast from "react-hot-toast";
 import { useAppDispatch, useAppSelector } from "@/redux";
 import { addToCart, decreaseQuantity } from "@/redux/slices/cartSlice";
 import { toggleWishlist } from "@/redux/slices/wishlistSlice";
-import { useCreateReviewMutation, useGetProductReviewsQuery } from "@/redux/api/reviewApi";
+import { useCreateReviewMutation, useGetProductReviewsQuery, useGetReviewEligibilityQuery } from "@/redux/api/reviewApi";
 import { useGetProductByIdQuery, useGetRelatedProductsQuery } from "@/redux/api/productApi";
-import ProductCard from "@/components/shared/ProductCard";
+import ProductSlider from "@/components/shared/ProductSlider";
 
 interface Variant {
   _id: string;
@@ -128,6 +128,11 @@ const ProductModal: React.FC<ProductModalProps> = ({ product: initialProduct, on
   const totalReviews: number = (reviewsRes as any)?.meta?.total ?? product.numReviews ?? 0;
   const averageRating = Number((reviewsRes as any)?.meta?.averageRating) || Number(product.rating) || 0;
   const [createReview, { isLoading: submitting }] = useCreateReviewMutation();
+  // review শুধু সেই customer দিতে পারে যার order এ এই product delivered হয়েছে
+  const { data: eligibilityRes, isFetching: checkingEligibility } = useGetReviewEligibilityQuery(product._id, {
+    skip: !session || !product._id || tab !== "reviews",
+  });
+  const eligibility = eligibilityRes?.data;
 
   const categoryId =
     product.categoryDetails?._id ||
@@ -136,8 +141,8 @@ const ProductModal: React.FC<ProductModalProps> = ({ product: initialProduct, on
     (typeof product.categoryID === "string" ? product.categoryID : "");
   const categoryName = product.categoryDetails?.name || product.categoryID?.name || full?.categoryID?.name || "";
 
-  const { data: relatedRes } = useGetRelatedProductsQuery(categoryId, { skip: !categoryId });
-  const related: Product[] = ((relatedRes as any)?.data || []).filter((p: Product) => p._id !== product._id).slice(0, 4);
+  const { data: relatedRes } = useGetRelatedProductsQuery({ categoryId, productId: product._id }, { skip: !categoryId });
+  const related: Product[] = ((relatedRes as any)?.data || []).filter((p: Product) => p._id !== product._id);
 
   const variants = product.variants || [];
   const variant = variants.find((v) => v._id === variantId) || null;
@@ -231,6 +236,7 @@ const ProductModal: React.FC<ProductModalProps> = ({ product: initialProduct, on
   const submitReview = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!session) return toast.error("Please log in to write a review");
+    if (!eligibility?.canReview) return;
     if (!reviewRating) return toast.error("Please choose a rating");
     if (!reviewComment.trim()) return toast.error("Please write a few words");
     try {
@@ -432,21 +438,38 @@ const ProductModal: React.FC<ProductModalProps> = ({ product: initialProduct, on
                   </div>
                 )}
               </div>
-              <form onSubmit={submitReview} style={{ flex: "1 1 280px", minWidth: 0 }}>
+              <div style={{ flex: "1 1 280px", minWidth: 0 }}>
                 <div style={{ fontWeight: 600, fontSize: 17 }}>Write a review</div>
-                <div role="radiogroup" aria-label="Your rating" style={{ display: "flex", gap: 4, margin: "10px 0" }}>
-                  {[1, 2, 3, 4, 5].map((n) => (
-                    <button key={n} type="button" role="radio" aria-checked={reviewRating === n} aria-label={`${n} star${n > 1 ? "s" : ""}`} onClick={() => setReviewRating(n)} style={{ border: 0, background: "none", padding: 2, cursor: "pointer" }}>
-                      <svg width="26" height="26" viewBox="0 0 24 24" fill={n <= reviewRating ? "var(--mm-ink)" : "var(--mm-input)"} aria-hidden="true"><path d="m12 2 3 6.5 7 .8-5.2 4.8 1.4 7L12 17.5 5.8 21l1.4-7L2 9.3l7-.8L12 2z" /></svg>
+                {!session ? (
+                  <>
+                    <p style={{ margin: "8px 0 12px", color: "var(--mm-text-2)", lineHeight: 1.6 }}>Bought this product? Log in to share your review.</p>
+                    <button type="button" className="mm-btn mm-btn-l" style={{ minHeight: 44 }} onClick={() => { onClose(); router.push("/login"); }}>Log in</button>
+                  </>
+                ) : checkingEligibility && !eligibility ? (
+                  <p className="mm-cap" style={{ marginTop: 8 }}>Checking…</p>
+                ) : eligibility?.canReview ? (
+                  <form onSubmit={submitReview}>
+                    <div role="radiogroup" aria-label="Your rating" style={{ display: "flex", gap: 4, margin: "10px 0" }}>
+                      {[1, 2, 3, 4, 5].map((n) => (
+                        <button key={n} type="button" role="radio" aria-checked={reviewRating === n} aria-label={`${n} star${n > 1 ? "s" : ""}`} onClick={() => setReviewRating(n)} style={{ border: 0, background: "none", padding: 2, cursor: "pointer" }}>
+                          <svg width="26" height="26" viewBox="0 0 24 24" fill={n <= reviewRating ? "var(--mm-ink)" : "var(--mm-input)"} aria-hidden="true"><path d="m12 2 3 6.5 7 .8-5.2 4.8 1.4 7L12 17.5 5.8 21l1.4-7L2 9.3l7-.8L12 2z" /></svg>
+                        </button>
+                      ))}
+                    </div>
+                    <label htmlFor="review-text" className="mm-sr">Your review</label>
+                    <textarea id="review-text" className="mm-field" rows={3} maxLength={2000} value={reviewComment} onChange={(e) => setReviewComment(e.target.value)} placeholder="How was the product?" />
+                    <button type="submit" className="mm-btn mm-btn-d" style={{ marginTop: 12, minHeight: 44 }} disabled={submitting}>
+                      {submitting ? "Sending…" : "Submit review"}
                     </button>
-                  ))}
-                </div>
-                <label htmlFor="review-text" className="mm-sr">Your review</label>
-                <textarea id="review-text" className="mm-field" rows={3} maxLength={2000} value={reviewComment} onChange={(e) => setReviewComment(e.target.value)} placeholder={session ? "How was the product?" : "Log in to write a review"} />
-                <button type="submit" className="mm-btn mm-btn-d" style={{ marginTop: 12, minHeight: 44 }} disabled={submitting}>
-                  {submitting ? "Sending…" : "Submit review"}
-                </button>
-              </form>
+                  </form>
+                ) : (
+                  <p style={{ margin: "8px 0 0", color: "var(--mm-text-2)", lineHeight: 1.6 }}>
+                    {eligibility?.reason === "already_reviewed"
+                      ? "You have already reviewed this product. Thank you!"
+                      : "Only customers who received this product can review it. You can write a review once your order is delivered."}
+                  </p>
+                )}
+              </div>
             </div>
           )}
         </div>
@@ -454,11 +477,7 @@ const ProductModal: React.FC<ProductModalProps> = ({ product: initialProduct, on
         {related.length > 0 && (
           <div style={{ background: "var(--mm-sand)", padding: "24px 40px 28px" }} className="max-md:!px-4">
             <div className="mm-serif" style={{ fontSize: 20, fontWeight: 600, marginBottom: 16 }}>Related products</div>
-            <div className="mm-related" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(180px, 1fr))", gap: 16 }}>
-              {related.map((p) => (
-                <ProductCard key={p._id} product={p} onQuickView={() => setProduct(p)} />
-              ))}
-            </div>
+            <ProductSlider products={related} onQuickView={setProduct} compact />
           </div>
         )}
       </div>

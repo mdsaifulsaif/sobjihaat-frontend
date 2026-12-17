@@ -7,6 +7,8 @@ import ComplainModal from "@/components/modals/ComplainModal";
 import WhatsAppLiveChat from "@/components/chat/WhatsAppLiveChat";
 import { StoreSettingsProvider } from "@/components/providers/StoreSettingsProvider";
 import { getStoreSettings } from "@/services/storeSettings";
+import OfferPopup, { type OfferPopupData } from "@/components/shared/OfferPopup";
+import { serverFetch } from "@/services/api";
 
 // Dashboard এ favicon দিলে সেটাই tab এ দেখায়
 export async function generateMetadata(): Promise<Metadata> {
@@ -15,7 +17,10 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function MainLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  const settings = await getStoreSettings();
+  const [settings, popupRes] = await Promise.all([
+    getStoreSettings(),
+    serverFetch<{ data?: OfferPopupData }>("/settings/popup", { tags: ["popup"] }),
+  ]);
   return (
     <StoreSettingsProvider value={settings}>
       <div className="mm-page" style={{ minHeight: "100vh" }}>
@@ -25,6 +30,7 @@ export default async function MainLayout({ children }: Readonly<{ children: Reac
         <FloatingCartButton />
         <ComplainModal />
         <WhatsAppLiveChat />
+        <OfferPopup popup={popupRes?.data ?? null} />
         <Footer />
       </div>
     </StoreSettingsProvider>

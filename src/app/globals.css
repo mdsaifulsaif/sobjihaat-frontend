@@ -875,14 +875,16 @@ input:focus-visible + .mm-rider-drop { outline: 2px solid var(--mm-green); outli
 }
 
 /* ===== Feature strip ===== */
-.mm-feat { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); border-top: 1px solid var(--mm-line); border-bottom: 1px solid var(--mm-line); }
+.mm-feat { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); border-top: 1px solid var(--mm-line); border-bottom: 1px solid var(--mm-line); }
 .mm-feat li { padding: 20px 24px; border-right: 1px solid var(--mm-line); }
 .mm-feat li:last-child { border-right: 0; }
 .mm-feat-t { font-size: 20px; font-weight: 600; }
 .mm-feat-s { margin-top: 2px; }
 @media (max-width: 640px) {
-  .mm-feat { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; border: 0; }
-  .mm-feat li { padding: 12px 14px; border: 0; border-radius: var(--mm-r); background: var(--mm-sand); }
+  /* desktop এর মতোই এক সারি — mobile এ পাশে swipe করে দেখা যায় */
+  .mm-feat { grid-auto-columns: minmax(168px, 46%); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .mm-feat::-webkit-scrollbar { display: none; }
+  .mm-feat li { padding: 14px 16px; scroll-snap-align: start; }
   .mm-feat-t { font-size: 16px; line-height: 1.25; }
-  .mm-feat-s { font-size: 12px; line-height: 1.35; margin-top: 4px; }
+  .mm-feat-s { font-size: 12px; line-height: 1.35; }
 }

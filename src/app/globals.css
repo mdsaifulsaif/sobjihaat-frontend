@@ -893,7 +893,7 @@ input:focus-visible + .mm-rider-drop { outline: 2px solid var(--mm-green); outli
   .mm-feat-wrap { overflow-x: auto; }
 }
 
-/* ===== Home product সারি — desktop এ এক লাইন slider, mobile এ 2 কলাম grid ===== */
+/* ===== Home product সারি — desktop এ এক লাইন slider (arrow চাপলে সরে), mobile এ 2 কলাম grid ===== */
 .mm-prow { position: relative; --per: 6; --gap: 20px; }
 .mm-prow-track { display: flex; gap: var(--gap); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 4px 0; }
 .mm-prow-track::-webkit-scrollbar { display: none; }

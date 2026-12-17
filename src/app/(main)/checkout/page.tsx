@@ -98,24 +98,15 @@ const CheckoutContent = () => {
       toast.error("Please enter a coupon code");
       return;
     }
-    const currentUserId =
-      (session?.user as any)?.id ||
-      (session?.user as any)?._id ||
-      undefined;
-
     try {
       const res: any = await applyCouponMutation({
         code,
         subtotal: totalPrice,
-        userID: currentUserId,
+        // দাম আর user server নিজে ঠিক করে (token আর DB থেকে)
         items: items.map((it) => ({
           productID: it.productID || it.id,
           variantID: it.variantID || undefined,
           quantity: it.quantity,
-          unitPrice: it.mrp || it.price,
-          salePrice: it.price,
-          totalPrice: it.price * it.quantity,
-          category: it.category,
         })),
       }).unwrap();
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { FiTag, FiX, FiCheck, FiCopy, FiClock, FiAlertCircle } from "react-icons/fi";
+import { FiTag, FiX, FiCheck, FiCopy } from "react-icons/fi";
 import { useGetAvailableCouponsQuery } from "@/redux/api/couponApi";
 import { useSession } from "next-auth/react";
 import toast from "react-hot-toast";
@@ -71,209 +71,111 @@ export default function AvailableCouponsDrawer({
   };
 
   return (
-    <div className="fixed inset-0 z-50 overflow-hidden bg-black/60 backdrop-blur-xs flex justify-end animate-in fade-in duration-200">
-      <div className="relative w-full max-w-md bg-white h-full shadow-2xl flex flex-col animate-in slide-in-from-right duration-300">
-        {/* Header */}
-        <div className="flex items-center justify-between px-6 py-5 border-b border-gray-100 bg-gradient-to-r from-emerald-50/70 to-white">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-primary-light text-[var(--color-primary)] flex items-center justify-center">
-              <FiTag size={20} />
-            </div>
-            <div>
-              <h3 className="text-lg font-extrabold text-gray-900">Available Coupons</h3>
-              <p className="text-xs text-gray-500">
-                {visibleCoupons.length} offer{visibleCoupons.length !== 1 ? "s" : ""} available for you
-              </p>
+    <div style={{ position: "fixed", inset: 0, zIndex: 140, color: "var(--mm-ink)" }}>
+      <div onClick={onClose} style={{ position: "absolute", inset: 0, background: "rgba(23,38,30,.45)" }} aria-hidden="true" />
+      <aside
+        role="dialog"
+        aria-modal="true"
+        aria-label="Available coupons"
+        style={{ position: "absolute", top: 0, right: 0, bottom: 0, width: "min(460px, 100%)", background: "var(--mm-cream)", boxShadow: "-24px 0 60px rgba(23,38,30,.25)", display: "flex", flexDirection: "column" }}
+      >
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "24px 28px 16px" }}>
+          <div>
+            <div className="mm-eyebrow">Offers</div>
+            <div className="mm-serif" style={{ fontSize: 26, fontWeight: 600, marginTop: 4 }}>
+              {visibleCoupons.length} coupon{visibleCoupons.length === 1 ? "" : "s"}
             </div>
           </div>
-          <button
-            onClick={onClose}
-            className="p-2 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-xl transition-colors cursor-pointer"
-          >
-            <FiX size={20} />
+          <button type="button" className="mm-circle" onClick={onClose} aria-label="Close coupons">
+            <FiX size={18} />
           </button>
         </div>
 
-        {/* Coupons List */}
-        <div className="flex-1 overflow-y-auto p-5 space-y-4">
+        <div style={{ flex: 1, overflowY: "auto", padding: "8px 28px 24px", display: "flex", flexDirection: "column", gap: 12 }}>
           {isLoading ? (
-            <div className="space-y-3 animate-pulse">
-              <div className="h-32 bg-gray-100 rounded-2xl"></div>
-              <div className="h-32 bg-gray-100 rounded-2xl"></div>
-              <div className="h-32 bg-gray-100 rounded-2xl"></div>
-            </div>
+            [0, 1, 2].map((k) => <div key={k} className="mm-card animate-pulse" style={{ height: 130 }} />)
           ) : visibleCoupons.length === 0 ? (
-            <div className="py-16 text-center text-gray-400 space-y-3">
-              <div className="w-16 h-16 bg-gray-100 rounded-2xl flex items-center justify-center mx-auto text-gray-400">
+            <div style={{ textAlign: "center", padding: "64px 0" }}>
+              <span style={{ width: 72, height: 72, borderRadius: "50%", background: "var(--mm-sage)", color: "var(--mm-green)", display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
                 <FiTag size={28} />
-              </div>
-              <p className="font-bold text-gray-700">No active coupons available</p>
-              <p className="text-xs text-gray-400 max-w-xs mx-auto">
-                Check back soon or follow our social channels for festive promo codes!
-              </p>
+              </span>
+              <div style={{ fontWeight: 600, fontSize: 18, marginTop: 16 }}>No coupons right now</div>
+              <p className="mm-cap" style={{ marginTop: 6 }}>Check back soon for new offers.</p>
             </div>
           ) : (
             visibleCoupons.map((coupon: any) => {
-              const isApplied =
-                appliedCouponCode &&
-                appliedCouponCode.toUpperCase() === coupon.code.toUpperCase();
+              const isApplied = appliedCouponCode && appliedCouponCode.toUpperCase() === coupon.code.toUpperCase();
               const isAmountEligible = !coupon.minPurchase || currentSubtotal >= coupon.minPurchase;
               const remaining = isAmountEligible ? 0 : Math.round(coupon.minPurchase - currentSubtotal);
-
-              // Check if coupon is restricted to specific users
               const isUserSpecific =
-                coupon.applicableTo === "specific_users" ||
-                (coupon.specificUsers && coupon.specificUsers.length > 0);
+                coupon.applicableTo === "specific_users" || (coupon.specificUsers && coupon.specificUsers.length > 0);
               const isUserAllowed =
                 !isUserSpecific ||
                 (Boolean(currentUserId) &&
-                  (coupon.specificUsers || []).some(
-                    (u: any) => (u._id || u).toString() === currentUserId.toString()
-                  ));
-
+                  (coupon.specificUsers || []).some((u: any) => (u._id || u).toString() === currentUserId.toString()));
               const isEligible = isAmountEligible && isUserAllowed;
-
               const discountBadge =
-                coupon.discountType === "percentage"
-                  ? `${coupon.discountValue}% OFF`
-                  : `৳${coupon.discountValue} FLAT OFF`;
+                coupon.discountType === "percentage" ? `${coupon.discountValue}% off` : `৳${coupon.discountValue} off`;
+              const scope =
+                coupon.applicableTo === "specific_categories"
+                  ? `শুধু: ${coupon.specificCategories?.map((c: any) => c.name || c.title).filter(Boolean).join(", ") || "নির্দিষ্ট ক্যাটাগরি"}`
+                  : coupon.applicableTo === "specific_products"
+                  ? "নির্দিষ্ট পণ্য"
+                  : coupon.applicableTo === "specific_users"
+                  ? isUserAllowed ? "আপনার জন্য স্পেশাল" : "নির্বাচিত গ্রাহক"
+                  : "সকল পণ্যে";
 
               return (
                 <div
                   key={coupon._id || coupon.code}
-                  className={`rounded-2xl border p-4.5 transition-all relative overflow-hidden flex flex-col justify-between gap-3 ${
-                    isApplied
-                      ? "border-[var(--color-primary)] bg-emerald-50/40 shadow-sm"
-                      : isEligible
-                      ? "border-emerald-200/80 bg-white hover:border-[var(--color-primary)] shadow-xs hover:shadow-md"
-                      : "border-gray-200 bg-gray-50/50 opacity-80"
-                  }`}
+                  className="mm-card"
+                  style={{ padding: 20, borderColor: isApplied ? "var(--mm-green)" : undefined, opacity: isEligible || isApplied ? 1 : 0.75 }}
                 >
-                  <div>
-                    {/* Top row: Discount & Code Badge */}
-                    <div className="flex items-start justify-between gap-3 mb-2">
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <span className="text-base font-black text-gray-900">{discountBadge}</span>
-                          {coupon.maxDiscount > 0 && coupon.discountType === "percentage" && (
-                            <span className="text-[10px] font-bold text-gray-400 bg-gray-100 px-2 py-0.5 rounded-full">
-                              Up to ৳{coupon.maxDiscount}
-                            </span>
-                          )}
-                        </div>
-
-                        {/* Applicability Scope Badge */}
-                        <div className="flex items-center gap-1.5 flex-wrap mt-1">
-                          {(!coupon.applicableTo || coupon.applicableTo === "all") && (
-                            <span className="text-[10px] font-bold text-teal-800 bg-teal-50 border border-teal-200 px-2 py-0.5 rounded-md">
-                              সকল পণ্যের জন্য
-                            </span>
-                          )}
-                          {coupon.applicableTo === "specific_categories" && (
-                            <span className="text-[10px] font-bold text-purple-800 bg-purple-50 border border-purple-200 px-2 py-0.5 rounded-md">
-                              শুধুমাত্র: {coupon.specificCategories?.map((c: any) => c.name || c.title).filter(Boolean).join(", ") || "নির্দিষ্ট ক্যাটাগরি"}
-                            </span>
-                          )}
-                          {coupon.applicableTo === "specific_products" && (
-                            <span className="text-[10px] font-bold text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-md">
-                              নির্দিষ্ট পণ্য
-                            </span>
-                          )}
-                          {coupon.applicableTo === "specific_users" && (
-                            <span className={`text-[10px] font-bold px-2 py-0.5 rounded-md border ${
-                              isUserAllowed
-                                ? "text-emerald-800 bg-emerald-50 border-emerald-200"
-                                : "text-blue-800 bg-blue-50 border-blue-200"
-                            }`}>
-                              {isUserAllowed ? "🌟 আপনার জন্য স্পেশাল অফার" : "নির্বাচিত গ্রাহক স্পেশাল"}
-                            </span>
-                          )}
-                        </div>
-
-                        <p className="text-xs text-gray-500 font-medium mt-1">
-                          {coupon.name || coupon.description || "Special offer on fresh produce"}
-                        </p>
-                      </div>
-
-                      {/* Code Badge with 1-click copy */}
-                      <button
-                        type="button"
-                        onClick={() => handleCopy(coupon.code)}
-                        className="px-2.5 py-1 bg-gray-100 hover:bg-emerald-100 text-gray-800 hover:text-[var(--color-primary)] rounded-lg font-mono font-bold text-xs border border-dashed border-gray-300 flex items-center gap-1.5 transition-colors cursor-pointer"
-                        title="Click to copy code"
-                      >
-                        {coupon.code}
-                        {copiedCode === coupon.code ? (
-                          <FiCheck size={12} className="text-emerald-600" />
-                        ) : (
-                          <FiCopy size={11} className="text-gray-400" />
+                  <div style={{ display: "flex", justifyContent: "space-between", gap: 12, alignItems: "flex-start" }}>
+                    <div style={{ minWidth: 0 }}>
+                      <div className="mm-serif" style={{ fontSize: 22, fontWeight: 600 }}>
+                        {discountBadge}
+                        {coupon.maxDiscount > 0 && coupon.discountType === "percentage" && (
+                          <span className="mm-cap" style={{ marginLeft: 8, fontFamily: "inherit" }}>up to ৳{coupon.maxDiscount}</span>
                         )}
-                      </button>
+                      </div>
+                      <div style={{ fontSize: 14, color: "var(--mm-text-2)", marginTop: 4 }}>
+                        {coupon.name || coupon.description || "Special offer"}
+                      </div>
                     </div>
-
-                    {/* Condition & Expiry */}
-                    <div className="flex items-center gap-3 text-[11px] text-gray-500 mt-2 flex-wrap">
-                      {coupon.minPurchase > 0 && (
-                        <span className="font-semibold text-gray-700 bg-gray-100 px-2 py-0.5 rounded-md">
-                          Min. Order: ৳{coupon.minPurchase.toLocaleString()}
-                        </span>
-                      )}
-                      <span className="flex items-center gap-1 text-gray-400">
-                        <FiClock size={11} />
-                        Valid till {formatDate(coupon.endDate)}
-                      </span>
-                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleCopy(coupon.code)}
+                      title="Copy code"
+                      style={{ display: "inline-flex", alignItems: "center", gap: 6, height: 36, padding: "0 12px", borderRadius: "var(--mm-r)", border: "1px dashed var(--mm-green)", background: "var(--mm-sage)", color: "var(--mm-green)", fontWeight: 700, fontSize: 14, fontFamily: "monospace", cursor: "pointer", flex: "none" }}
+                    >
+                      {coupon.code}
+                      {copiedCode === coupon.code ? <FiCheck size={13} /> : <FiCopy size={12} />}
+                    </button>
                   </div>
 
-                  {/* Apply action bar */}
-                  <div className="pt-3 border-t border-gray-100 flex items-center justify-between">
+                  <div className="mm-cap" style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 10 }}>
+                    <span>{scope}</span>
+                    {coupon.minPurchase > 0 && <span>Min ৳{coupon.minPurchase.toLocaleString("en-US")}</span>}
+                    <span>Till {formatDate(coupon.endDate)}</span>
+                  </div>
+
+                  <div style={{ borderTop: "1px solid var(--mm-line-soft)", marginTop: 14, paddingTop: 14, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
                     {!isUserAllowed ? (
-                      <div className="flex items-center justify-between w-full">
-                        <p className="text-xs text-rose-600 font-semibold flex items-center gap-1">
-                          <FiAlertCircle size={13} />
-                          শুধুমাত্র নির্বাচিত অন্য গ্রাহকের জন্য
-                        </p>
-                        <button
-                          type="button"
-                          className="px-3 py-1.5 bg-gray-100 text-gray-400 text-xs font-bold rounded-xl cursor-not-allowed"
-                          disabled
-                        >
-                          অপ্রযোজ্য
-                        </button>
-                      </div>
+                      <span style={{ fontSize: 14, color: "var(--mm-rust)" }}>অন্য গ্রাহকের জন্য</span>
                     ) : !isAmountEligible ? (
-                      <div className="flex items-center justify-between w-full">
-                        <p className="text-xs text-amber-700 font-semibold flex items-center gap-1">
-                          <FiAlertCircle size={13} />
-                          Add ৳{remaining.toLocaleString()} more to apply
-                        </p>
-                        <button
-                          type="button"
-                          onClick={() => handleApply(coupon.code)}
-                          className="px-3.5 py-1.5 bg-gray-200 text-gray-500 text-xs font-bold rounded-xl cursor-not-allowed"
-                          disabled
-                        >
-                          Apply
-                        </button>
-                      </div>
+                      <span style={{ fontSize: 14, color: "var(--mm-rust)" }}>Add ৳{remaining.toLocaleString("en-US")} more to use</span>
                     ) : isApplied ? (
-                      <div className="flex items-center justify-between w-full">
-                        <span className="text-xs font-bold text-[var(--color-primary)] flex items-center gap-1">
-                          <FiCheck size={14} /> Coupon Applied
-                        </span>
-                        <span className="text-xs text-gray-400 font-semibold">Active</span>
-                      </div>
+                      <span style={{ fontSize: 14, fontWeight: 600, color: "var(--mm-green)", display: "inline-flex", alignItems: "center", gap: 6 }}>
+                        <FiCheck size={15} /> Applied
+                      </span>
                     ) : (
-                      <div className="flex items-center justify-between w-full">
-                        <span className="text-xs font-semibold text-emerald-700">Eligible on current cart</span>
-                        <button
-                          type="button"
-                          onClick={() => handleApply(coupon.code)}
-                          className="px-4 py-1.5 bg-[var(--color-primary)] hover:opacity-90 text-white text-xs font-bold rounded-xl shadow-xs transition-all active:scale-95 cursor-pointer"
-                        >
-                          Apply Coupon
-                        </button>
-                      </div>
+                      <span style={{ fontSize: 14, color: "var(--mm-green)" }}>Works on this cart</span>
+                    )}
+                    {isEligible && !isApplied && (
+                      <button type="button" className="mm-btn mm-btn-d" style={{ minHeight: 40, padding: "0 20px", fontSize: 14 }} onClick={() => handleApply(coupon.code)}>
+                        Apply
+                      </button>
                     )}
                   </div>
                 </div>
@@ -281,14 +183,7 @@ export default function AvailableCouponsDrawer({
             })
           )}
         </div>
-
-        {/* Footer */}
-        <div className="p-4 border-t border-gray-100 bg-gray-50/60 text-center">
-          <p className="text-[11px] text-gray-400">
-            Coupons are automatically validated against your order at checkout.
-          </p>
-        </div>
-      </div>
+      </aside>
     </div>
   );
 }

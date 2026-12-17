@@ -17,6 +17,7 @@ import {
 import { useRequestPayoutMutation } from "@/redux/api/payoutApi";
 import { useGetMyRiderProfileQuery } from "@/redux/api/riderApi";
 import toast from "react-hot-toast";
+import MmSelect from "@/components/shared/MmSelect";
 
 const RequestPayout = () => {
   const router = useRouter();
@@ -224,17 +225,18 @@ const RequestPayout = () => {
             </label>
             <div className="relative">
               <FiCreditCard className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-              <select
+              <MmSelect
                 name="paymentMethod"
+                ariaLabel="Payment method"
                 value={formData.paymentMethod}
-                onChange={handleChange}
-                className="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary focus:outline-none appearance-none bg-white"
-              >
-                <option value="bkash">bKash</option>
-                <option value="nagad">Nagad</option>
-                <option value="rocket">Rocket</option>
-                <option value="bank">Bank Transfer</option>
-              </select>
+                onChange={(v) => setFormData((p: any) => ({ ...p, paymentMethod: v }))}
+                options={[
+                  { value: "bkash", label: "bKash" },
+                  { value: "nagad", label: "Nagad" },
+                  { value: "rocket", label: "Rocket" },
+                  { value: "bank", label: "Bank transfer" },
+                ]}
+              />
             </div>
           </div>
 

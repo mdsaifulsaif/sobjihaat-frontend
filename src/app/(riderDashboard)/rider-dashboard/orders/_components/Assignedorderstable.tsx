@@ -26,6 +26,7 @@ import {
   getAreaLabel,
 } from "../../../../../types/rider-order.types";
 import RiderOrderDetailsModal from "./RiderOrderDetailsModal";
+import MmSelect from "@/components/shared/MmSelect";
 
 const BRAND = "var(--color-primary)";
 
@@ -437,18 +438,19 @@ const AssignedOrdersTable = () => {
                 <label className="block text-xs font-bold text-gray-700 mb-1.5 uppercase">
                   রিটার্নের প্রধান কারণ (Reason)
                 </label>
-                <select
+                <MmSelect
+                  ariaLabel="Return reason"
                   value={returnReason}
-                  onChange={(e) => setReturnReason(e.target.value)}
-                  className="w-full border border-gray-300 rounded-lg p-2.5 text-sm font-medium focus:ring-2 focus:ring-orange-500 focus:outline-none"
-                >
-                  <option value="Customer refused delivery">কাস্টমার ডেলিভারি নিতে চাননি (Refused)</option>
-                  <option value="Customer unreachable / Phone switched off">কাস্টমারের ফোন বন্ধ / যোগাযোগ করা যায়নি</option>
-                  <option value="Damaged Goods">পণ্য ক্ষতিগ্রস্ত (Damaged)</option>
-                  <option value="Wrong Item delivered">ভুল পণ্য এসেছে (Wrong Item)</option>
-                  <option value="Customer requested delay">কাস্টমার পরে নিতে চেয়েছেন</option>
-                  <option value="Other">অন্যান্য কারণ (Other)</option>
-                </select>
+                  onChange={setReturnReason}
+                  options={[
+                    { value: "Customer refused delivery", label: "কাস্টমার ডেলিভারি নিতে চাননি" },
+                    { value: "Customer unreachable / Phone switched off", label: "কাস্টমারের ফোন বন্ধ / যোগাযোগ হয়নি" },
+                    { value: "Damaged Goods", label: "পণ্য ক্ষতিগ্রস্ত" },
+                    { value: "Wrong Item delivered", label: "ভুল পণ্য এসেছে" },
+                    { value: "Customer requested delay", label: "কাস্টমার পরে নিতে চেয়েছেন" },
+                    { value: "Other", label: "অন্যান্য কারণ" },
+                  ]}
+                />
               </div>
 
               <div>

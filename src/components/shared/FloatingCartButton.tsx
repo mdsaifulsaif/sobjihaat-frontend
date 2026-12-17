@@ -4,7 +4,6 @@
 "use client";
 
 import { useState, useEffect } from 'react';
-import { FiShoppingBag } from 'react-icons/fi';
 import { FaWhatsapp } from 'react-icons/fa';
 import { usePathname } from 'next/navigation';
 import { useAppDispatch, useAppSelector } from '@/redux';
@@ -41,67 +40,43 @@ const FloatingCartButton = () => {
         }
     };
 
+    const bag = (size: number) => (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M6 7h13l-1.4 10.2a2 2 0 0 1-2 1.8H9.4a2 2 0 0 1-2-1.8L6 7z" />
+            <path d="M9 7V6a3 3 0 0 1 6 0v1" />
+        </svg>
+    );
+
     return (
         <>
-            {!isCheckoutPage && (
-                <button
-                    onClick={() => dispatch(openMiniCart())}
-                    className="hidden md:flex fixed top-1/2 -translate-y-1/2 right-0 z-50 bg-[var(--color-primary)] text-white shadow-2xl rounded-l-2xl flex-col items-center justify-center gap-1 transition-all active:scale-95 w-20 py-4"
-                >
-                    <FiShoppingBag size={26} />
-                    <p className="text-xs font-medium leading-tight">
-                        {items.length} Items
-                    </p>
-                    <p className="font-bold text-sm leading-tight">৳{totalPrice}</p>
+            {/* desktop: ডান পাশে cart tab */}
+            {!isCheckoutPage && !isCartEmpty && (
+                <button type="button" onClick={() => dispatch(openMiniCart())} className="mm-fcart" aria-label={`Open cart, ${items.length} items`}>
+                    {bag(24)}
+                    <span style={{ fontSize: 13, opacity: 0.85 }}>{items.length} item{items.length === 1 ? '' : 's'}</span>
+                    <span style={{ fontSize: 15, fontWeight: 700 }}>৳{Number(totalPrice).toLocaleString('en-US')}</span>
                 </button>
             )}
 
-            <div className="md:hidden fixed bottom-0 left-0 right-0 z-50 flex items-center bg-white border-t border-gray-100 shadow-lg px-4 py-2 gap-3">
-
-                <button
-                    type="button"
-                    onClick={handleWhatsAppClick}
-                    className="w-10 h-10 flex items-center justify-center rounded-full border border-green-200 bg-green-50 text-green-600 hover:bg-green-100 active:scale-95 transition-all flex-shrink-0"
-                    aria-label="WhatsApp এ মেসেজ করুন"
-                >
+            {/* mobile: নিচের বার */}
+            <div className="mm-mbar">
+                <button type="button" onClick={handleWhatsAppClick} className="mm-mbar-ic" aria-label="WhatsApp এ মেসেজ করুন">
                     <FaWhatsapp size={20} />
                 </button>
 
                 {isCheckoutPage ? (
-                    <button
-                        type="submit"
-                        form="checkout-form"
-                        disabled={placingOrder}
-                        className="flex-1 py-3 bg-[var(--color-primary)] text-white font-semibold text-sm rounded-md flex items-center justify-center gap-2 active:scale-95 transition-all disabled:opacity-60 disabled:cursor-not-allowed"
-                    >
-                        {placingOrder ? (
-                            <>
-                                <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                                Confirming...
-                            </>
-                        ) : (
-                            'Confirm Order'
-                        )}
+                    <button type="submit" form="checkout-form" disabled={placingOrder} className="mm-btn mm-btn-d">
+                        {placingOrder ? 'Confirming…' : 'Confirm order'}
                     </button>
                 ) : (
-                    <button
-                        onClick={handlePrimaryClick}
-                        className="flex-1 py-3 bg-[var(--color-primary)] text-white font-semibold text-sm rounded-md flex items-center justify-center gap-2 active:scale-95 transition-all"
-                    >
-                        {isCartEmpty ? 'Start Shopping' : 'Order Now'}
+                    <button type="button" onClick={handlePrimaryClick} className="mm-btn mm-btn-d">
+                        {isCartEmpty ? 'Start shopping' : 'Order now'}
                     </button>
                 )}
 
-                <button
-                    onClick={() => dispatch(openMiniCart())}
-                    className="relative w-10 h-10 flex items-center justify-center rounded-full border border-gray-200 text-gray-500 hover:bg-gray-50 transition-all flex-shrink-0"
-                >
-                    <FiShoppingBag size={18} className="text-[var(--color-primary)]" />
-                    {items.length > 0 && (
-                        <span className="absolute -top-1 -right-1 w-5 h-5 bg-[var(--color-primary)] text-white text-[10px] font-bold rounded-full flex items-center justify-center border-2 border-white">
-                            {items.length}
-                        </span>
-                    )}
+                <button type="button" onClick={() => dispatch(openMiniCart())} className="mm-mbar-ic" aria-label="Open cart">
+                    {bag(20)}
+                    {items.length > 0 && <span className="mm-badge" style={{ top: -4, right: -4 }}>{items.length}</span>}
                 </button>
             </div>
         </>

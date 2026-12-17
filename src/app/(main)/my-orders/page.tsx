@@ -1,485 +1,215 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { useGetMyOrdersQuery, useCancelOrderMutation } from "@/redux/api/orderApi";
 import { format } from "date-fns";
-import {
-  FiPackage,
-  FiClock,
-  FiCheckCircle,
-  FiXCircle,
-  FiTruck,
-  FiEye,
-  FiRefreshCw,
-  FiChevronLeft,
-  FiChevronRight,
-  FiMapPin,
-  FiCreditCard,
-  FiAlertTriangle,
-} from "react-icons/fi";
-import { toast } from "react-hot-toast";
+import { useGetMyOrdersQuery } from "@/redux/api/orderApi";
+import { CancelOrderModal, PaymentBadge, StatusBadge, canCancel, statusInfo } from "@/components/account/orderUi";
 
-const statusTabs = [
-  { key: "all", label: "All Orders" },
+const TABS = [
+  { key: "all", label: "All" },
   { key: "pending", label: "Pending" },
   { key: "confirmed", label: "Confirmed" },
-  { key: "processing", label: "Processing" },
-  { key: "out_for_delivery", label: "Out for Delivery" },
+  { key: "processing", label: "Packing" },
+  { key: "out_for_delivery", label: "On the way" },
   { key: "delivered", label: "Delivered" },
   { key: "cancelled", label: "Cancelled" },
 ];
 
+const LIMIT = 6;
+
+const Arrow = ({ d }: { d: string }) => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d={d} />
+  </svg>
+);
+
+// design: "My orders"
 const MyOrdersPage = () => {
   const [activeTab, setActiveTab] = useState("all");
   const [page, setPage] = useState(1);
-  const [limit] = useState(6);
-
-  // Cancellation modal state
+  const [searchInput, setSearchInput] = useState("");
+  const [search, setSearch] = useState("");
   const [orderToCancel, setOrderToCancel] = useState<any | null>(null);
-  const [cancelReason, setCancelReason] = useState("");
-  const [customReason, setCustomReason] = useState("");
+
+  // টাইপ থামার পর search
+  useEffect(() => {
+    const t = setTimeout(() => {
+      setSearch(searchInput.trim());
+      setPage(1);
+    }, 350);
+    return () => clearTimeout(t);
+  }, [searchInput]);
 
   const { data, isLoading, isFetching, refetch } = useGetMyOrdersQuery({
     page,
-    limit,
+    limit: LIMIT,
     status: activeTab === "all" ? undefined : activeTab,
+    search: search || undefined,
   });
 
-  const [cancelOrder, { isLoading: isCancelling }] = useCancelOrderMutation();
-
   const orders = data?.data?.orders || [];
-  const totalOrders = data?.data?.total || 0;
-  const totalPages = Math.ceil(totalOrders / limit);
-
-  const getStatusColor = (status: string) => {
-    const colors: Record<string, string> = {
-      pending: "bg-amber-50 text-amber-700 border-amber-200",
-      confirmed: "bg-blue-50 text-blue-700 border-blue-200",
-      assigned: "bg-indigo-50 text-indigo-700 border-indigo-200",
-      processing: "bg-purple-50 text-purple-700 border-purple-200",
-      shipped: "bg-purple-50 text-purple-700 border-purple-200",
-      out_for_delivery: "bg-orange-50 text-orange-700 border-orange-200",
-      delivered: "bg-emerald-50 text-emerald-700 border-emerald-200",
-      cancelled: "bg-red-50 text-red-700 border-red-200",
-      returned: "bg-gray-100 text-gray-700 border-gray-200",
-    };
-    return colors[status] || "bg-gray-100 text-gray-700 border-gray-200";
-  };
-
-  const getStatusIcon = (status: string) => {
-    switch (status) {
-      case "pending":
-        return <FiClock size={13} />;
-      case "delivered":
-        return <FiCheckCircle size={13} />;
-      case "cancelled":
-        return <FiXCircle size={13} />;
-      case "out_for_delivery":
-      case "shipped":
-        return <FiTruck size={13} />;
-      default:
-        return <FiPackage size={13} />;
-    }
-  };
-
-  const getPaymentBadge = (method: string) => {
-    const colors: Record<string, string> = {
-      cod: "bg-emerald-50 text-emerald-700 border-emerald-200",
-      bkash: "bg-pink-50 text-pink-700 border-pink-200",
-      nagad: "bg-orange-50 text-orange-700 border-orange-200",
-      online: "bg-blue-50 text-blue-700 border-blue-200",
-      card: "bg-purple-50 text-purple-700 border-purple-200",
-    };
-    return colors[method] || "bg-gray-50 text-gray-700 border-gray-200";
-  };
-
-  const handleCancelSubmit = async () => {
-    if (!orderToCancel?._id) return;
-    const finalReason = cancelReason === "Other" ? customReason : cancelReason;
-    if (!finalReason) {
-      toast.error("Please select or enter a cancellation reason");
-      return;
-    }
-
-    try {
-      await cancelOrder({ id: orderToCancel._id, reason: finalReason }).unwrap();
-      toast.success("Order cancelled successfully");
-      setOrderToCancel(null);
-      setCancelReason("");
-      setCustomReason("");
-      refetch();
-    } catch (err: any) {
-      toast.error(err?.data?.message || err?.message || "Failed to cancel order");
-    }
-  };
-
-  if (isLoading) {
-    return (
-      <div className="min-h-screen bg-[var(--color-background)] py-6 sm:py-8">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-5xl">
-          <div className="flex items-center justify-between mb-6">
-            <h1 className="text-2xl font-bold text-[var(--color-text-primary)]">My Orders</h1>
-          </div>
-          <div className="space-y-4">
-            {[1, 2, 3].map((i) => (
-              <div key={i} className="bg-white rounded-sm p-5 border border-gray-200 animate-pulse">
-                <div className="flex justify-between">
-                  <div className="space-y-2">
-                    <div className="h-4 w-32 bg-gray-200 rounded-sm" />
-                    <div className="h-5 w-24 bg-gray-200 rounded-sm" />
-                  </div>
-                  <div className="h-6 w-20 bg-gray-200 rounded-sm" />
-                </div>
-                <div className="flex gap-3 mt-4">
-                  <div className="w-14 h-14 bg-gray-200 rounded-sm" />
-                  <div className="w-14 h-14 bg-gray-200 rounded-sm" />
-                  <div className="w-14 h-14 bg-gray-200 rounded-sm" />
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-    );
-  }
+  const total = data?.data?.total || 0;
+  const counts: Record<string, number> = data?.data?.counts || {};
+  const totalPages = Math.max(1, Math.ceil(total / LIMIT));
 
   return (
-    <div className="min-h-screen bg-[var(--color-surface)] py-6 sm:py-8">
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-5xl">
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
-          <div>
-            <h1 className="text-2xl md:text-3xl font-black text-[var(--color-text-primary)] tracking-tight">
-              My Orders
-            </h1>
-            <p className="text-xs text-[var(--color-text-muted)] mt-1">
-              মোট {totalOrders} টি অর্ডার পাওয়া গেছে
-            </p>
-          </div>
-          <div className="flex items-center gap-2">
-            <Link
-              href="/track-order"
-              className="flex items-center gap-1.5 px-3.5 py-2 bg-[var(--color-primary)] text-white rounded-sm text-xs font-bold hover:opacity-95 shadow-xs transition-all"
-            >
-              <FiTruck size={14} />
-              Track Any Order
-            </Link>
+    <main className="mm-wrap" style={{ paddingTop: 32, paddingBottom: 96, maxWidth: 1080 }}>
+      <nav aria-label="Breadcrumb" className="mm-cap" style={{ display: "flex", gap: 8, alignItems: "center" }}>
+        <Link href="/">Home</Link>
+        <span aria-hidden="true">/</span>
+        <Link href="/profile">My account</Link>
+        <span aria-hidden="true">/</span>
+        <span style={{ color: "var(--mm-ink)", fontWeight: 600 }}>My orders</span>
+      </nav>
+
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 16, justifyContent: "space-between", alignItems: "flex-end", marginTop: 20 }}>
+        <div>
+          <div className="mm-eyebrow">My account</div>
+          <h1 className="mm-serif" style={{ fontSize: "clamp(30px, 5vw, 40px)", lineHeight: 1.35, fontWeight: 600, margin: "8px 0 0" }}>My orders</h1>
+          <p style={{ margin: "4px 0 0", color: "#3E4A41", fontSize: 16 }}>
+            {counts.all ?? total} order{(counts.all ?? total) === 1 ? "" : "s"} found
+          </p>
+        </div>
+        <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
+          <Link href="/track-order" className="mm-ob pri">Track any order</Link>
+          <button type="button" className="mm-ob" onClick={() => refetch()} disabled={isFetching}>
+            {isFetching ? "Refreshing…" : "Refresh"}
+          </button>
+        </div>
+      </div>
+
+      <div style={{ display: "flex", flexWrap: "wrap", gap: "12px 20px", alignItems: "center", justifyContent: "space-between", marginTop: 28 }}>
+        <div className="mm-tabs" role="tablist" aria-label="Order status">
+          {TABS.map((t) => (
             <button
-              onClick={() => refetch()}
-              disabled={isFetching}
-              className="flex items-center gap-1.5 px-3.5 py-2 bg-white border border-gray-200 rounded-sm text-xs font-bold text-[var(--color-text-secondary)] hover:bg-gray-50 transition-colors disabled:opacity-50 shadow-xs cursor-pointer"
+              key={t.key}
+              type="button"
+              role="tab"
+              aria-selected={activeTab === t.key}
+              onClick={() => {
+                setActiveTab(t.key);
+                setPage(1);
+              }}
             >
-              <FiRefreshCw size={13} className={isFetching ? "animate-spin" : ""} />
-              Refresh
+              {t.label}
+              {counts[t.key] ? <span style={{ fontSize: 12, opacity: 0.75 }}>{counts[t.key]}</span> : null}
             </button>
-          </div>
+          ))}
         </div>
+        <label className="mm-srch">
+          <span className="mm-sr">Search by order number</span>
+          <Arrow d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM21 21l-5-5" />
+          <input type="search" placeholder="Search by order number" value={searchInput} onChange={(e) => setSearchInput(e.target.value)} />
+        </label>
+      </div>
 
-        {/* Status Tabs */}
-        <div className="bg-white rounded-sm p-1.5 border border-gray-200 shadow-xs mb-6 overflow-x-auto">
-          <div className="flex gap-1 min-w-max">
-            {statusTabs.map((tab) => (
-              <button
-                key={tab.key}
-                onClick={() => {
-                  setActiveTab(tab.key);
-                  setPage(1);
-                }}
-                className={`px-4 py-2 text-xs font-bold rounded-sm transition-all whitespace-nowrap cursor-pointer ${
-                  activeTab === tab.key
-                    ? "bg-[var(--color-primary)] text-white shadow-xs"
-                    : "text-[var(--color-text-secondary)] hover:bg-gray-100"
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Orders List */}
-        {orders.length === 0 ? (
-          <div className="bg-white rounded-sm p-12 text-center border border-gray-200 shadow-xs">
-            <FiPackage size={48} className="mx-auto text-gray-300 mb-4" />
-            <h3 className="text-base font-bold text-[var(--color-text-primary)]">
-              No Orders Found
-            </h3>
-            <p className="text-xs text-[var(--color-text-muted)] mt-1">
-              {activeTab === "all"
-                ? "You haven't placed any orders yet."
-                : `No orders in '${activeTab}' status.`}
+      <div style={{ display: "flex", flexDirection: "column", gap: 16, marginTop: 24 }}>
+        {isLoading ? (
+          [0, 1, 2].map((k) => <div key={k} className="mm-ocard animate-pulse" style={{ height: 190 }} />)
+        ) : orders.length === 0 ? (
+          <div className="mm-card" style={{ padding: "64px 24px", textAlign: "center" }}>
+            <div style={{ width: 64, height: 64, borderRadius: "50%", background: "var(--mm-sage)", color: "var(--mm-green)", margin: "0 auto 16px", display: "flex", alignItems: "center", justifyContent: "center" }}>
+              <Arrow d="M3 7l9-4 9 4-9 4-9-4zM3 7v10l9 4 9-4V7M12 11v10" />
+            </div>
+            <div className="mm-serif" style={{ fontSize: 22, fontWeight: 600 }}>
+              {search ? "No order matches that number" : activeTab === "all" ? "No orders yet" : "No orders with this status"}
+            </div>
+            <p className="mm-cap" style={{ fontSize: 15, margin: "8px 0 20px" }}>
+              {activeTab === "all" && !search ? "Your orders will show up here." : "When an order reaches this stage it will show up here."}
             </p>
-            {activeTab !== "all" && (
-              <button
-                onClick={() => setActiveTab("all")}
-                className="mt-4 px-5 py-2 bg-[var(--color-primary)] text-white rounded-sm text-xs font-bold hover:opacity-90 transition-opacity cursor-pointer"
-              >
-                View All Orders
-              </button>
-            )}
+            <Link href="/search" className="mm-ob pri">Continue shopping</Link>
           </div>
         ) : (
-          <div className="space-y-4">
-            {orders.map((ord: any) => {
-              const isCancellable = ord.status === "pending" || ord.status === "confirmed";
-
-              return (
-                <div
-                  key={ord._id}
-                  className="bg-white rounded-sm p-5 border border-gray-200 shadow-xs hover:border-gray-300 transition-all"
-                >
-                  {/* Order Header */}
-                  <div className="flex flex-wrap items-start justify-between gap-3 pb-3 border-b border-gray-100">
+          orders.map((o: any) => {
+            const items = o.items || [];
+            const shown = items.slice(0, 4);
+            const st = statusInfo(o.status);
+            const itemsText = items.length === 1 ? items[0].productName : `${items.length} items`;
+            return (
+              <article key={o._id} className="mm-ocard">
+                <div style={{ padding: "20px 24px 18px" }}>
+                  <div style={{ display: "flex", flexWrap: "wrap", gap: 12, justifyContent: "space-between", alignItems: "flex-start" }}>
                     <div>
-                      <div className="flex items-center gap-3">
-                        <Link
-                          href={`/my-orders/${ord._id}`}
-                          className="font-black text-sm text-[var(--color-primary)] hover:underline font-mono"
-                        >
-                          #{ord.orderNumber || ord._id?.slice(-8)?.toUpperCase()}
+                      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "baseline", gap: "4px 14px" }}>
+                        <Link href={`/my-orders/${o._id}`} className="mm-serif" style={{ fontSize: 19, fontWeight: 700, color: "var(--mm-green)" }}>
+                          #{o.orderNumber || o._id?.slice(-8)?.toUpperCase()}
                         </Link>
-                        <span className="text-xs text-[var(--color-text-muted)]">
-                          {ord.createdAt
-                            ? format(new Date(ord.createdAt), "dd MMM yyyy, h:mm a")
-                            : "—"}
+                        <span className="mm-cap" style={{ fontSize: 14 }}>
+                          {o.createdAt ? format(new Date(o.createdAt), "dd MMM yyyy, h:mm a") : "—"}
                         </span>
                       </div>
-                      <div className="flex items-center gap-2 mt-2">
-                        <span
-                          className={`text-xs px-2.5 py-1 rounded-sm font-bold border flex items-center gap-1.5 capitalize ${getStatusColor(
-                            ord.status
-                          )}`}
-                        >
-                          {getStatusIcon(ord.status)}
-                          {ord.status?.replace(/_/g, " ") || "Pending"}
-                        </span>
-                        <span
-                          className={`text-xs px-2.5 py-1 rounded-sm font-bold border ${getPaymentBadge(
-                            ord.paymentMethod
-                          )}`}
-                        >
-                          <span className="flex items-center gap-1">
-                            <FiCreditCard size={12} />
-                            {ord.paymentMethod?.toUpperCase() || "COD"} •{" "}
-                            <span
-                              className={
-                                ord.paymentStatus === "paid"
-                                  ? "text-emerald-700 font-black"
-                                  : ord.paymentStatus === "refunded"
-                                  ? "text-blue-700 font-black"
-                                  : "text-amber-700 font-black"
-                              }
-                            >
-                              {ord.paymentStatus}
-                            </span>
-                          </span>
-                        </span>
-                        {ord.paymentMethod === "online" &&
-                          ord.paymentStatus === "unpaid" &&
-                          ord.status === "pending" && (
-                            <Link
-                              href={`/payment/pending?order=${encodeURIComponent(ord.orderNumber)}`}
-                              onClick={(e) => e.stopPropagation()}
-                              className="text-xs px-2.5 py-1 rounded-sm font-bold text-white bg-[var(--color-primary)] hover:opacity-90"
-                            >
-                              Pay Now
-                            </Link>
-                          )}
+                      <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 10 }}>
+                        <StatusBadge status={o.status} />
+                        <PaymentBadge method={o.paymentMethod} status={o.paymentStatus} />
                       </div>
                     </div>
-
-                    <div className="text-right">
-                      <p className="text-xs text-[var(--color-text-muted)]">Total Amount</p>
-                      <p className="text-base font-black text-[var(--color-text-primary)]">
-                        ৳{ord.totalAmount}
-                      </p>
+                    <div style={{ textAlign: "right" }}>
+                      <div className="mm-cap">Total amount</div>
+                      <div className="mm-serif" style={{ fontSize: 26, fontWeight: 700, lineHeight: 1.3 }}>৳{Number(o.totalAmount || 0).toLocaleString("en-US")}</div>
                     </div>
                   </div>
-
-                  {/* Order Items Previews */}
-                  <div className="flex gap-2 my-4 overflow-x-auto pb-1">
-                    {ord.items?.slice(0, 4).map((item: any, i: number) => (
-                      <div
-                        key={i}
-                        className="w-14 h-14 rounded-sm border border-gray-200 overflow-hidden bg-gray-50 flex-shrink-0 relative group"
-                        title={item.productName}
-                      >
-                        {item.thumbnail ? (
-                          <Image
-                            src={item.thumbnail}
-                            alt={item.productName || "Product"}
-                            fill
-                            sizes="56px"
-                            className="object-cover"
-                          />
-                        ) : (
-                          <div className="w-full h-full flex items-center justify-center text-gray-300">
-                            <FiPackage size={18} />
-                          </div>
-                        )}
+                  <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 18 }}>
+                    {shown.map((it: any, i: number) => (
+                      <div key={i} title={it.productName} style={{ position: "relative", width: 56, height: 56, borderRadius: "var(--mm-r)", border: "1px solid var(--mm-line-soft)", background: "var(--mm-sage)", overflow: "hidden", flex: "none" }}>
+                        {it.thumbnail && <Image src={it.thumbnail} alt="" fill sizes="56px" className="object-cover" />}
                       </div>
                     ))}
-                    {ord.items?.length > 4 && (
-                      <div className="w-14 h-14 rounded-sm border border-gray-200 bg-gray-50 flex items-center justify-center text-xs font-bold text-gray-500 flex-shrink-0">
-                        +{ord.items.length - 4}
-                      </div>
+                    {items.length > 4 && <span className="mm-cap">+{items.length - 4}</span>}
+                    <span className="mm-cap line-clamp-1" style={{ fontSize: 14, marginLeft: 6 }}>{itemsText}</span>
+                  </div>
+                </div>
+                <div className="mm-ofoot">
+                  <div style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap" }}>
+                    <span className="mm-cap" style={{ fontSize: 14 }}>
+                      {o.deliveryAddress?.area?.name || o.deliveryAddress?.city || "Local delivery"}
+                    </span>
+                    {st.note && (
+                      <>
+                        <span aria-hidden="true" style={{ width: 3, height: 3, borderRadius: "50%", background: "#B9B4A5" }} />
+                        <span style={{ fontSize: 14, color: st.fg === "#F6F3EC" ? "var(--mm-green)" : st.fg, fontWeight: 600 }}>{st.note}</span>
+                      </>
                     )}
                   </div>
-
-                  {/* Order Footer & Actions */}
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-gray-100">
-                    <div className="flex items-center gap-3 text-xs text-[var(--color-text-muted)]">
-                      <span className="flex items-center gap-1">
-                        <FiMapPin size={13} />
-                        {ord.deliveryAddress?.city || "Local"}
-                      </span>
-                      <span>•</span>
-                      <span>{ord.items?.length || 0} items</span>
-                    </div>
-
-                    <div className="flex items-center gap-2 flex-wrap">
-                      {isCancellable && (
-                        <button
-                          onClick={() => setOrderToCancel(ord)}
-                          className="px-3 py-1.5 border border-red-200 text-red-600 hover:bg-red-50 rounded-sm text-xs font-bold transition-colors cursor-pointer"
-                        >
-                          Cancel Order
-                        </button>
-                      )}
-
-                      <Link
-                        href={`/track-order?orderNumber=${encodeURIComponent(
-                          ord.orderNumber || ord._id
-                        )}`}
-                        className="flex items-center gap-1.5 px-3 py-1.5 border border-[var(--color-primary)] text-[var(--color-primary)] hover:bg-[var(--color-primary)]/10 rounded-sm text-xs font-bold transition-colors"
-                      >
-                        <FiTruck size={13} />
-                        Track
-                      </Link>
-
-                      <Link
-                        href={`/my-orders/${ord._id}`}
-                        className="flex items-center gap-1.5 px-3.5 py-1.5 bg-[var(--color-primary)] text-white rounded-sm text-xs font-bold hover:opacity-90 transition-opacity"
-                      >
-                        <FiEye size={13} />
-                        Details
-                      </Link>
-                    </div>
+                  <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+                    {canCancel(o.status) && (
+                      <button type="button" className="mm-tx" onClick={() => setOrderToCancel(o)}>Cancel order</button>
+                    )}
+                    {o.paymentMethod === "online" && o.paymentStatus === "unpaid" && o.status === "pending" && (
+                      <Link href={`/payment/pending?order=${encodeURIComponent(o.orderNumber)}`} className="mm-ob">Pay now</Link>
+                    )}
+                    <Link href={`/track-order?orderNumber=${encodeURIComponent(o.orderNumber || o._id)}`} className="mm-ob">Track</Link>
+                    <Link href={`/my-orders/${o._id}`} className="mm-ob pri">View details</Link>
                   </div>
                 </div>
-              );
-            })}
-          </div>
-        )}
-
-        {/* Pagination */}
-        {totalPages > 1 && (
-          <div className="flex items-center justify-center gap-2 mt-8">
-            <button
-              onClick={() => setPage((p) => Math.max(1, p - 1))}
-              disabled={page === 1}
-              className="w-9 h-9 flex items-center justify-center rounded-sm border border-gray-200 bg-white hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-            >
-              <FiChevronLeft size={16} />
-            </button>
-            <span className="text-xs font-bold text-gray-600 px-2">
-              Page {page} of {totalPages}
-            </span>
-            <button
-              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-              disabled={page === totalPages}
-              className="w-9 h-9 flex items-center justify-center rounded-sm border border-gray-200 bg-white hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-            >
-              <FiChevronRight size={16} />
-            </button>
-          </div>
-        )}
-
-        {/* Cancel Confirmation Modal */}
-        {orderToCancel && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-            <div className="bg-white rounded-sm border border-gray-200 w-full max-w-md p-6 shadow-xl space-y-4 animate-fadeIn">
-              <div className="flex items-center gap-2 text-red-600">
-                <FiAlertTriangle size={20} />
-                <h3 className="font-bold text-base text-gray-900">
-                  Cancel Order #{orderToCancel.orderNumber}?
-                </h3>
-              </div>
-
-              <p className="text-xs text-gray-600 leading-relaxed">
-                Are you sure you want to cancel this order?
-                {orderToCancel.paymentStatus === "paid" && (
-                  <span className="block mt-1 font-semibold text-blue-600">
-                    • Your paid amount of ৳{orderToCancel.totalAmount} will be marked for full refund.
-                  </span>
-                )}
-              </p>
-
-              <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1.5">
-                  Select Reason for Cancellation:
-                </label>
-                <div className="space-y-1.5 text-xs">
-                  {[
-                    "Changed my mind",
-                    "Ordered wrong product",
-                    "Found better price elsewhere",
-                    "Delivery time is too long",
-                    "Need to change delivery address",
-                    "Other",
-                  ].map((r) => (
-                    <label
-                      key={r}
-                      className="flex items-center gap-2 cursor-pointer p-1.5 hover:bg-gray-50 rounded-sm"
-                    >
-                      <input
-                        type="radio"
-                        name="cancelReason"
-                        checked={cancelReason === r}
-                        onChange={() => setCancelReason(r)}
-                        className="text-[var(--color-primary)] focus:ring-0"
-                      />
-                      <span>{r}</span>
-                    </label>
-                  ))}
-                </div>
-
-                {cancelReason === "Other" && (
-                  <textarea
-                    rows={2}
-                    placeholder="Please specify reason..."
-                    value={customReason}
-                    onChange={(e) => setCustomReason(e.target.value)}
-                    className="w-full mt-2 p-2 border border-gray-200 rounded-sm text-xs outline-none focus:border-[var(--color-primary)]"
-                  />
-                )}
-              </div>
-
-              <div className="flex items-center justify-end gap-2 pt-3 border-t border-gray-100">
-                <button
-                  type="button"
-                  onClick={() => setOrderToCancel(null)}
-                  disabled={isCancelling}
-                  className="px-4 py-2 border border-gray-200 text-gray-700 rounded-sm text-xs font-semibold hover:bg-gray-50 cursor-pointer"
-                >
-                  Keep Order
-                </button>
-                <button
-                  type="button"
-                  onClick={handleCancelSubmit}
-                  disabled={isCancelling}
-                  className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-sm text-xs font-bold transition-colors cursor-pointer disabled:opacity-50"
-                >
-                  {isCancelling ? "Cancelling..." : "Confirm Cancel"}
-                </button>
-              </div>
-            </div>
-          </div>
+              </article>
+            );
+          })
         )}
       </div>
-    </div>
+
+      {totalPages > 1 && (
+        <nav aria-label="Pagination" style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: 16, marginTop: 36 }}>
+          <button type="button" className="mm-ic" aria-label="Previous page" style={{ border: "1px solid var(--mm-line)", background: "#fff", opacity: page === 1 ? 0.5 : 1 }} disabled={page === 1} onClick={() => setPage((p) => Math.max(1, p - 1))}>
+            <Arrow d="M15 18l-6-6 6-6" />
+          </button>
+          <span style={{ fontSize: 15, fontWeight: 600 }}>Page {page} of {totalPages}</span>
+          <button type="button" className="mm-ic" aria-label="Next page" style={{ border: "1px solid var(--mm-line)", background: "#fff", opacity: page === totalPages ? 0.5 : 1 }} disabled={page === totalPages} onClick={() => setPage((p) => Math.min(totalPages, p + 1))}>
+            <Arrow d="M9 18l6-6-6-6" />
+          </button>
+        </nav>
+      )}
+
+      <CancelOrderModal
+        order={orderToCancel}
+        onClose={() => setOrderToCancel(null)}
+        onDone={() => {
+          setOrderToCancel(null);
+          refetch();
+        }}
+      />
+    </main>
   );
 };
 

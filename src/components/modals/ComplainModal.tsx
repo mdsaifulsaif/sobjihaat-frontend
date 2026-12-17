@@ -10,6 +10,7 @@ import { X, Upload, Loader2 } from "lucide-react";
 import { showNotification } from "@/redux";
 import { closeComplainModal } from "@/redux/slices/uiSlice";
 import toast from "react-hot-toast";
+import MmSelect from "@/components/shared/MmSelect";
 
 const SUBJECTS = [
   "Product Quality Issue",
@@ -164,205 +165,103 @@ export default function ComplainModal() {
     }
   };
 
+  const close = () => dispatch(closeComplainModal());
+
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-      {/* =========================
-          Backdrop
-      ========================= */}
-      <div
-        className="absolute inset-0 bg-black/50 backdrop-blur-sm"
-        onClick={() => dispatch(closeComplainModal())}
-      />
-
-      {/* =========================
-          Modal
-      ========================= */}
-      <div className="relative w-full max-w-lg bg-white rounded-2xl shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
-        {/* =========================
-            Header
-        ========================= */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200">
+    <div className="mm-overlay" onMouseDown={(e) => e.target === e.currentTarget && close()} onKeyDown={(e) => e.key === "Escape" && close()}>
+      <div role="dialog" aria-modal="true" aria-labelledby="complain-title" className="mm-dialog" style={{ maxWidth: 560, marginTop: 24 }}>
+        <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 16, padding: "26px 28px 18px", borderBottom: "1px solid var(--mm-line)" }}>
           <div>
-            <h2 className="text-lg font-semibold text-gray-900">
-              Complain / Feedback
-            </h2>
-
-            <p className="text-sm text-gray-500 mt-0.5">
-              We're sorry to hear that! Please let us know the
-              details.
-            </p>
+            <div className="mm-eyebrow">Help & feedback</div>
+            <h2 id="complain-title" className="mm-serif" style={{ fontSize: 26, fontWeight: 600, margin: "6px 0 0" }}>Tell us what went wrong</h2>
+            <p className="mm-cap" style={{ fontSize: 14, margin: "4px 0 0" }}>We read every message and will call you back.</p>
           </div>
-
-          <button
-            type="button"
-            onClick={() => dispatch(closeComplainModal())}
-            className="p-1.5 rounded-full hover:bg-gray-100 transition"
-          >
-            <X className="w-5 h-5 text-gray-500" />
+          <button type="button" className="mm-circle" onClick={close} aria-label="Close">
+            <X className="w-[18px] h-[18px]" aria-hidden="true" />
           </button>
         </div>
 
-        {/* =========================
-            Form Body
-        ========================= */}
-        <form
-          onSubmit={handleSubmit}
-          className="px-6 py-5 space-y-4"
-        >
-          {/* =========================
-              Subject
-          ========================= */}
+        <form onSubmit={handleSubmit} style={{ padding: "22px 28px 28px", display: "grid", gap: 16 }}>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1.5">
-              Subject{" "}
-              <span className="text-red-500">*</span>
-            </label>
-
-            <select
-              value={subject}
-              onChange={(e) => setSubject(e.target.value)}
+            <span className="mm-label">Subject <span style={{ color: "var(--mm-rust)" }}>*</span></span>
+            <MmSelect
+              ariaLabel="Subject"
               required
-              className="w-full px-3.5 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:border-[var(--color-primary)] focus:ring-1 focus:ring-[var(--color-primary)] bg-white transition"
-            >
-              <option value="">Select a subject</option>
-
-              {SUBJECTS.map((s) => (
-                <option key={s} value={s}>
-                  {s}
-                </option>
-              ))}
-            </select>
+              value={subject}
+              onChange={setSubject}
+              placeholder="Select a subject"
+              options={SUBJECTS.map((s) => ({ value: s, label: s }))}
+            />
           </div>
 
-          {/* =========================
-              Description
-          ========================= */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1.5">
-              Description{" "}
-              <span className="text-red-500">*</span>
-            </label>
-
+            <label htmlFor="complain-text" className="mm-label">What happened? <span style={{ color: "var(--mm-rust)" }}>*</span></label>
             <textarea
+              id="complain-text"
+              className="mm-field"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               required
               rows={4}
-              placeholder="Please describe your issue in detail..."
-              className="w-full px-3.5 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:border-[var(--color-primary)] focus:ring-1 focus:ring-[var(--color-primary)] resize-none transition"
+              style={{ resize: "none" }}
+              placeholder="Please describe the issue…"
             />
           </div>
 
-          {/* =========================
-              Phone Number (Required)
-          ========================= */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1.5">
-              Phone Number{" "}
-              <span className="text-red-500">*</span>
-            </label>
-
+            <label htmlFor="complain-phone" className="mm-label">Phone number <span style={{ color: "var(--mm-rust)" }}>*</span></label>
             <input
+              id="complain-phone"
+              className="mm-field"
               type="tel"
+              inputMode="numeric"
+              autoComplete="tel"
               value={phoneNumber}
               onChange={(e) => {
-                // Only allow digits
+                // শুধু সংখ্যা, সর্বোচ্চ ১১টা
                 const value = e.target.value.replace(/\D/g, "");
-                // Max 11 digits
-                if (value.length <= 11) {
-                  setPhoneNumber(value);
-                }
+                if (value.length <= 11) setPhoneNumber(value);
               }}
               required
               placeholder="01XXXXXXXXX"
               maxLength={11}
-              className="w-full px-3.5 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:border-[var(--color-primary)] focus:ring-1 focus:ring-[var(--color-primary)] transition"
             />
-            <p className="mt-1 text-xs text-gray-400">
-              Format: 01XXXXXXXXX (11 digits)
-            </p>
+            <p className="mm-cap" style={{ margin: "6px 0 0" }}>11 digits, e.g. 017XXXXXXXX</p>
           </div>
 
-          {/* =========================
-              Attach Image (Optional)
-          ========================= */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1.5">
-              Attach Image{" "}
-              <span className="text-gray-400">(Optional)</span>
-            </label>
-
+            <span className="mm-label">Photo <span className="mm-cap" style={{ fontWeight: 400 }}>(optional)</span></span>
             {!preview ? (
-              <div
-                onClick={() => fileInputRef.current?.click()}
-                className="flex items-center gap-3 px-4 py-3 border border-dashed border-gray-300 rounded-lg cursor-pointer hover:border-[var(--color-primary)] hover:bg-[color-mix(in_srgb,var(--color-primary)_6%,white)] transition"
-              >
-                <Upload className="w-5 h-5 text-gray-400" />
-
-                <div>
-                  <p className="text-sm text-gray-600">
-                    Choose File
-                  </p>
-
-                  <p className="text-xs text-gray-400">
-                    Max size: 5MB (jpg, png)
-                  </p>
-                </div>
-              </div>
+              <button type="button" className="mm-upload" onClick={() => fileInputRef.current?.click()}>
+                <Upload className="w-5 h-5" aria-hidden="true" />
+                <span style={{ textAlign: "left" }}>
+                  <span style={{ display: "block", fontWeight: 600, fontSize: 15 }}>Add a photo</span>
+                  <span className="mm-cap">JPG or PNG, up to 5 MB</span>
+                </span>
+              </button>
             ) : (
-              <div className="relative inline-block">
-                <div className="relative h-24 w-24 rounded-lg overflow-hidden border">
-                  <Image
-                    src={preview}
-                    alt="Preview"
-                    fill
-                    sizes="96px"
-                    className="object-cover"
-                    unoptimized
-                  />
+              <div style={{ position: "relative", display: "inline-block" }}>
+                <div style={{ position: "relative", width: 96, height: 96, borderRadius: "var(--mm-r)", overflow: "hidden", border: "1px solid var(--mm-line)" }}>
+                  <Image src={preview} alt="Selected photo" fill sizes="96px" className="object-cover" unoptimized />
                 </div>
-
                 <button
                   type="button"
                   onClick={removeImage}
-                  className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-1 shadow z-10 cursor-pointer"
+                  aria-label="Remove photo"
+                  style={{ position: "absolute", top: -8, right: -8, width: 28, height: 28, borderRadius: "50%", border: 0, background: "var(--mm-rust)", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}
                 >
-                  <X className="w-3.5 h-3.5" />
+                  <X className="w-3.5 h-3.5" aria-hidden="true" />
                 </button>
               </div>
             )}
-
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/jpeg,image/png,image/jpg"
-              onChange={handleImageChange}
-              className="hidden"
-            />
+            <input ref={fileInputRef} type="file" accept="image/jpeg,image/png,image/jpg" onChange={handleImageChange} className="hidden" />
           </div>
 
-          {/* =========================
-              Actions
-          ========================= */}
-          <div className="flex items-center justify-end gap-3 pt-2">
-            <button
-              type="button"
-              onClick={() => dispatch(closeComplainModal())}
-              className="px-5 py-2.5 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition cursor-pointer"
-            >
-              Cancel
-            </button>
-
-            <button
-              type="submit"
-              disabled={isLoading}
-              style={{ backgroundColor: "var(--color-primary)" }}
-              className="px-5 py-2.5 text-sm font-medium text-white rounded-lg hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed flex items-center gap-2 transition cursor-pointer shadow-sm"
-            >
-              {isLoading && (
-                <Loader2 className="w-4 h-4 animate-spin" />
-              )}
-              Submit
+          <div style={{ display: "flex", justifyContent: "flex-end", gap: 10, flexWrap: "wrap", marginTop: 4 }}>
+            <button type="button" className="mm-ob" onClick={close}>Cancel</button>
+            <button type="submit" className="mm-ob pri" disabled={isLoading}>
+              {isLoading && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
+              {isLoading ? "Sending…" : "Send"}
             </button>
           </div>
         </form>

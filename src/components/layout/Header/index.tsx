@@ -7,6 +7,7 @@ import React, { useEffect, useRef, Suspense } from "react";
 import MinHeader from "./MinHeader";
 import TopHeader from "./TopHeader";
 import MobileNav from "./MobileNav";
+import NavBar from "./NavBar";
 import { FiX } from "react-icons/fi";
 import { useAppDispatch, useAppSelector } from "@/redux";
 import { closeMobileMenu, openComplainModal, toggleMobileMenu } from "@/redux/slices/uiSlice";
@@ -52,11 +53,12 @@ const Header: React.FC = () => {
 
   return (
     <>
-      <header ref={headerRef} className="sticky top-0 z-50 bg-white">
-        <TopHeader />
-        <Suspense fallback={<div className="h-16 bg-white" />}>
+      <TopHeader />
+      <header ref={headerRef} className="mm-page sticky top-0 z-50">
+        <Suspense fallback={<div style={{ height: 76, background: "var(--mm-cream)" }} />}>
           <MinHeader onToggleMobile={handleToggleMobileMenu} />
         </Suspense>
+        <NavBar />
       </header>
 
       <div
@@ -73,45 +75,28 @@ const Header: React.FC = () => {
         />
 
         <aside
-          className={`relative w-[85%] max-w-sm bg-white h-full shadow-2xl z-10 flex flex-col p-6 overflow-y-auto transform transition-transform duration-300 ease-in-out ${
+          className={`mm-page relative w-[85%] max-w-sm h-full shadow-2xl z-10 flex flex-col overflow-y-auto transform transition-transform duration-300 ease-in-out ${
             isMobileMenuOpen ? "translate-x-0" : "-translate-x-full"
           }`}
+          style={{ background: "var(--mm-cream)", padding: "18px 20px 28px" }}
+          aria-label="Menu"
         >
-          {/* <div className="flex items-center justify-between pb-4 border-b border-gray-100 mb-4">
-            <h2 className="text-xl font-bold">Menu</h2>
-            <button
-              onClick={handleCloseMobileMenu}
-              className="p-2 hover:bg-gray-100 rounded-full transition-colors"
-              aria-label="Close Menu"
-            >
-              <FiX size={24} />
-            </button>
-          </div> */}
-
-          {/* Mobile Menu Header */}
-<div className="flex items-center justify-between pb-4 border-b border-gray-100 mb-4">
-  <div className="flex items-center gap-2">
- 
-    <h2 className="text-xl font-bold">Menu</h2>
-  </div>
-
-  <button
-    onClick={() => dispatch(openComplainModal())}
-    className="flex items-center gap-1.5 text-sm font-medium text-gray-600 hover:text-[var(--color-primary)] transition-all"
-  >
-    <MessageSquareWarning size={18} />
-    <span>Have Complaint?</span>
-  </button>
-
-  <button
-    onClick={handleCloseMobileMenu}
-    className="p-2 hover:bg-gray-100 rounded-full transition-colors"
-    aria-label="Close Menu"
-  >
-    <FiX size={24} />
-  </button>
-</div>
-          
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, paddingBottom: 14, marginBottom: 16, borderBottom: "1px solid var(--mm-line)" }}>
+            <span className="mm-serif" style={{ fontSize: 22, fontWeight: 600 }}>Menu</span>
+            <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
+              <button
+                type="button"
+                onClick={() => dispatch(openComplainModal())}
+                className="mm-ob"
+                style={{ minHeight: 36, padding: "0 12px", fontSize: 13 }}
+              >
+                <MessageSquareWarning size={15} /> Complaint
+              </button>
+              <button type="button" onClick={handleCloseMobileMenu} className="mm-ic" aria-label="Close menu">
+                <FiX size={22} />
+              </button>
+            </div>
+          </div>
 
           <MobileNav onClose={handleCloseMobileMenu} />
         </aside>

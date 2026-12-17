@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { Plus_Jakarta_Sans } from "next/font/google";
 import { ReduxProvider } from "@/redux";
 import AuthSessionProvider from "@/components/providers/AuthSessionProvider";
 
@@ -46,17 +47,24 @@ import { Toaster } from 'react-hot-toast';
 import MarketingScripts from "@/components/analytics/MarketingScripts";
 import DynamicTheme from "@/components/theme/DynamicTheme";
 
+// design এর font — css এ var(--font-jakarta) নামে পাওয়া যায়
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-jakarta",
+  display: "swap",
+});
+
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className={jakarta.variable} suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
       </head>
       <body className="antialiased overflow-x-hidden" suppressHydrationWarning>
         <DynamicTheme />

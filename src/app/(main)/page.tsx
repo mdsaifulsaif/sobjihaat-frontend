@@ -1,56 +1,41 @@
+import HomeSections, { type HomeData } from "@/components/home/sections/HomeSections";
+import type { HomeSectionData, SectionType } from "@/components/home/sections/types";
+import { serverFetch } from "@/services/api";
 
-
-import { Hero, HomeCategory, PromotionalBanners } from '@/components/home';
-import ComboProducts from '@/components/home/ComboProducts';
-import SubscriptionPackages from '@/components/home/SubscriptionPackages';
-import DeliveryCharges from '@/components/home/DeliveryCharges';
-import DeliveryCoverage from '@/components/home/Deliverycoverage';
-import FeaturedProducts from '@/components/home/FeaturedProducts';
-import ReadyToCookProducts from '@/components/home/ReadyToCookProducts';
-import HappyCustomers from '@/components/home/Happycustomers';
-import TrustedBrands from '@/components/home/Trustedbrands';
-import { serverFetch } from '@/services/api';
+type Res<T> = { data?: T } | null;
 
 export default async function Home() {
+  const res = await serverFetch<Res<HomeSectionData[]>>("/home-sections", { tags: ["home-sections", "products"] });
+  const sections = res?.data || [];
+  const has = (type: SectionType) => sections.some((s) => s.type === type);
+  const hasPromoGrid = sections.some((s) => s.type === "banner" && s.variant === "grid");
 
-  const [bannersData, promotionalBannersData, categoriesData, brandsData, featuredData, readyToCookData, comboData, subscriptionPackagesData, shippingData, reviewsData, areasData] = await Promise.all([
-    serverFetch<any>('/banners', { tags: ['banners'] }),
-    serverFetch<any>('/promotional-banners', { tags: ['promotional-banners'] }),
-    serverFetch<any>('/categories?status=active&isDeleted=false&limit=20', { tags: ['categories'] }),
-    serverFetch<any>('/brands?status=active&isDeleted=false&limit=30', { tags: ['brands'] }),
-    serverFetch<any>('/products/featured?limit=10', { tags: ['products'] }),
-    serverFetch<any>('/products/category/ready-to-cook?limit=10', { tags: ['products'] }),
-    serverFetch<any>('/products?productType=combo&status=active&limit=10', { tags: ['products'] }),
-    serverFetch<any>('/subscription-packages?status=active&limit=50', { cache: 'no-store' }),
-    serverFetch<any>('/shipping/local', { tags: ['shipping'] }),
-    serverFetch<any>('/reviews/featured?limit=10', { tags: ['reviews'] }),
-    serverFetch<any>('/area', { cache: 'no-store' }),
+  // যে section dashboard এ আছে শুধু তার data আনা হয়
+  const skip = Promise.resolve(null);
+  const [banners, promo, categories, brands, shipping, reviews, areas] = await Promise.all([
+    has("hero") ? serverFetch<Res<any[]>>("/banners", { tags: ["banners"] }) : skip,
+    hasPromoGrid ? serverFetch<Res<any[]>>("/promotional-banners", { tags: ["promotional-banners"] }) : skip,
+    // dashboard এ Featured করা category; একটাও না থাকলে সব active category
+    has("categories")
+      ? serverFetch<Res<any[]>>("/categories?status=active&isFeatured=true&limit=30", { tags: ["categories"] }).then((r) =>
+          r?.data?.length ? r : serverFetch<Res<any[]>>("/categories?status=active&limit=30", { tags: ["categories"] }),
+        )
+      : skip,
+    has("brands") ? serverFetch<Res<any[]>>("/brands?status=active&isDeleted=false&limit=30", { tags: ["brands"] }) : skip,
+    has("deliveryCharges") ? serverFetch<Res<any>>("/shipping/local", { tags: ["shipping"] }) : skip,
+    has("reviews") ? serverFetch<Res<any[]>>("/reviews/featured?limit=10", { tags: ["reviews"] }) : skip,
+    has("coverage") ? serverFetch<Res<any[]>>("/area", { cache: "no-store" }) : skip,
   ]);
 
-  const readyCategory = categoriesData?.data?.find(
-    (cat: any) =>
-      cat?.slug?.toLowerCase() === 'ready-to-cook' ||
-      cat?.name?.toLowerCase()?.includes('ready')
-  );
-  const readyCategorySlug = readyCategory?.slug || 'ready-to-cook';
+  const data: HomeData = {
+    banners: banners?.data || [],
+    promoBanners: promo?.data || [],
+    categories: categories?.data || [],
+    brands: brands?.data || [],
+    shipping: shipping?.data,
+    reviews: reviews?.data || [],
+    areas: areas?.data || [],
+  };
 
-  return (
-    <>
-      <Hero initialBanners={bannersData?.data || []} />
-      <HomeCategory initialCategories={categoriesData?.data} />
-      <FeaturedProducts initialProducts={featuredData?.data} />
-      <ReadyToCookProducts
-        initialProducts={readyToCookData?.data}
-        categorySlug={readyCategorySlug}
-      />
-      <PromotionalBanners initialBanners={promotionalBannersData?.data || []} />
-      <ComboProducts initialProducts={comboData?.data} />
-      <TrustedBrands initialBrands={brandsData?.data} />
-      <SubscriptionPackages initialPackages={subscriptionPackagesData?.data || []} />
-
-      <DeliveryCharges initialData={shippingData?.data} />
-      <HappyCustomers initialReviews={reviewsData?.data} />
-      <DeliveryCoverage areas={areasData?.data || []} />
-    </>
-  );
+  return <HomeSections sections={sections} data={data} />;
 }

@@ -8,8 +8,11 @@ import { toast } from 'react-hot-toast';
 import { useApplyForRiderMutation } from '@/redux/api/riderApi';
 import { useGetAllAreasQuery } from '@/redux/api/areaApi';
 import Image from 'next/image';
+import MmSelect from "@/components/shared/MmSelect";
+import { useStoreSettings } from "@/components/providers/StoreSettingsProvider";
 
 const RiderApplyForm = () => {
+    const store = useStoreSettings();
   const router = useRouter();
   const [applyForRider, { isLoading }] = useApplyForRiderMutation();
   const { data: areasResponse } = useGetAllAreasQuery({});
@@ -211,16 +214,17 @@ const RiderApplyForm = () => {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-semibold text-gray-700 mb-1">Vehicle Type *</label>
-                  <select
+                  <MmSelect
                     name="vehicleType"
+                    ariaLabel="Vehicle type"
                     value={formData.vehicleType}
-                    onChange={handleChange}
-                    className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[var(--color-primary)] focus:border-transparent outline-none transition-all text-sm"
-                  >
-                    <option value="motorcycle">Motorcycle</option>
-                    <option value="bicycle">Bicycle</option>
-                    <option value="van">Van</option>
-                  </select>
+                    onChange={(v) => setFormData((p: any) => ({ ...p, vehicleType: v }))}
+                    options={[
+                      { value: "motorcycle", label: "Motorcycle" },
+                      { value: "bicycle", label: "Bicycle" },
+                      { value: "van", label: "Van" },
+                    ]}
+                  />
                 </div>
 
                 <div>
@@ -477,8 +481,8 @@ const RiderApplyForm = () => {
           {/* Help Support Footer inside sidebar */}
           <div className="mt-8 pt-6 border-t border-gray-200/60 text-xs text-gray-600 space-y-1">
             <p className="font-semibold text-gray-900">Need Help?</p>
-            <p>Call us: <span className="font-medium text-gray-800">09678-123456</span></p>
-            <p>Email: <span className="font-medium text-gray-800">support@sobjihaat.com</span></p>
+            <p>Call us: <span className="font-medium text-gray-800">{store.phone}</span></p>
+            <p>Email: <span className="font-medium text-gray-800">{store.email}</span></p>
           </div>
 
         </div>

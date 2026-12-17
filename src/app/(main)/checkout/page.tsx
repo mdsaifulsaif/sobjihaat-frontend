@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect, Suspense } from "react";
@@ -17,7 +16,7 @@ import { useGetShippingPreviewQuery } from "@/redux/api/shippingApi";
 import { useApplyCouponMutation } from "@/redux/api/couponApi";
 import SmartUpsellNudge from "@/components/cart/SmartUpsellNudge";
 import AvailableCouponsDrawer from "@/components/cart/AvailableCouponsDrawer";
-import { FiCreditCard, FiTruck, FiChevronLeft, FiLock, FiClock, FiCalendar, FiTag, FiChevronDown, FiUser, FiPhone, FiCheck, FiAlertTriangle, FiX } from "react-icons/fi";
+import MmSelect from "@/components/shared/MmSelect";
 import Link from "next/link";
 import { toast } from "react-hot-toast";
 
@@ -35,61 +34,34 @@ const DELIVERY_TIME_SLOTS = [
   { label: "04:00 PM - 06:00 PM", startHour: 16, startMinute: 0 },
 ];
 
-// ===== Section Header =====
-const SectionHeader = ({
-  icon,
-  title,
-  subtitle,
-}: {
-  icon: React.ReactNode;
-  title: string;
-  subtitle?: string;
-}) => (
-  <div className="flex items-center gap-3 mb-6">
-    <div className="w-10 h-10 rounded-xl bg-[var(--color-primary)]/10 text-[var(--color-primary)] flex items-center justify-center flex-shrink-0">
-      {icon}
-    </div>
-    <div>
-      <h2 className="text-[15px] font-bold text-[var(--color-text-primary)] tracking-tight">
-        {title}
-      </h2>
-      {subtitle && (
-        <p className="text-xs text-[var(--color-text-muted)] mt-0.5">
-          {subtitle}
-        </p>
-      )}
-    </div>
-  </div>
-);
+const money = (n: number) => `৳${Number(n || 0).toLocaleString("en-US")}`;
 
-// ===== Sub-label (small eyebrow above a field group) =====
-const SubLabel = ({ children }: { children: React.ReactNode }) => (
-  <p className="text-[11px] font-bold text-[var(--color-text-muted)] uppercase tracking-wider mb-3">
+// নম্বর দেওয়া section (design: "1 Customer details")
+const Section = ({ n, title, children }: { n: number; title: string; children: React.ReactNode }) => (
+  <section className="mm-ck-card">
+    <div className="mm-sh" style={{ alignItems: "center", marginBottom: 20 }}>
+      <span className="mm-ck-nb">{n}</span>
+      <h2 className="mm-serif" style={{ fontSize: 22, fontWeight: 600, margin: 0 }}>{title}</h2>
+    </div>
     {children}
-  </p>
+  </section>
 );
 
-// ===== Input Field =====
-const InputField = ({
-  label,
-  required,
-  children,
-}: {
-  label: string;
-  required?: boolean;
-  children: React.ReactNode;
-}) => (
-  <div>
-    <label className="block text-xs font-semibold text-[var(--color-text-primary)]/80 mb-1.5">
-      {label}{" "}
-      {required && <span className="text-red-500">*</span>}
+const Field = ({ id, label, hint, children, wide, small }: { id: string; label: string; hint?: string; children: React.ReactNode; wide?: boolean; small?: boolean }) => (
+  <div className="mm-ck-field" style={wide ? { flex: "1 1 100%" } : small ? { flex: "1 1 120px" } : undefined}>
+    <label htmlFor={id}>
+      {label} {hint && <em>{hint}</em>}
     </label>
     {children}
   </div>
 );
 
-const inputClass =
-  "w-full px-4 py-3 bg-[var(--color-surface)] border border-gray-200 rounded-xl outline-none focus:border-[var(--color-primary)] focus:ring-4 focus:ring-[var(--color-primary)]/10 focus:bg-white transition-all text-sm text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)]";
+// গোল radio চিহ্ন
+const Radio = ({ on }: { on: boolean }) => (
+  <span className="mm-ck-radio" style={{ borderColor: on ? "var(--mm-green)" : undefined }}>
+    {on && <span style={{ width: 10, height: 10, borderRadius: "50%", background: "var(--mm-green)" }} />}
+  </span>
+);
 
 const CheckoutContent = () => {
   const { items, totalPrice } = useAppSelector((state) => state.cart);
@@ -118,7 +90,7 @@ const CheckoutContent = () => {
     discountType?: string;
   } | null>(null);
   const [isCouponDrawerOpen, setIsCouponDrawerOpen] = useState(false);
-  const [showMobileItems, setShowMobileItems] = useState(false);
+  const [showAllItems, setShowAllItems] = useState(false);
 
   const handleApplyCoupon = async (codeToApply?: string) => {
     const code = (codeToApply || couponCode).trim().toUpperCase();
@@ -418,763 +390,297 @@ const CheckoutContent = () => {
     }
   }, [status, items, router]);
 
+
   if (status === "loading" || status === "unauthenticated" || !items || items.length === 0) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="w-8 h-8 border-4 border-gray-200 border-t-[var(--color-primary)] rounded-full animate-spin" />
-      </div>
+      <main className="mm-wrap" style={{ padding: "28px 0 80px" }}>
+        <div className="mm-ck-card animate-pulse" style={{ height: 420 }} />
+      </main>
     );
   }
 
+  const freeShip = Boolean((appliedCoupon as any)?.freeShipping || shippingPreview?.data?.isFirstOrder);
+  const itemCount = items.reduce((s, i) => s + i.quantity, 0);
+  const slotsOn = orderMode === "preorder" || wantsCustomTime;
+  const tomorrowLabel = new Date(tomorrowStr).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "short" });
+
   return (
-    // ✅ pb-28 দেওয়া হলো যাতে mobile floating bar page content কে ঢেকে না ফেলে
-    <div className="min-h-screen bg-[var(--color-surface)] pb-28 md:pb-20">
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 pt-8 max-w-6xl">
-        {/* Back + Secure badge */}
-        <div className="flex items-center justify-between mb-6">
-          <Link
-            href="/cart"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--color-text-muted)] hover:text-[var(--color-primary)] transition-colors group"
-          >
-            <FiChevronLeft
-              size={16}
-              className="group-hover:-translate-x-0.5 transition-transform"
-            />
-            Back to Cart
+    <main className="mm-wrap" style={{ paddingTop: 28, paddingBottom: 120 }}>
+      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 16 }}>
+        <div>
+          <Link href="/cart" style={{ display: "inline-flex", alignItems: "center", gap: 8, minHeight: 44, fontSize: 15, fontWeight: 600, color: "var(--mm-green)" }}>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>
+            Back to cart
           </Link>
-          <div className="hidden sm:flex items-center gap-1.5 text-xs font-semibold text-[var(--color-text-muted)]">
-            <FiLock size={12} />
-            Secure Checkout
-          </div>
+          <h1 className="mm-serif" style={{ fontSize: "clamp(28px, 4vw, 36px)", lineHeight: 1.35, fontWeight: 600, margin: "4px 0 0" }}>Checkout</h1>
         </div>
+        <ol className="mm-ck-steps" aria-label="Steps">
+          <li style={{ color: "var(--mm-green)" }}><i style={{ background: "var(--mm-green)", color: "var(--mm-cream)" }}>✓</i>Cart</li>
+          <li aria-hidden="true" className="ln" style={{ background: "var(--mm-green)" }} />
+          <li aria-current="step"><i style={{ border: "2px solid var(--mm-green)", color: "var(--mm-green)" }}>2</i>Details and payment</li>
+          <li aria-hidden="true" className="ln" />
+          <li style={{ color: "#8C938A" }}><i style={{ border: "2px solid var(--mm-input)" }}>3</i>Confirmation</li>
+        </ol>
+      </div>
 
-        <h1 className="text-2xl font-bold text-[var(--color-text-primary)] tracking-tight mb-4 sm:mb-6">
-          Checkout
-        </h1>
-
-        {/* ✅ Mobile Compact Smart Upsell Nudge (কত কিনলে কত ছাড় / ফ্রি ডেলিভারি লক্ষ্য) */}
-        <div className="block lg:hidden mb-4">
-          <SmartUpsellNudge
-            currentSubtotal={totalPrice}
-            onApplyCoupon={(code: string) => handleApplyCoupon(code)}
-            onOpenCouponDrawer={() => setIsCouponDrawerOpen(true)}
-            appliedCouponCode={appliedCoupon?.code}
-            appliedDiscountAmount={appliedCoupon?.discountAmount || 0}
-            isFreeShipping={Boolean((appliedCoupon as any)?.freeShipping || shippingPreview?.data?.isFirstOrder)}
-            compact={true}
-          />
-        </div>
-
-        {/* ✅ ফর্মে id দেওয়া হলো — এই id দিয়েই FloatingCartButton থেকে ফর্ম submit করা হবে */}
-        <form id="checkout-form" onSubmit={handleSubmit} className="space-y-4">
-          {/* ===== ROW 1: Customer Info + Order Summary ===== */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-            {/* ── Customer Information ── */}
-            <div className="lg:col-span-7 bg-white rounded-2xl border border-gray-100 p-6 shadow-sm">
-              <SectionHeader
-                icon={<FiUser size={17} />}
-                title="Customer Information"
-                subtitle="Who should we deliver this to?"
-              />
-
-              <div className="space-y-6">
-                {/* Contact Information */}
-                <div className="grid grid-cols-2 gap-3">
-                  <InputField label="Full Name" required>
-                    <div className="relative">
-                      <FiUser
-                        size={16}
-                        className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"
-                      />
-                      <input
-                        type="text"
-                        name="fullName"
-                        required
-                        value={formData.fullName}
-                        onChange={handleChange}
-                        className={`${inputClass} pl-10`}
-                        placeholder="Your full name"
-                      />
-                    </div>
-                  </InputField>
-                  <InputField label="Phone Number" required>
-                    <div className="relative">
-                      <FiPhone
-                        size={16}
-                        className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"
-                      />
-                      <input
-                        type="tel"
-                        name="phone"
-                        required
-                        value={formData.phone}
-                        onChange={handleChange}
-                        className={`${inputClass} pl-10`}
-                        placeholder="01XXXXXXXXX"
-                      />
-                    </div>
-                  </InputField>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 32, marginTop: 28, alignItems: "flex-start" }}>
+        <form id="checkout-form" onSubmit={handleSubmit} style={{ flex: "1.45 1 560px", minWidth: 0, display: "flex", flexDirection: "column", gap: 20 }}>
+          <Section n={1} title="Customer details">
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 20 }}>
+              <Field id="ck-name" label="Full name" hint="Required">
+                <input id="ck-name" className="mm-field" name="fullName" required value={formData.fullName} onChange={handleChange} placeholder="e.g. Rafi Ahmed" autoComplete="name" />
+              </Field>
+              <Field id="ck-phone" label="Phone number" hint="Required">
+                <div className="mm-ck-pre">
+                  <span>+88</span>
+                  <input id="ck-phone" type="tel" name="phone" required value={formData.phone} onChange={handleChange} placeholder="01XXXXXXXXX" autoComplete="tel" />
                 </div>
-
-                {/* Delivery Address */}
-                <div>
-                  <div className="flex items-center justify-between mb-3">
-                    <SubLabel>Delivery Address</SubLabel>
-                  </div>
-
-                  <div className="space-y-3">
-                    <InputField label="Area" required>
-                        <div className="relative">
-                          <select
-                            name="area"
-                            required
-                            value={formData.area}
-                            onChange={handleChange}
-                            disabled={isLoadingAreas}
-                            className={`${inputClass} appearance-none pr-10 disabled:opacity-60`}
-                          >
-                            <option value="">
-                              {isLoadingAreas ? "Loading..." : "Select area"}
-                            </option>
-                            {areas.map((area) => (
-                              <option key={area._id} value={area._id}>
-                                {area.name}
-                              </option>
-                            ))}
-                          </select>
-                          <FiChevronDown
-                            size={14}
-                            className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--color-text-muted)] pointer-events-none"
-                          />
-                        </div>
-                      </InputField>
-
-                    <div className="grid grid-cols-3 gap-3">
-                      <InputField label="House No">
-                        <input
-                          type="text"
-                          name="houseNo"
-                          value={formData.houseNo}
-                          onChange={handleChange}
-                          className={inputClass}
-                          placeholder="12"
-                        />
-                      </InputField>
-                      <InputField label="Road">
-                        <input
-                          type="text"
-                          name="road"
-                          value={formData.road}
-                          onChange={handleChange}
-                          className={inputClass}
-                          placeholder="5"
-                        />
-                      </InputField>
-                      <InputField label="Flat No">
-                        <input
-                          type="text"
-                          name="flatNo"
-                          value={formData.flatNo}
-                          onChange={handleChange}
-                          className={inputClass}
-                          placeholder="4B"
-                        />
-                      </InputField>
-                    </div>
-
-                    <InputField label="Additional Notes">
-                      <textarea
-                        name="deliveryNotes"
-                        value={formData.deliveryNotes}
-                        onChange={handleChange}
-                        rows={2}
-                        className={`${inputClass} resize-none`}
-                        placeholder="Landmark, gate color, or any note for the rider..."
-                      />
-                    </InputField>
-                  </div>
-                </div>
-              </div>
+              </Field>
             </div>
+          </Section>
 
-            {/* ── Order Summary (Desktop only: hidden on mobile to avoid long scroll) ── */}
-            <div className="hidden lg:block lg:col-span-5">
-              <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 lg:sticky lg:top-6">
-                <div className="flex items-center justify-between mb-5 pb-4 border-b border-gray-100">
-                  <h2 className="text-[15px] font-bold text-[var(--color-text-primary)] tracking-tight">
-                    Order Summary
-                  </h2>
-                  <span className="text-xs font-bold text-[var(--color-primary)] bg-[var(--color-primary)]/10 px-2.5 py-1 rounded-full">
-                    {items.length} item{items.length > 1 ? "s" : ""}
-                  </span>
-                </div>
-
-                <div className="space-y-3 max-h-[240px] overflow-y-auto pr-1 mb-5">
-                  {items.map((item) => (
-                    <div key={item.id} className="flex gap-3 items-start">
-                      <div className="relative w-14 h-14 bg-[var(--color-surface)] rounded-xl overflow-hidden flex-shrink-0 border border-gray-100">
-                        <Image
-                          src={item.image}
-                          alt={item.name || "Product"}
-                          fill
-                          sizes="56px"
-                          className="object-contain p-1"
-                        />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-xs font-semibold text-[var(--color-text-primary)] line-clamp-2 leading-snug">
-                          {item.name}
-                        </p>
-                        <p className="text-[11px] text-[var(--color-text-muted)] mt-0.5">
-                          Qty: {item.quantity}
-                        </p>
-                      </div>
-                      <p className="text-sm font-bold text-[var(--color-text-primary)] flex-shrink-0">
-                        ৳{(item.price * item.quantity).toLocaleString()}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-
-                {/* Smart Upsell Nudge Bar (Compact & Clean like mobile to prevent squishing) */}
-                <div className="mb-4">
-                  <SmartUpsellNudge
-                    compact={true}
-                    currentSubtotal={totalPrice}
-                    onApplyCoupon={(code: string) => handleApplyCoupon(code)}
-                    onOpenCouponDrawer={() => setIsCouponDrawerOpen(true)}
-                    appliedCouponCode={appliedCoupon?.code}
-                    appliedDiscountAmount={appliedCoupon?.discountAmount || 0}
-                    isFreeShipping={Boolean((appliedCoupon as any)?.freeShipping || shippingPreview?.data?.isFirstOrder)}
-                  />
-                </div>
-
-                {/* Coupon (Always Visible Input, Clean & Simple like mobile) */}
-                <div className="mb-4 pt-3 border-t border-gray-100">
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-xs font-bold text-[var(--color-text-primary)] flex items-center gap-1.5">
-                      <FiTag size={13} className="text-[var(--color-primary)]" />
-                      Coupon Code
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => setIsCouponDrawerOpen(true)}
-                      className="text-[11px] font-bold text-amber-700 bg-amber-50 hover:bg-amber-100 px-2.5 py-1 rounded-full border border-amber-200/80 transition-all flex items-center gap-1 shadow-2xs active:scale-95 cursor-pointer"
-                    >
-                      <span>🎟️</span>
-                      <span>Available Coupons</span>
-                    </button>
-                  </div>
-
-                  {appliedCoupon ? (
-                    <div className="p-2.5 bg-emerald-50 border border-emerald-200 rounded-xl flex items-center justify-between shadow-2xs animate-fadeIn">
-                      <div className="flex items-center gap-2">
-                        <div className="w-6 h-6 rounded-md bg-emerald-600 text-white flex items-center justify-center text-xs font-bold shrink-0">
-                          ✓
-                        </div>
-                        <div>
-                          <p className="text-xs font-bold text-emerald-900 flex items-center gap-1.5">
-                            <span className="font-mono tracking-wider">{appliedCoupon.code}</span>
-                            <span className="text-[11px] text-emerald-700 font-semibold">
-                              (-৳{appliedCoupon.discountAmount.toLocaleString()})
-                            </span>
-                          </p>
-                          <p className="text-[10px] text-emerald-600">কুপন ডিসকাউন্ট সফলভাবে যুক্ত হয়েছে</p>
-                        </div>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={handleRemoveCoupon}
-                        className="px-2 py-1 text-xs font-medium text-red-600 hover:text-red-700 hover:bg-red-50 rounded-lg flex items-center gap-1 transition cursor-pointer"
-                      >
-                        <FiX size={12} /> Remove
-                      </button>
-                    </div>
-                  ) : (
-                    <div className="space-y-1.5">
-                      <div className="flex gap-2">
-                        <input
-                          type="text"
-                          value={couponCode}
-                          onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
-                          placeholder="Enter coupon code"
-                          className={`${inputClass} flex-1 uppercase font-mono tracking-wider text-xs py-2`}
-                          disabled={isApplyingCoupon}
-                          onKeyDown={(e) => {
-                            if (e.key === "Enter") {
-                              e.preventDefault();
-                              handleApplyCoupon();
-                            }
-                          }}
-                        />
-                        <button
-                          type="button"
-                          onClick={() => handleApplyCoupon()}
-                          disabled={isApplyingCoupon || !couponCode.trim()}
-                          className="px-4 py-2 bg-[var(--color-primary)] text-white text-xs font-bold rounded-xl hover:opacity-90 transition-opacity flex-shrink-0 disabled:opacity-50 flex items-center gap-1.5 cursor-pointer shadow-2xs"
-                        >
-                          {isApplyingCoupon ? (
-                            <>
-                              <div className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                              Applying...
-                            </>
-                          ) : (
-                            "Apply"
-                          )}
-                        </button>
-                      </div>
-                      <p className="text-[10px] text-[var(--color-text-muted)] flex items-center justify-between">
-                        <span>কুপন কোড বড় হাতের অক্ষরে লিখুন</span>
-                        <button
-                          type="button"
-                          onClick={() => setIsCouponDrawerOpen(true)}
-                          className="text-[var(--color-primary)] font-semibold hover:underline cursor-pointer"
-                        >
-                          কুপন তালিকা দেখুন →
-                        </button>
-                      </p>
-                    </div>
-                  )}
-                </div>
-
-                {/* Selected delivery time summary */}
-                {customTime &&
-                  (orderMode === "preorder" || wantsCustomTime) && (
-                    <div className="mb-4 p-3 bg-[var(--color-primary)]/5 border border-[var(--color-primary)]/20 rounded-xl flex items-center gap-2">
-                      <FiClock
-                        className="text-[var(--color-primary)] flex-shrink-0"
-                        size={15}
-                      />
-                      <div>
-                        <p className="text-[10px] font-bold text-[var(--color-primary)] uppercase tracking-wider">
-                          {orderMode === "preorder"
-                            ? "Pre-order · আগামীকাল"
-                            : "নির্ধারিত সময় · আজ"}
-                        </p>
-                        <p className="text-xs font-semibold text-[var(--color-text-primary)]">
-                          {customTime}
-                        </p>
-                      </div>
-                    </div>
-                  )}
-
-                {/* Pricing breakdown */}
-                <div className="space-y-2.5 pt-4 border-t border-gray-100">
-                  <div className="flex justify-between text-sm">
-                    <span className="text-[var(--color-text-muted)]">
-                      Subtotal
-                    </span>
-                    <span className="font-semibold text-[var(--color-text-primary)]">
-                      ৳{totalPrice.toLocaleString()}
-                    </span>
-                  </div>
-                  <div className="flex justify-between text-sm">
-                    <span className="text-[var(--color-text-muted)]">
-                      Delivery charge
-                    </span>
-                    <span className="font-semibold text-[var(--color-text-primary)]">
-                      {isShippingLoading ? (
-                        <span className="inline-block w-10 h-3 bg-gray-100 rounded animate-pulse" />
-                      ) : estimatedShipping === 0 ? (
-                        <span className="text-[var(--color-primary)] font-bold">
-                          FREE
-                        </span>
-                      ) : (
-                        `৳${estimatedShipping}`
-                      )}
-                    </span>
-                  </div>
-                  {couponDiscount > 0 ? (
-                    <div className="flex justify-between text-sm animate-fadeIn">
-                      <span className="text-[var(--color-text-muted)] flex items-center gap-1.5">
-                        <span>Coupon Discount</span>
-                        <span className="px-1.5 py-0.5 text-[10px] font-bold rounded bg-emerald-100 text-emerald-800 uppercase font-mono">
-                          {appliedCoupon?.code}
-                        </span>
-                      </span>
-                      <span className="font-semibold text-emerald-600">
-                        -৳{couponDiscount.toLocaleString()}
-                      </span>
-                    </div>
-                  ) : (
-                    <div className="flex justify-between text-sm">
-                      <span className="text-[var(--color-text-muted)]">
-                        Discount
-                      </span>
-                      <span className="font-semibold text-gray-400">৳0</span>
-                    </div>
-                  )}
-                  <div className="flex justify-between items-center pt-3 border-t border-gray-100">
-                    <span className="text-sm font-bold text-[var(--color-text-primary)]">
-                      Total
-                    </span>
-                    <span className="text-xl font-black text-[var(--color-text-primary)]">
-                      ৳{grandTotal.toLocaleString()}
-                    </span>
-                  </div>
-                  <p className="text-[10px] text-[var(--color-text-muted)]">
-                    * Final delivery charge confirmed after review
-                  </p>
-                </div>
-
-                {/* Outside location notice */}
-                {isOutsideLocation && (
-                  <div className="mt-3 p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-900 flex items-start gap-2.5">
-                    <FiAlertTriangle className="text-amber-600 shrink-0 mt-0.5" size={16} />
-                    <div className="space-y-0.5">
-                      <p className="font-bold text-amber-900">
-                        বরিশাল শহরের বাইরে থেকে অর্ডার করছেন?
-                      </p>
-                      <p className="text-[11px] text-amber-700 leading-relaxed">
-                        অর্ডারের পর আমাদের ডেলিভারি টিম আপনার ডেলিভারি ঠিকানা ও রিসিভার নিশ্চিত করতে ফোনে যোগাযোগ করতে পারে।
-                      </p>
-                    </div>
-                  </div>
-                )}
-
-                {/* Submit (Desktop / normal in-page button) */}
-                <button
-                  type="submit"
-                  // disabled={isPlacingOrder}
-                  disabled={isPlacingOrder || isShippingLoading}
-                  className="mt-5 hidden md:flex w-full items-center justify-center gap-2.5 py-4 bg-[var(--color-primary)] text-white rounded-xl font-bold text-sm tracking-wide hover:opacity-95 active:scale-[0.98] transition-all shadow-lg shadow-[var(--color-primary)]/25 disabled:opacity-60 disabled:cursor-not-allowed"
-                >
-                  {isPlacingOrder ? (
-                    <>
-                      <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                      Confirming order...
-                    </>
-                  ) : (
-                    <>
-                      <FiLock size={15} />
-                      Confirm Order • ৳{grandTotal.toLocaleString()}
-                    </>
-                  )}
-                </button>
-
-                <p className="text-[10px] text-[var(--color-text-muted)] text-center mt-3 leading-relaxed">
-                  By placing your order, you agree to our{" "}
-                  <Link
-                    href="/terms"
-                    className="underline hover:text-[var(--color-primary)]"
-                  >
-                    Terms & Conditions
-                  </Link>
-                </p>
-              </div>
+          <Section n={2} title="Delivery address">
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 20 }}>
+              <Field id="ck-area" label="Area" hint="Required" wide>
+                <MmSelect
+                  id="ck-area"
+                  name="area"
+                  required
+                  value={formData.area}
+                  onChange={(v) => setFormData((p) => ({ ...p, area: v }))}
+                  disabled={isLoadingAreas}
+                  placeholder={isLoadingAreas ? "Loading…" : "Select your area"}
+                  options={areas.map((a) => ({ value: a._id, label: a.name }))}
+                />
+              </Field>
+              <Field id="ck-house" label="House no." small>
+                <input id="ck-house" className="mm-field" name="houseNo" value={formData.houseNo} onChange={handleChange} placeholder="12" />
+              </Field>
+              <Field id="ck-road" label="Road" small>
+                <input id="ck-road" className="mm-field" name="road" value={formData.road} onChange={handleChange} placeholder="5" />
+              </Field>
+              <Field id="ck-flat" label="Flat" small>
+                <input id="ck-flat" className="mm-field" name="flatNo" value={formData.flatNo} onChange={handleChange} placeholder="4B" />
+              </Field>
+              <Field id="ck-note" label="Additional note" hint="Optional" wide>
+                <textarea id="ck-note" className="mm-field" name="deliveryNotes" rows={2} value={formData.deliveryNotes} onChange={handleChange} placeholder="Landmark or any instructions for the rider…" style={{ resize: "vertical" }} />
+              </Field>
             </div>
-          </div>
+          </Section>
 
-          {/* ===== ROW 2: Delivery Time (full width, local delivery only) ===== */}
-          {(
-            <div className="bg-white rounded-2xl border border-gray-100 p-6 shadow-sm">
-              <SectionHeader
-                icon={<FiTruck size={17} />}
-                title="Delivery Time"
-                subtitle="আপনার অর্ডার কখন ডেলিভারি চান?"
-              />
-
-              {/* Mode tabs */}
-              <div className="flex gap-2 mb-4 border-b border-gray-100">
-                {(["normal", "preorder"] as const).map((mode) => (
-                  <button
-                    key={mode}
-                    type="button"
-                    onClick={() => setOrderMode(mode)}
-                    className={`px-4 py-2.5 text-sm font-bold border-b-2 -mb-px transition-all flex items-center gap-1.5 ${
-                      orderMode === mode
-                        ? "border-[var(--color-primary)] text-[var(--color-primary)]"
-                        : "border-transparent text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)]"
-                    }`}
-                  >
-                    {mode === "normal" ? "Normal Order" : "Pre-order"}
-                    {mode === "preorder" && (
-                      <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-[var(--color-primary)]/10 text-[var(--color-primary)]">
-                        Tomorrow
-                      </span>
-                    )}
-                  </button>
-                ))}
-              </div>
-
-              {/* ✅ Pre-order হলে "আগামীকাল" ব্যাজ দেখাই, তারপর দুই মোডেই একই optional time-toggle */}
-              {orderMode === "preorder" && (
-                <div className="mb-4 p-3 bg-[var(--color-primary)]/5 border border-[var(--color-primary)]/20 rounded-xl flex items-center gap-2">
-                  <FiCalendar
-                    className="text-[var(--color-primary)] flex-shrink-0"
-                    size={15}
-                  />
-                  <p className="text-sm font-semibold text-[var(--color-text-primary)]">
-                    আগামীকাল,{" "}
-                    {new Date(tomorrowStr).toLocaleDateString("en-BD", {
-                      weekday: "long",
-                      day: "numeric",
-                      month: "short",
-                    })}
-                  </p>
-                </div>
-              )}
-
-              <div>
-                <div className="flex items-center justify-between p-3.5 sm:p-4 rounded-2xl border border-green-200 bg-green-50/40">
-                  <div className="flex items-center gap-2.5">
-                    <FiClock
-                      className="text-green-600 shrink-0"
-                      size={20}
-                    />
-                    <div>
-                      <p className="text-sm font-bold text-green-700">
-                        নির্দিষ্ট সময়ে ডেলিভারি চান?
-                      </p>
-                      <p className="text-xs text-gray-500">
-                        নিচের সুবিধাজনক সময় সিলেক্ট করুন
-                      </p>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const next = !wantsCustomTime;
-                      setWantsCustomTime(next);
-                      if (!next) setCustomTime("");
-                    }}
-                    className={`relative w-11 h-6 rounded-full transition-colors flex-shrink-0 cursor-pointer ${
-                      wantsCustomTime ? "bg-green-600" : "bg-gray-200"
-                    }`}
-                    aria-label="Toggle custom delivery time"
-                  >
-                    <div
-                      className={`absolute top-0.5 w-5 h-5 bg-white rounded-full shadow-md transition-all ${
-                        wantsCustomTime ? "left-[calc(100%-1.375rem)]" : "left-0.5"
-                      }`}
-                    />
-                  </button>
-                </div>
-
-                {wantsCustomTime && (
-                  <div className="mt-3.5 space-y-2.5">
-                    <div className="flex flex-wrap gap-2.5 sm:gap-3">
-                      {DELIVERY_TIME_SLOTS.map((slot) => {
-                        const disabled = isSlotDisabled(slot);
-                        const isSelected = customTime === slot.label;
-
-                        return (
-                          <button
-                            key={slot.label}
-                            type="button"
-                            disabled={disabled}
-                            onClick={() => setCustomTime(slot.label)}
-                            className={`px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl border text-xs sm:text-sm font-semibold transition-all ${
-                              disabled
-                                ? "border-gray-200 bg-gray-100/70 text-gray-400 cursor-not-allowed opacity-50 select-none"
-                                : isSelected
-                                ? "border-[var(--color-primary)] bg-[var(--color-primary)] text-white shadow-sm ring-2 ring-[var(--color-primary)]/20"
-                                : "border-gray-200 bg-white text-[var(--color-text-primary)] hover:border-[var(--color-primary)] hover:text-[var(--color-primary)] cursor-pointer"
-                            }`}
-                          >
-                            {slot.label}
-                          </button>
-                        );
-                      })}
-                    </div>
-
-                    {allSlotsDisabled && (
-                      <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-xl p-2.5">
-                        ⚠️ আজকের জন্য নির্দিষ্ট সময়ের সব স্লট শেষ হয়ে গেছে। জরুরি প্রয়োজনে সাধারণ অর্ডার দিন (যত দ্রুত সম্ভব ডেলিভারি হবে) অথবা <strong>Pre-order (আগামীকাল)</strong> সিলেক্ট করে অগ্রিম সময় নির্বাচন করুন।
-                      </p>
-                    )}
-                  </div>
-                )}
-              </div>
-            </div>
-          )}
-
-          {/* ===== ROW 3: Payment Method (full width, 1 row) ===== */}
-          <div className="bg-white rounded-2xl border border-gray-100 p-4 sm:p-5 shadow-sm flex items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-[var(--color-primary)]/10 text-[var(--color-primary)] flex items-center justify-center shrink-0">
-                <FiCreditCard size={18} />
-              </div>
-              <h2 className="text-[15px] sm:text-base font-bold text-[var(--color-text-primary)] tracking-tight">
-                Payment Method
-              </h2>
-            </div>
-
-            <div className="flex flex-wrap items-center justify-end gap-2">
-              {[
-                { value: "cod", label: "Cash on Delivery" },
-                ...(onlinePaymentEnabled
-                  ? [{ value: "online", label: "Online (bKash / Nagad / Card)" }]
-                  : []),
-              ].map((m) => {
-                const active = (formData.paymentMethod || "cod") === m.value;
+          <Section n={3} title="Delivery time">
+            <div role="radiogroup" aria-label="Order type" className="mm-ck-2">
+              {(["normal", "preorder"] as const).map((mode) => {
+                const on = orderMode === mode;
                 return (
-                  <button
-                    key={m.value}
-                    type="button"
-                    onClick={() => setFormData((p: any) => ({ ...p, paymentMethod: m.value }))}
-                    className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border text-xs sm:text-sm font-semibold shrink-0 transition-all ${
-                      active
-                        ? "border-[var(--color-primary)]/30 bg-[var(--color-primary)]/10 text-[var(--color-primary)]"
-                        : "border-gray-200 bg-white text-[var(--color-text-secondary)] hover:border-[var(--color-primary)]/40"
-                    }`}
-                  >
-                    <span
-                      className={`w-4 h-4 rounded-full flex items-center justify-center shrink-0 ${
-                        active ? "bg-[var(--color-primary)] text-white" : "border border-gray-300"
-                      }`}
-                    >
-                      {active && <FiCheck size={10} strokeWidth={3} />}
+                  <button key={mode} type="button" role="radio" aria-checked={on} className="mm-ck-opt" onClick={() => setOrderMode(mode)}>
+                    <Radio on={on} />
+                    <span>
+                      <span style={{ display: "block", fontWeight: 600, fontSize: 16 }}>{mode === "normal" ? "Normal order" : "Pre-order"}</span>
+                      <span className="mm-cap" style={{ display: "block" }}>{mode === "normal" ? "Today, as soon as possible" : tomorrowLabel}</span>
                     </span>
-                    <span>{m.label}</span>
                   </button>
                 );
               })}
             </div>
-          </div>
 
-          {/* ===== MOBILE ONLY: 1-Line Clean Coupon Bar & Compact Bill Summary ===== */}
-          <div className="block lg:hidden space-y-3">
-            {/* 1-Line Clean Coupon Bar */}
-            <div className="bg-white rounded-2xl border border-gray-100 p-3.5 shadow-sm">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-bold text-[var(--color-text-primary)] flex items-center gap-1.5">
-                  <FiTag size={13} className="text-[var(--color-primary)]" />
-                  Coupon Code
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setIsCouponDrawerOpen(true)}
-                  className="text-[10px] font-bold text-amber-700 bg-amber-50 hover:bg-amber-100 px-2 py-0.5 rounded-full border border-amber-200/80 transition-all flex items-center gap-1"
-                >
-                  <span>🎟️</span>
-                  <span>Available Coupons</span>
-                </button>
+            <div style={{ display: "flex", alignItems: "center", gap: 16, marginTop: 16, padding: "14px 18px", borderRadius: "var(--mm-r)", background: "#F1EEE5" }}>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ fontWeight: 600, fontSize: 16 }}>Want delivery at a specific time?</div>
+                <div className="mm-cap" style={{ marginTop: 2 }}>{orderMode === "preorder" ? "If not, it arrives tomorrow during the day" : "If not, it arrives as soon as possible"}</div>
               </div>
-
-              {appliedCoupon ? (
-                <div className="flex items-center justify-between p-2 rounded-xl bg-emerald-50 border border-emerald-200 text-xs">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <span className="font-bold text-emerald-800 bg-emerald-100 px-1.5 py-0.5 rounded font-mono">
-                      {appliedCoupon.code}
-                    </span>
-                    <span className="text-emerald-700 font-semibold truncate text-[11px]">
-                      -৳{appliedCoupon.discountAmount.toLocaleString()} saved
-                    </span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={handleRemoveCoupon}
-                    className="font-bold text-red-600 hover:text-red-700 text-xs px-1.5"
-                  >
-                    Remove
-                  </button>
-                </div>
-              ) : (
-                <div className="flex items-center gap-2">
-                  <input
-                    type="text"
-                    value={couponCode}
-                    onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
-                    placeholder="Enter coupon code"
-                    className="flex-1 px-3 py-2 text-xs uppercase font-mono tracking-wider bg-[var(--color-surface)] border border-gray-200 rounded-xl outline-none focus:border-[var(--color-primary)] text-[var(--color-text-primary)]"
-                    disabled={isApplyingCoupon}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") {
-                        e.preventDefault();
-                        handleApplyCoupon();
-                      }
-                    }}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => handleApplyCoupon()}
-                    disabled={isApplyingCoupon || !couponCode.trim()}
-                    className="px-4 py-2 bg-[var(--color-primary)] text-white text-xs font-bold rounded-xl hover:opacity-90 transition disabled:opacity-50 shrink-0"
-                  >
-                    {isApplyingCoupon ? "..." : "Apply"}
-                  </button>
-                </div>
-              )}
+              <button
+                type="button"
+                role="switch"
+                aria-checked={wantsCustomTime}
+                aria-label="Delivery at a specific time"
+                onClick={() => {
+                  const next = !wantsCustomTime;
+                  setWantsCustomTime(next);
+                  if (!next) setCustomTime("");
+                }}
+                style={{ width: 56, height: 44, border: 0, background: "none", padding: 0, display: "flex", alignItems: "center", justifyContent: "center", flex: "none", cursor: "pointer" }}
+              >
+                <span style={{ width: 52, height: 30, borderRadius: 15, background: wantsCustomTime ? "var(--mm-green)" : "var(--mm-input)", position: "relative", display: "block", transition: "background .2s" }}>
+                  <span style={{ position: "absolute", top: 3, left: wantsCustomTime ? 25 : 3, width: 24, height: 24, borderRadius: "50%", background: "#fff", boxShadow: "0 1px 3px rgba(0,0,0,.25)", transition: "left .2s" }} />
+                </span>
+              </button>
             </div>
 
-            {/* Compact Payment Details */}
-            <div className="bg-white rounded-2xl border border-gray-100 p-3.5 shadow-sm space-y-2">
-              <div className="flex items-center justify-between pb-2 border-b border-gray-100">
-                <span className="text-xs font-bold text-[var(--color-text-primary)]">
-                  Payment Summary
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setShowMobileItems(!showMobileItems)}
-                  className="text-[11px] font-semibold text-[var(--color-primary)] flex items-center gap-1 hover:underline cursor-pointer"
-                >
-                  <span>{items.length} item{items.length > 1 ? "s" : ""}</span>
-                  <FiChevronDown
-                    size={12}
-                    className={`transition-transform duration-200 ${showMobileItems ? "rotate-180" : ""}`}
-                  />
-                </button>
-              </div>
-
-              {/* Collapsible item preview */}
-              {showMobileItems && (
-                <div className="space-y-1.5 py-1.5 max-h-40 overflow-y-auto border-b border-gray-100 mb-1.5 text-xs">
-                  {items.map((item) => (
-                    <div key={item.id} className="flex items-center justify-between">
-                      <span className="text-[var(--color-text-muted)] truncate max-w-[210px]">
-                        {item.quantity}× {item.name}
-                      </span>
-                      <span className="font-semibold text-[var(--color-text-primary)] shrink-0">
-                        ৳{(item.price * item.quantity).toLocaleString()}
-                      </span>
-                    </div>
-                  ))}
+            {wantsCustomTime && (
+              <div style={{ marginTop: 20 }}>
+                <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 10 }}>{orderMode === "preorder" ? "Choose a time for tomorrow" : "Choose a time for today"}</div>
+                <div role="radiogroup" aria-label="Time slots" className="mm-ck-2">
+                  {DELIVERY_TIME_SLOTS.map((slot) => {
+                    const off = isSlotDisabled(slot);
+                    const on = customTime === slot.label;
+                    return (
+                      <button
+                        key={slot.label}
+                        type="button"
+                        role="radio"
+                        aria-checked={on}
+                        disabled={off}
+                        className="mm-ck-slot"
+                        onClick={() => setCustomTime(slot.label)}
+                        style={on ? { background: "var(--mm-green)", color: "var(--mm-cream)", borderColor: "var(--mm-green)" } : undefined}
+                      >
+                        <span>{slot.label}</span>
+                        <span style={{ fontSize: 13, fontWeight: 500, opacity: 0.8 }}>{off ? "Not available" : orderMode === "preorder" ? "Tomorrow" : "Today"}</span>
+                      </button>
+                    );
+                  })}
                 </div>
-              )}
-
-              {/* Pricing breakdown */}
-              <div className="space-y-1.5 text-xs">
-                <div className="flex justify-between text-[var(--color-text-muted)]">
-                  <span>Subtotal</span>
-                  <span className="font-semibold text-[var(--color-text-primary)]">
-                    ৳{totalPrice.toLocaleString()}
-                  </span>
-                </div>
-
-                <div className="flex justify-between text-[var(--color-text-muted)]">
-                  <span>Delivery Charge</span>
-                  <span className="font-semibold text-[var(--color-text-primary)]">
-                    {isShippingLoading ? (
-                      <span className="inline-block w-8 h-3 bg-gray-100 rounded animate-pulse" />
-                    ) : estimatedShipping === 0 ? (
-                      <span className="text-[var(--color-primary)] font-bold">FREE</span>
-                    ) : (
-                      `৳${estimatedShipping}`
-                    )}
-                  </span>
-                </div>
-
-                {couponDiscount > 0 && (
-                  <div className="flex justify-between text-emerald-600 font-medium">
-                    <span>Coupon Discount</span>
-                    <span>-৳{couponDiscount.toLocaleString()}</span>
-                  </div>
+                {allSlotsDisabled && (
+                  <p className="mm-cap" style={{ marginTop: 10, fontSize: 14, color: "var(--mm-rust)" }}>
+                    আজকের সব স্লট শেষ। দ্রুত ডেলিভারির জন্য টগল বন্ধ করুন, অথবা Pre-order বাছুন।
+                  </p>
                 )}
-
-                <div className="flex justify-between items-center pt-2 border-t border-gray-100 font-bold text-xs text-[var(--color-text-primary)]">
-                  <span className="text-sm">Total Payable</span>
-                  <span className="text-base font-black text-[var(--color-text-primary)]">
-                    ৳{grandTotal.toLocaleString()}
-                  </span>
-                </div>
               </div>
+            )}
+          </Section>
+
+          <Section n={4} title="Payment method">
+            <div role="radiogroup" aria-label="Payment method" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+              {[
+                { value: "cod", label: "Cash on delivery", sub: "Pay the rider when you receive your order" },
+                ...(onlinePaymentEnabled ? [{ value: "online", label: "Pay online", sub: "bKash, Nagad or card" }] : []),
+              ].map((m) => {
+                const on = (formData.paymentMethod || "cod") === m.value;
+                return (
+                  <button
+                    key={m.value}
+                    type="button"
+                    role="radio"
+                    aria-checked={on}
+                    className="mm-ck-opt"
+                    onClick={() => setFormData((p: any) => ({ ...p, paymentMethod: m.value }))}
+                  >
+                    <Radio on={on} />
+                    <span style={{ flex: 1 }}>
+                      <span style={{ display: "block", fontWeight: 600, fontSize: 16 }}>{m.label}</span>
+                      <span className="mm-cap" style={{ display: "block" }}>{m.sub}</span>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </Section>
+        </form>
+
+        <aside className="mm-ck-card mm-ck-sum" aria-label="Order summary">
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <h2 className="mm-serif" style={{ fontSize: 22, fontWeight: 600, margin: 0 }}>Order summary</h2>
+            <Link href="/cart" style={{ fontSize: 14, fontWeight: 600, color: "var(--mm-green)", borderBottom: "1px solid var(--mm-green)" }}>
+              {itemCount} item{itemCount === 1 ? "" : "s"} · Edit
+            </Link>
+          </div>
+
+          <div style={{ marginTop: 16 }}>
+            {(showAllItems ? items : items.slice(0, 4)).map((item) => {
+              const img = item.thumbnail || item.image;
+              return (
+                <div key={item.id} style={{ display: "flex", gap: 14, alignItems: "center", padding: "12px 0", borderTop: "1px solid #ECE8DC" }}>
+                  <div style={{ position: "relative", width: 52, height: 52, borderRadius: "var(--mm-r)", background: "var(--mm-sage)", overflow: "hidden", flex: "none" }}>
+                    {img && <Image src={img} alt="" fill sizes="52px" className="object-cover" />}
+                  </div>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div className="line-clamp-1" style={{ fontWeight: 600 }}>{item.name}</div>
+                    <div className="mm-cap">{money(item.price)} × {item.quantity}</div>
+                  </div>
+                  <span className="mm-serif" style={{ fontWeight: 600, fontSize: 17 }}>{money(item.price * item.quantity)}</span>
+                </div>
+              );
+            })}
+            {items.length > 4 && (
+              <button type="button" onClick={() => setShowAllItems(!showAllItems)} style={{ width: "100%", minHeight: 44, borderTop: "1px solid #ECE8DC", borderLeft: 0, borderRight: 0, borderBottom: 0, background: "none", fontSize: 14, fontWeight: 600, color: "var(--mm-green)", cursor: "pointer", fontFamily: "inherit" }}>
+                {showAllItems ? "Show less" : `Show all ${items.length} items`}
+              </button>
+            )}
+          </div>
+
+          <div style={{ marginTop: 8 }}>
+            <SmartUpsellNudge
+              compact
+              currentSubtotal={totalPrice}
+              onApplyCoupon={(code: string) => handleApplyCoupon(code)}
+              appliedCouponCode={appliedCoupon?.code}
+              appliedDiscountAmount={appliedCoupon?.discountAmount || 0}
+              isFreeShipping={freeShip}
+            />
+          </div>
+
+          <div style={{ marginTop: 20 }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
+              <label htmlFor="ck-coupon" style={{ fontSize: 14, fontWeight: 600 }}>Coupon code</label>
+              <button type="button" onClick={() => setIsCouponDrawerOpen(true)} style={{ fontSize: 14, fontWeight: 600, color: "var(--mm-green)", background: "none", border: 0, cursor: "pointer" }}>
+                See coupons
+              </button>
+            </div>
+            {appliedCoupon ? (
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, marginTop: 8, padding: "12px 14px", borderRadius: "var(--mm-r)", background: "var(--mm-sage)" }}>
+                <span style={{ fontWeight: 600, color: "var(--mm-green)" }}>
+                  {appliedCoupon.code} · −{money(appliedCoupon.discountAmount)}
+                </span>
+                <button type="button" className="mm-tx" style={{ minHeight: 32 }} onClick={handleRemoveCoupon}>Remove</button>
+              </div>
+            ) : (
+              <div style={{ display: "flex", gap: 10, marginTop: 8 }}>
+                <input
+                  id="ck-coupon"
+                  className="mm-field"
+                  value={couponCode}
+                  onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
+                  placeholder="Enter coupon code"
+                  disabled={isApplyingCoupon}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      handleApplyCoupon();
+                    }
+                  }}
+                  style={{ flex: 1, minWidth: 0, textTransform: "uppercase" }}
+                />
+                <button type="button" className="mm-ob" style={{ minHeight: 48 }} onClick={() => handleApplyCoupon()} disabled={isApplyingCoupon || !couponCode.trim()}>
+                  {isApplyingCoupon ? "…" : "Apply"}
+                </button>
+              </div>
+            )}
+          </div>
+
+          <div style={{ marginTop: 20, paddingTop: 18, borderTop: "1px solid #ECE8DC", display: "flex", flexDirection: "column", gap: 4 }}>
+            <div className="mm-row"><span style={{ color: "#3E4A41" }}>Subtotal</span><span>{money(totalPrice)}</span></div>
+            <div className="mm-row">
+              <span style={{ color: "#3E4A41" }}>Delivery</span>
+              <span>{isShippingLoading ? "…" : estimatedShipping === 0 ? "Free" : money(estimatedShipping)}</span>
+            </div>
+            {couponDiscount > 0 && (
+              <div className="mm-row" style={{ color: "var(--mm-green)" }}><span>Coupon ({appliedCoupon?.code})</span><span>−{money(couponDiscount)}</span></div>
+            )}
+            {slotsOn && customTime && (
+              <div className="mm-row"><span style={{ color: "#3E4A41" }}>Delivery time</span><span>{orderMode === "preorder" ? "Tomorrow" : "Today"}, {customTime}</span></div>
+            )}
+            <div className="mm-row" style={{ borderTop: "1px solid #ECE8DC", marginTop: 8, paddingTop: 14, fontWeight: 700, fontSize: 17, alignItems: "baseline" }}>
+              <span>Total</span>
+              <span className="mm-serif" style={{ fontSize: 28 }}>{money(grandTotal)}</span>
             </div>
           </div>
-        </form>
+
+          {isOutsideLocation && (
+            <p className="mm-cap" style={{ marginTop: 12, fontSize: 14, color: "#8A5A12" }}>
+              বরিশাল শহরের বাইরে আছেন মনে হচ্ছে — অর্ডারের পর আমরা ফোনে ঠিকানা নিশ্চিত করব।
+            </p>
+          )}
+
+          <button type="submit" form="checkout-form" className="mm-btn mm-btn-d" style={{ width: "100%", marginTop: 20 }} disabled={isPlacingOrder || isShippingLoading}>
+            {isPlacingOrder ? "Confirming order…" : `Place order · ${money(grandTotal)}`}
+          </button>
+          <p className="mm-cap" style={{ textAlign: "center", marginTop: 12 }}>
+            By placing your order you agree to our <Link href="/terms" style={{ textDecoration: "underline" }}>Terms</Link>
+          </p>
+        </aside>
       </div>
 
-      {/* Available Coupons Drawer */}
       <AvailableCouponsDrawer
         isOpen={isCouponDrawerOpen}
         onClose={() => setIsCouponDrawerOpen(false)}
@@ -1185,22 +691,14 @@ const CheckoutContent = () => {
         }}
         appliedCouponCode={appliedCoupon?.code}
       />
-    </div>
+    </main>
   );
 };
 
-const CheckoutPage = () => {
-  return (
-    <Suspense
-      fallback={
-        <div className="min-h-screen flex items-center justify-center">
-          <div className="w-9 h-9 border-3 border-[var(--color-primary)] border-t-transparent rounded-full animate-spin" />
-        </div>
-      }
-    >
-      <CheckoutContent />
-    </Suspense>
-  );
-};
+const CheckoutPage = () => (
+  <Suspense fallback={<main className="mm-wrap" style={{ padding: "28px 0 80px" }}><div className="mm-ck-card animate-pulse" style={{ height: 420 }} /></main>}>
+    <CheckoutContent />
+  </Suspense>
+);
 
 export default CheckoutPage;

@@ -9,27 +9,7 @@ export const categoryApi = baseApi.injectEndpoints({
             }),
             providesTags: ['Categories'],
         }),
-        getCategoryTree: builder.query({
-            query: () => '/categories/tree',
-            providesTags: ['Categories'],
-        }),
-        getCategoryById: builder.query({
-            query: (id) => `/categories/${id}`,
-            providesTags: (result, error, id) => [{ type: 'Categories', id }],
-        }),
-        deleteCategory: builder.mutation({
-            query: (id) => ({
-                url: `/categories/${id}`,
-                method: 'DELETE',
-            }),
-            invalidatesTags: ['Categories'],
-        }),
     }),
 });
 
-export const {
-    useGetCategoriesQuery,
-    useGetCategoryTreeQuery,
-    useGetCategoryByIdQuery,
-    useDeleteCategoryMutation,
-} = categoryApi;
+export const { useGetCategoriesQuery } = categoryApi;

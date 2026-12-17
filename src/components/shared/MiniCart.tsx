@@ -1,192 +1,155 @@
 "use client";
 
-import { useMemo } from 'react';
-import { FiTrash2, FiShoppingBag, FiInfo, FiChevronsRight } from 'react-icons/fi';
-import { useAppDispatch, useAppSelector } from '@/redux';
-import { useGetShippingConfigQuery } from '@/redux/api/shippingApi';
-import {
-    decreaseQuantity,
-    increaseQuantity,
-    removeFromCart,
-    closeMiniCart
-} from '@/redux/slices/cartSlice';
-import Link from 'next/link';
-import Image from 'next/image';
+import { useEffect, useMemo } from "react";
+import Link from "next/link";
+import Image from "next/image";
+import { useAppDispatch, useAppSelector } from "@/redux";
+import { useGetShippingConfigQuery } from "@/redux/api/shippingApi";
+import { closeMiniCart, decreaseQuantity, increaseQuantity, removeFromCart } from "@/redux/slices/cartSlice";
 
+const money = (n: number) => `৳${Number(n).toLocaleString("en-US")}`;
+
+const Svg = ({ children, size = 18, sw = 2 }: { children: React.ReactNode; size?: number; sw?: number }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    {children}
+  </svg>
+);
+
+// ডান পাশ থেকে আসা cart drawer (design: "Cart drawer")
 const MiniCart = () => {
-    const dispatch = useAppDispatch();
-    const { items, totalPrice, isMiniCartOpen } = useAppSelector(state => state.cart);
-    const { data: shippingConfigData } = useGetShippingConfigQuery("local");
+  const dispatch = useAppDispatch();
+  const { items, totalPrice, totalQuantity, isMiniCartOpen } = useAppSelector((state) => state.cart);
+  const { data: shipping } = useGetShippingConfigQuery("local");
+  const close = () => dispatch(closeMiniCart());
 
-    const freeDeliveryThreshold = useMemo(() => {
-        const tiers = shippingConfigData?.data?.tiers;
-        if (tiers && Array.isArray(tiers) && tiers.length > 0) {
-            const freeTier = tiers.find((t) => Number(t.charge) === 0);
-            if (freeTier && freeTier.min !== undefined && Number(freeTier.min) > 0) {
-                return Number(freeTier.min);
-            }
-        }
-        return 5000;
-    }, [shippingConfigData]);
+  // free delivery কত টাকা থেকে — shipping tier থেকে
+  const freeFrom = useMemo(() => {
+    const free = (shipping?.data?.tiers || []).find((t: any) => Number(t.charge) === 0 && Number(t.min) > 0);
+    return free ? Number(free.min) : 0;
+  }, [shipping]);
 
-    const isFreeShippingUnlocked = totalPrice >= freeDeliveryThreshold;
+  useEffect(() => {
+    if (!isMiniCartOpen) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && dispatch(closeMiniCart());
+    document.addEventListener("keydown", onKey);
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = overflow;
+    };
+  }, [isMiniCartOpen, dispatch]);
 
-    if (!isMiniCartOpen) return null;
+  if (!isMiniCartOpen) return null;
 
-    return (
-        <>
-            {/* Mobile backdrop */}
-            <div
-                className="md:hidden fixed inset-0 bg-black/40 z-40"
-                onClick={() => dispatch(closeMiniCart())}
-            />
+  const left = Math.max(0, freeFrom - totalPrice);
+  const pct = freeFrom ? Math.min(100, Math.round((totalPrice / freeFrom) * 100)) : 0;
 
-            {/* ✅ Desktop: top-0 right-0, Mobile: bottom sheet */}
-            <div className="
-                fixed z-50 flex flex-col shadow-2xl bg-white
-
-                top-0 right-0 h-screen w-[340px]
-
-                max-md:top-auto max-md:bottom-0 max-md:left-0 max-md:right-0
-                max-md:h-[85vh] max-md:w-full max-md:rounded-t-2xl
-            ">
-
-                {/* Top bar */}
-                <div className="px-4 py-2 text-xs font-medium text-center bg-gray-800 text-white max-md:rounded-t-2xl">
-                    Delivery charge not included
-                </div>
-
-                {/* Header */}
-                <div className="px-4 py-3 flex items-center justify-between border-b border-gray-100">
-                    <div className="flex items-center gap-2">
-                        <FiShoppingBag size={18} className="text-[var(--color-primary)]" />
-                        <div>
-                            <p className="font-bold text-sm text-gray-800">
-                                {items.length} Items
-                            </p>
-                            <p className="text-xs flex items-center gap-1 font-medium text-[var(--color-primary)]">
-                                {isFreeShippingUnlocked ? (
-                                    <>
-                                        <span>Shipping: FREE</span>
-                                        <FiInfo size={12} />
-                                    </>
-                                ) : (
-                                    <>
-                                        <span>Free shipping at ৳{freeDeliveryThreshold.toLocaleString()}</span>
-                                        <FiInfo size={12} />
-                                    </>
-                                )}
-                            </p>
-                        </div>
-                    </div>
-                    <button
-                        onClick={() => dispatch(closeMiniCart())}
-                        className="p-1.5 rounded-md hover:bg-gray-100 transition-colors text-gray-500"
-                        aria-label="Collapse cart"
-                    >
-                        <FiChevronsRight size={20} />
-                    </button>
-                </div>
-
-                {/* Items List */}
-                <div className="flex-1 overflow-y-auto">
-                    {items.length === 0 ? (
-                        <div className="flex flex-col items-center justify-center h-full gap-3 text-gray-400">
-                            <FiShoppingBag size={40} />
-                            <p className="text-sm">Your cart is empty</p>
-                        </div>
-                    ) : (
-                        items.map((item) => {
-                            const itemImage = item.thumbnail || item.image;
-                            return (
-                                <div key={item.id} className="flex items-center gap-3 px-4 py-3 border-b border-gray-100 hover:bg-gray-50/50 transition-colors">
-
-                                    {/* Image */}
-                                    <div className="relative w-14 h-14 flex-shrink-0 rounded-lg overflow-hidden border border-gray-100 bg-gray-50">
-                                        {itemImage ? (
-                                            <Image
-                                                src={itemImage}
-                                                alt={item.name || 'Product'}
-                                                fill
-                                                sizes="56px"
-                                                className="object-cover"
-                                            />
-                                        ) : (
-                                            <div className="w-full h-full flex items-center justify-center">
-                                                <FiShoppingBag size={20} className="text-gray-300" />
-                                            </div>
-                                        )}
-                                    </div>
-
-                                    {/* Info */}
-                                    <div className="flex-1 min-w-0">
-                                        <p className="text-sm font-semibold leading-snug line-clamp-1 text-gray-800" title={item.name}>
-                                            {item.name}
-                                        </p>
-
-                                        {/* Price & Quantity in one row */}
-                                        <div className="flex items-center justify-between gap-2 mt-2">
-                                            <div className="flex items-baseline gap-1.5 min-w-0">
-                                                <span className="text-sm font-bold text-[var(--color-primary)]">
-                                                    ৳{item.price}
-                                                </span>
-                                                {item.mrp > item.price && (
-                                                    <span className="text-xs line-through text-gray-400">
-                                                        ৳{item.mrp}
-                                                    </span>
-                                                )}
-                                            </div>
-
-                                            <div className="flex items-center gap-2 flex-shrink-0">
-                                                <div className="flex items-center border border-gray-200 rounded-full text-xs bg-white shadow-2xs">
-                                                    <button
-                                                        onClick={() => dispatch(decreaseQuantity(item.id))}
-                                                        className="w-6 h-6 flex items-center justify-center hover:bg-gray-100 rounded-full transition-colors text-gray-600 font-bold cursor-pointer"
-                                                        aria-label="Decrease quantity"
-                                                    >−</button>
-                                                    <span className="px-1.5 font-semibold text-gray-800 min-w-[20px] text-center">
-                                                        {item.quantity}
-                                                    </span>
-                                                    <button
-                                                        onClick={() => dispatch(increaseQuantity(item.id))}
-                                                        className="w-6 h-6 flex items-center justify-center hover:bg-gray-100 rounded-full transition-colors text-gray-600 font-bold cursor-pointer"
-                                                        aria-label="Increase quantity"
-                                                    >+</button>
-                                                </div>
-                                                <button
-                                                    onClick={() => dispatch(removeFromCart(item.id))}
-                                                    className="p-1 text-gray-400 hover:text-red-500 transition-colors cursor-pointer"
-                                                    aria-label="Remove item"
-                                                    title="Remove item"
-                                                >
-                                                    <FiTrash2 size={15} />
-                                                </button>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            );
-                        })
-                    )}
-                </div>
-
-                {/* Footer */}
-                <div className="border-t border-gray-100">
-                    <button className="w-full py-2.5 text-xs flex items-center justify-center gap-1 text-gray-500 bg-gray-50 hover:bg-gray-100 transition-colors border-b border-gray-100">
-                        ⌃ Enter special code
-                    </button>
-                    <Link
-                        href="/checkout"
-                        onClick={() => dispatch(closeMiniCart())}
-                        className="w-full py-4 font-semibold text-base flex items-center justify-between px-5 bg-[var(--color-primary)] text-white hover:opacity-95 transition-opacity"
-                    >
-                        <span>Proceed to Checkout</span>
-                        <span>৳{totalPrice}</span>
-                    </Link>
-                </div>
+  return (
+    <div style={{ position: "fixed", inset: 0, zIndex: 130, fontFamily: "var(--mm-font)", color: "var(--mm-ink)" }}>
+      <div onClick={close} style={{ position: "absolute", inset: 0, background: "rgba(23,38,30,.45)" }} aria-hidden="true" />
+      <aside
+        role="dialog"
+        aria-modal="true"
+        aria-label="Cart"
+        style={{ position: "absolute", top: 0, right: 0, bottom: 0, width: "min(480px, 100%)", background: "var(--mm-cream)", boxShadow: "-24px 0 60px rgba(23,38,30,.25)", display: "flex", flexDirection: "column" }}
+      >
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "24px 28px 16px" }}>
+          <div>
+            <div className="mm-eyebrow">Your cart</div>
+            <div className="mm-serif" style={{ fontSize: 26, fontWeight: 600, marginTop: 4 }}>
+              {totalQuantity} item{totalQuantity === 1 ? "" : "s"}
             </div>
-        </>
-    );
+          </div>
+          <button type="button" className="mm-circle" onClick={close} aria-label="Close cart">
+            <Svg><path d="M6 6l12 12M18 6 6 18" /></Svg>
+          </button>
+        </div>
+
+        {freeFrom > 0 && items.length > 0 && (
+          <div style={{ margin: "0 28px", padding: "16px 18px", borderRadius: "var(--mm-r)", background: "var(--mm-sage)" }}>
+            <div style={{ fontSize: 15, lineHeight: 1.5, fontWeight: 500 }}>
+              {left > 0 ? <>Add {money(left)} more for <b>free delivery</b></> : <>You&apos;ve unlocked <b>free delivery</b></>}
+            </div>
+            <div role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label="Free delivery progress" style={{ height: 6, borderRadius: 3, background: "var(--mm-sage-3)", marginTop: 12 }}>
+              <div style={{ width: `${pct}%`, height: "100%", borderRadius: 3, background: "var(--mm-green)", transition: "width .3s" }} />
+            </div>
+            <div className="mm-cap" style={{ display: "flex", justifyContent: "space-between", marginTop: 8 }}>
+              <span>{money(totalPrice)}</span>
+              <span>{money(freeFrom)}</span>
+            </div>
+          </div>
+        )}
+
+        <div style={{ flex: 1, overflowY: "auto", padding: "8px 28px 0", minHeight: 0 }}>
+          {items.length === 0 ? (
+            <div style={{ padding: "64px 0", textAlign: "center" }}>
+              <div style={{ width: 88, height: 88, borderRadius: "50%", background: "var(--mm-sage)", color: "var(--mm-green)", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 20px" }}>
+                <Svg size={38} sw={1.2}><path d="M6 7h13l-1.4 10.2a2 2 0 0 1-2 1.8H9.4a2 2 0 0 1-2-1.8L6 7z" /><path d="M9 7V6a3 3 0 0 1 6 0v1" /></Svg>
+              </div>
+              <div className="mm-serif" style={{ fontSize: 22, fontWeight: 600 }}>Your cart is empty</div>
+              <p style={{ color: "var(--mm-text-2)", margin: "8px auto 0", maxWidth: 300, lineHeight: 1.6 }}>Browse fresh vegetables, groceries and everyday essentials.</p>
+              <Link href="/search" onClick={close} className="mm-btn mm-btn-d" style={{ marginTop: 20 }}>Start shopping</Link>
+            </div>
+          ) : (
+            items.map((item) => {
+              const img = item.thumbnail || item.image;
+              return (
+                <div key={item.id} style={{ display: "flex", gap: 16, padding: "20px 0", borderBottom: "1px solid var(--mm-line-soft)" }}>
+                  <div style={{ position: "relative", width: 80, height: 80, borderRadius: "var(--mm-r)", overflow: "hidden", background: "var(--mm-sage)", flex: "none" }}>
+                    {img && <Image src={img} alt="" fill sizes="80px" className="object-cover" />}
+                  </div>
+                  <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 6 }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", gap: 8, alignItems: "flex-start" }}>
+                      <div style={{ minWidth: 0 }}>
+                        <div className="line-clamp-2" style={{ fontWeight: 600, fontSize: 16, lineHeight: 1.4 }}>{item.name}</div>
+                        <div className="mm-cap">{money(item.price)} each</div>
+                      </div>
+                      <button type="button" className="mm-del" onClick={() => dispatch(removeFromCart(item.id))} aria-label={`Remove ${item.name}`} style={{ margin: "-8px -10px 0 0" }}>
+                        <Svg sw={1.8}><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" /></Svg>
+                      </button>
+                    </div>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+                      <div className="mm-step">
+                        <button type="button" onClick={() => dispatch(decreaseQuantity(item.id))} aria-label={`Remove one ${item.name}`}>
+                          <Svg size={14} sw={2.4}><path d="M5 12h14" /></Svg>
+                        </button>
+                        <span style={{ minWidth: 20, textAlign: "center", fontWeight: 600 }}>{item.quantity}</span>
+                        <button type="button" onClick={() => dispatch(increaseQuantity(item.id))} aria-label={`Add one more ${item.name}`}>
+                          <Svg size={14} sw={2.4}><path d="M12 5v14M5 12h14" /></Svg>
+                        </button>
+                      </div>
+                      <div style={{ textAlign: "right" }}>
+                        <span className="mm-serif" style={{ fontSize: 19, fontWeight: 600 }}>{money(item.price * item.quantity)}</span>
+                        {item.mrp > item.price && <s className="mm-cap" style={{ marginLeft: 6 }}>{money(item.mrp * item.quantity)}</s>}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </div>
+
+        {items.length > 0 && (
+          <div style={{ padding: "16px 28px 24px", borderTop: "1px solid var(--mm-line)", background: "var(--mm-sand)" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
+              <span style={{ fontSize: 16, fontWeight: 500 }}>Subtotal</span>
+              <span className="mm-serif" style={{ fontSize: 28, fontWeight: 600 }}>{money(totalPrice)}</span>
+            </div>
+            <div className="mm-cap" style={{ margin: "2px 0 16px" }}>Delivery charge and coupons are added at checkout</div>
+            <Link href="/checkout" onClick={close} className="mm-btn mm-btn-d" style={{ width: "100%" }}>
+              Go to checkout
+              <Svg><path d="M5 12h14M13 6l6 6-6 6" /></Svg>
+            </Link>
+            <button type="button" onClick={close} style={{ display: "flex", alignItems: "center", justifyContent: "center", width: "100%", minHeight: 44, marginTop: 8, fontSize: 15, fontWeight: 600, color: "var(--mm-green)", background: "none", border: 0, cursor: "pointer" }}>
+              Continue shopping
+            </button>
+          </div>
+        )}
+      </aside>
+    </div>
+  );
 };
 
 export default MiniCart;

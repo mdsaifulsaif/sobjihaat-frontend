@@ -1,496 +1,285 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
-import { useRouter, usePathname } from "next/navigation";
+import React, { useEffect, useRef, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
-import { useSession, signIn, signOut } from "next-auth/react";
-import {
-  FiSearch,
-  FiHeart,
-  FiUser,
-  FiChevronDown,
-  FiMenu,
-  FiX,
-  FiArrowRight,
-  FiShoppingBag,
-} from "react-icons/fi";
+import { signIn, signOut, useSession } from "next-auth/react";
 import { useDebounce } from "@/hooks/useDebounce";
 import { useGetProductsQuery } from "@/redux/api/productApi";
-import { useAppSelector } from "@/redux";
+import { useAppDispatch, useAppSelector } from "@/redux";
+import { openMiniCart } from "@/redux/slices/cartSlice";
+import { useStoreSettings } from "@/components/providers/StoreSettingsProvider";
 
 interface MinHeaderProps {
   onToggleMobile?: () => void;
 }
 
+const Icon = ({ d, size = 22, children }: { d?: string; size?: number; children?: React.ReactNode }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    {d ? <path d={d} /> : children}
+  </svg>
+);
+
+const HEART = "M20.8 5.6a5 5 0 0 0-7.1 0L12 7.3l-1.7-1.7a5 5 0 0 0-7.1 7.1L12 21.5l8.8-8.8a5 5 0 0 0 0-7.1z";
+
+const readQuery = () => (typeof window === "undefined" ? "" : new URLSearchParams(window.location.search).get("q") || "");
+
 const MinHeader = ({ onToggleMobile }: MinHeaderProps) => {
+  const store = useStoreSettings();
   const { data: session, status } = useSession();
   const isAuthenticated = status === "authenticated";
   const user = session?.user;
-
   const router = useRouter();
   const pathname = usePathname();
-
-  const getQueryParamFromURL = () => {
-    if (typeof window !== "undefined") {
-      const params = new URLSearchParams(window.location.search);
-      return params.get("q") || "";
-    }
-    return "";
-  };
+  const dispatch = useAppDispatch();
 
   const [searchQuery, setSearchQuery] = useState("");
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
-
+  const [mounted, setMounted] = useState(false);
   const isUserTyping = useRef(false);
   const userMenuRef = useRef<HTMLDivElement>(null);
-  const searchDesktopRef = useRef<HTMLDivElement>(null);
-  const searchMobileRef = useRef<HTMLDivElement>(null);
+  const searchRef = useRef<HTMLFormElement>(null);
 
   const debouncedQuery = useDebounce(searchQuery, 250);
-
-  // Fetch search suggestions live
   const { data: suggestionData, isFetching: isSearching } = useGetProductsQuery(
-    { searchTerm: debouncedQuery.trim(), limit: 6 },
-    { skip: !debouncedQuery.trim() }
+    { searchTerm: debouncedQuery.trim(), limit: 6, status: "active" },
+    { skip: !debouncedQuery.trim() },
   );
-
-  const suggestedProducts = suggestionData?.data || [];
+  const suggestions = suggestionData?.data || [];
   const totalFound = suggestionData?.meta?.total || 0;
 
   const wishlistCount = useAppSelector((state) => state.wishlist?.totalItems || 0);
+  const { totalQuantity, totalPrice } = useAppSelector((state) => state.cart);
 
-  // Sync search input with URL when pathname is /search
+  useEffect(() => setMounted(true), []);
+
+  // /search এ থাকলে URL এর q দিয়ে search box ভরা
   useEffect(() => {
     if (pathname === "/search") {
-      const q = getQueryParamFromURL();
-      if (!isUserTyping.current && q !== searchQuery) {
-        setSearchQuery(q);
-      }
+      const q = readQuery();
+      if (!isUserTyping.current) setSearchQuery(q);
     } else if (!isUserTyping.current) {
       setSearchQuery("");
       setIsSearchOpen(false);
     }
   }, [pathname]);
 
-  // When on /search, live-update the URL as user types or removes characters
+  // /search এ টাইপ করলে URL সাথে সাথে বদলায়
   useEffect(() => {
     if (!isUserTyping.current || pathname !== "/search") return;
-
     const trimmed = debouncedQuery.trim();
-    const currentQ = getQueryParamFromURL();
-
-    if (trimmed !== currentQ) {
-      if (trimmed) {
-        router.replace(`/search?q=${encodeURIComponent(trimmed)}`, { scroll: false });
-      } else {
-        router.replace("/search", { scroll: false });
-      }
+    if (trimmed !== readQuery()) {
+      router.replace(trimmed ? `/search?q=${encodeURIComponent(trimmed)}` : "/search", { scroll: false });
     }
   }, [debouncedQuery, pathname, router]);
 
-  // Outside click to close menus
   useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
+    const onClick = (event: MouseEvent) => {
       const target = event.target as Node;
-
-      if (userMenuRef.current && !userMenuRef.current.contains(target)) {
-        setIsUserMenuOpen(false);
-      }
-
-      const inDesktopSearch = searchDesktopRef.current?.contains(target);
-      const inMobileSearch = searchMobileRef.current?.contains(target);
-      if (!inDesktopSearch && !inMobileSearch) {
-        setIsSearchOpen(false);
-      }
+      if (userMenuRef.current && !userMenuRef.current.contains(target)) setIsUserMenuOpen(false);
+      if (searchRef.current && !searchRef.current.contains(target)) setIsSearchOpen(false);
     };
-
-    const handleKeyDown = (e: KeyboardEvent) => {
+    const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setIsSearchOpen(false);
         setIsUserMenuOpen(false);
       }
     };
-
-    document.addEventListener("mousedown", handleClickOutside);
-    document.addEventListener("keydown", handleKeyDown);
+    document.addEventListener("mousedown", onClick);
+    document.addEventListener("keydown", onKey);
     return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-      document.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener("mousedown", onClick);
+      document.removeEventListener("keydown", onKey);
     };
   }, []);
 
-  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    isUserTyping.current = true;
-    setSearchQuery(e.target.value);
-    setIsSearchOpen(true);
-  };
-
-  const clearSearch = () => {
-    isUserTyping.current = false;
-    setSearchQuery("");
-    setIsSearchOpen(false);
-    if (pathname === "/search") {
-      router.replace("/search", { scroll: false });
-    }
-  };
-
-  const handleSearchSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const submitSearch = (e?: React.FormEvent) => {
+    e?.preventDefault();
     isUserTyping.current = false;
     setIsSearchOpen(false);
     const trimmed = searchQuery.trim();
-    if (trimmed) {
-      router.push(`/search?q=${encodeURIComponent(trimmed)}`);
-    } else {
-      router.push("/search");
-    }
+    router.push(trimmed ? `/search?q=${encodeURIComponent(trimmed)}` : "/search");
   };
 
-  const handleSelectProduct = (productId: string, productName?: string) => {
-    setIsSearchOpen(false);
+  const pickSuggestion = (name: string) => {
     isUserTyping.current = false;
-    if (productName) {
-      router.push(`/search?q=${encodeURIComponent(productName)}`);
-    } else {
-      router.push("/search");
-    }
+    setIsSearchOpen(false);
+    router.push(`/search?q=${encodeURIComponent(name)}`);
   };
 
-  const renderSuggestionsDropdown = () => {
-    const trimmed = searchQuery.trim();
-    if (!isSearchOpen || !trimmed) return null;
-
-    return (
-      <div className="absolute left-0 right-0 top-full mt-2 bg-white rounded-sm shadow-2xl border border-gray-100 overflow-hidden z-50 animate-in fade-in slide-in-from-top-2 duration-150">
-        {/* Loading */}
-        {isSearching && suggestedProducts.length === 0 && (
-          <div className="p-6 text-center text-sm font-medium text-gray-500 flex items-center justify-center gap-2">
-            <div className="w-4 h-4 border-2 border-gray-300 border-t-[var(--color-primary)] rounded-full animate-spin" />
-            <span>Searching...</span>
-          </div>
-        )}
-
-        {/* Results */}
-        {!isSearching && suggestedProducts.length === 0 ? (
-          <div className="p-6 text-center">
-            <p className="text-sm font-semibold text-gray-700">
-              No products found matching &ldquo;{trimmed}&rdquo;
-            </p>
-            <button
-              type="button"
-              onClick={handleSearchSubmit}
-              className="mt-3 text-xs font-bold text-[var(--color-primary)] hover:underline inline-flex items-center gap-1"
-            >
-              Browse all products <FiArrowRight size={13} />
-            </button>
-          </div>
-        ) : (
-          <div>
-            <div className="px-4 py-2.5 bg-gray-50/80 border-b border-gray-100 flex items-center justify-between text-xs font-bold text-gray-500 uppercase tracking-wider">
-              <span>Suggestions</span>
-              {totalFound > 0 && <span>{totalFound} found</span>}
-            </div>
-
-            <div className="max-h-80 overflow-y-auto divide-y divide-gray-50">
-              {suggestedProducts.map((p: any) => {
-                const currentPrice =
-                  p.salePrice && p.salePrice > 0 ? p.salePrice : p.regularPrice || p.price || 0;
-                const oldPrice =
-                  p.salePrice && p.salePrice > 0 ? p.regularPrice : null;
-                const img = p.thumbnail || p.image || "/placeholder.png";
-
-                return (
-                  <button
-                    key={p._id}
-                    type="button"
-                    onClick={() => handleSelectProduct(p._id, p.name)}
-                    className="w-full flex items-center gap-3 p-3 hover:bg-gray-50 transition-all text-left group"
-                  >
-                    <div className="w-12 h-12 rounded-sm bg-gray-100 overflow-hidden relative shrink-0 border border-gray-100 flex items-center justify-center">
-                      {img ? (
-                        <Image
-                          src={img}
-                          alt={p.name}
-                          width={48}
-                          height={48}
-                          className="object-cover w-full h-full group-hover:scale-105 transition-transform"
-                        />
-                      ) : (
-                        <FiShoppingBag className="text-gray-400" size={20} />
-                      )}
-                    </div>
-
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-bold text-gray-900 truncate group-hover:text-[var(--color-primary)] transition-colors">
-                        {p.name}
-                      </p>
-                      {p.categoryDetails?.name && (
-                        <p className="text-xs text-gray-400 truncate">
-                          {p.categoryDetails.name}
-                        </p>
-                      )}
-                    </div>
-
-                    <div className="text-right shrink-0">
-                      <p className="text-sm font-black text-gray-900">
-                        ৳{currentPrice}
-                      </p>
-                      {oldPrice && (
-                        <p className="text-xs text-gray-400 line-through">
-                          ৳{oldPrice}
-                        </p>
-                      )}
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* View all footer */}
-            <button
-              type="button"
-              onClick={handleSearchSubmit}
-              className="w-full py-3 px-4 bg-gray-50 hover:bg-gray-100 text-xs font-bold text-[var(--color-primary)] transition-colors border-t border-gray-100 flex items-center justify-center gap-1.5"
-            >
-              <span>View all results for &ldquo;{trimmed}&rdquo;</span>
-              <FiArrowRight size={14} />
-            </button>
-          </div>
-        )}
-      </div>
-    );
-  };
+  const trimmed = searchQuery.trim();
+  const showSuggestions = isSearchOpen && Boolean(trimmed);
 
   return (
-    <header className="bg-white sticky top-0 z-50 border-b border-gray-100 shadow-sm max-h-[115px] md:max-h-none">
-      <div className="container mx-auto px-3 sm:px-4">
-        <div className="flex items-center justify-between py-1.5 md:py-2">
-          {/* Left: Menu + Logo */}
-          <div className="flex items-center gap-2.5 sm:gap-3 md:gap-4 shrink-0">
-            <button
-              onClick={onToggleMobile}
-              className="w-9 h-9 md:w-10 md:h-10 flex items-center justify-center hover:bg-gray-100 rounded-xl transition-all md:hidden"
-              aria-label="Toggle Mobile Menu"
-            >
-              <FiMenu size={24} />
+    <div style={{ background: "var(--mm-cream)", borderBottom: "1px solid var(--mm-line-soft)" }}>
+      <div className="mm-wrap mm-hdr">
+        <button type="button" className="mm-ic mm-only-sm" onClick={onToggleMobile} aria-label="Open menu">
+          <Icon d="M4 7h16M4 12h16M4 17h16" />
+        </button>
+
+        <Link href="/" aria-label="Home" style={{ display: "flex", alignItems: "center" }}>
+          <Image src={store.logo || "/images/logo.png"} alt={store.siteName} width={200} height={40} priority className="h-8 md:h-9 w-auto object-contain" />
+        </Link>
+
+        <form
+          ref={searchRef}
+          role="search"
+          onSubmit={submitSearch}
+          style={{ position: "relative", flex: "1 1 240px", maxWidth: 560, margin: "0 auto" }}
+          className="max-md:order-3 max-md:!max-w-none"
+        >
+          <label htmlFor="site-search" className="mm-sr">Search products</label>
+          <div className="mm-search">
+            <input
+              id="site-search"
+              type="search"
+              autoComplete="off"
+              placeholder="Search products or categories…"
+              value={searchQuery}
+              onFocus={() => setIsSearchOpen(true)}
+              onChange={(e) => {
+                isUserTyping.current = true;
+                setSearchQuery(e.target.value);
+                setIsSearchOpen(true);
+              }}
+              style={{ flex: 1, minWidth: 0, height: 48, border: 0, background: "transparent", fontSize: 16, fontFamily: "inherit", color: "var(--mm-ink)" }}
+            />
+            <button type="submit" aria-label="Search" style={{ width: 40, height: 40, borderRadius: "50%", border: 0, background: "var(--mm-green)", color: "var(--mm-cream)", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
             </button>
-
-            <Link href="/" className="flex items-center shrink-0">
-              {/* 
-                === LOGO SCREEN HEIGHT BREAKPOINTS ===
-                1. Mobile (< 640px)          -> h-10    (40px height)
-                2. Tablet (sm: >= 640px)       -> sm:h-12 (48px height)
-                3. Laptop/Desktop (md: >= 768px) -> md:h-14 (56px height)
-                4. Large Desktop (lg: >= 1024px)-> lg:h-[58px] (58px height)
-                (আপনি চাইলে এখান থেকে যেকোনো ডিভাইসের হাইট খুব সহজে পরিবর্তন করতে পারবেন)
-              */}
-              <Image
-                src="/images/logo.png"
-                alt="ShodaiBari"
-                width={260}
-                height={48}
-                priority
-                className="h-6 sm:h-8 md:h-10 w-auto object-contain"
-              />
-            </Link>
           </div>
 
-          {/* Desktop Search */}
-          <div className="hidden md:flex flex-1 max-w-xl mx-4 lg:mx-8 relative" ref={searchDesktopRef}>
-            <form onSubmit={handleSearchSubmit} className="relative w-full">
-              <input
-                type="text"
-                placeholder="Search products, categories..."
-                value={searchQuery}
-                onFocus={() => setIsSearchOpen(true)}
-                onChange={handleSearchChange}
-                className="w-full py-3 pl-5 pr-14 border border-gray-200 rounded-3xl focus:border-[var(--color-primary)] focus:ring-1 focus:ring-[var(--color-primary)] outline-none text-sm bg-gray-50 transition-all"
-              />
-
-              {searchQuery ? (
-                <button
-                  type="button"
-                  onClick={clearSearch}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 bg-gray-200 text-gray-600 p-2.5 rounded-3xl hover:bg-gray-300 transition-all"
-                  aria-label="Clear search"
-                >
-                  <FiX size={18} />
-                </button>
+          {showSuggestions && (
+            <div style={{ position: "absolute", left: 0, right: 0, top: "calc(100% + 8px)", background: "#fff", border: "1px solid var(--mm-line-soft)", borderRadius: "var(--mm-r)", boxShadow: "0 16px 40px rgba(23,38,30,.14)", overflow: "hidden", zIndex: 60 }}>
+              {isSearching && !suggestions.length ? (
+                <p className="mm-cap" style={{ padding: 20, textAlign: "center" }}>Searching…</p>
+              ) : !suggestions.length ? (
+                <div style={{ padding: 20, textAlign: "center" }}>
+                  <p style={{ fontWeight: 600, margin: 0 }}>No products match “{trimmed}”</p>
+                  <button type="button" onClick={() => submitSearch()} className="mm-link" style={{ marginTop: 6 }}>Browse all products</button>
+                </div>
               ) : (
-                <button
-                  type="submit"
-                  className="absolute right-2 top-1/2 -translate-y-1/2 bg-[var(--color-primary)] text-white px-6 py-2.5 rounded-3xl hover:bg-opacity-90 transition-all"
-                  aria-label="Search"
-                >
-                  <FiSearch size={18} />
-                </button>
+                <>
+                  <div className="mm-eyebrow" style={{ display: "flex", justifyContent: "space-between", padding: "12px 18px", fontSize: 12, borderBottom: "1px solid var(--mm-line-faint)" }}>
+                    <span>Products</span>
+                    {totalFound > 0 && <span>{totalFound} found</span>}
+                  </div>
+                  <ul style={{ listStyle: "none", margin: 0, padding: 0, maxHeight: 340, overflowY: "auto" }}>
+                    {suggestions.map((p: any) => {
+                      const price = p.salePrice > 0 ? p.salePrice : p.regularPrice || p.price || 0;
+                      const old = p.salePrice > 0 && p.regularPrice > p.salePrice ? p.regularPrice : null;
+                      return (
+                        <li key={p._id}>
+                          <button
+                            type="button"
+                            onClick={() => pickSuggestion(p.name)}
+                            style={{ width: "100%", display: "flex", alignItems: "center", gap: 12, padding: "10px 18px", border: 0, background: "none", textAlign: "left", cursor: "pointer" }}
+                            className="hover:bg-[var(--mm-cream)]"
+                          >
+                            <span style={{ position: "relative", width: 44, height: 44, borderRadius: "var(--mm-r)", overflow: "hidden", background: "var(--mm-sage)", flex: "none" }}>
+                              {(p.thumbnail || p.image) && <Image src={p.thumbnail || p.image} alt="" fill sizes="44px" className="object-cover" />}
+                            </span>
+                            <span style={{ flex: 1, minWidth: 0 }}>
+                              <span style={{ display: "block", fontWeight: 600, fontSize: 15 }} className="truncate">{p.name}</span>
+                              {p.categoryDetails?.name && <span className="mm-cap">{p.categoryDetails.name}</span>}
+                            </span>
+                            <span style={{ textAlign: "right" }}>
+                              <span style={{ display: "block", fontWeight: 600 }}>৳{price}</span>
+                              {old && <s className="mm-cap">৳{old}</s>}
+                            </span>
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                  <button type="button" onClick={() => submitSearch()} style={{ width: "100%", padding: "14px 18px", border: 0, borderTop: "1px solid var(--mm-line-faint)", background: "var(--mm-cream)", fontWeight: 600, color: "var(--mm-green)", cursor: "pointer" }}>
+                    See all results for “{trimmed}”
+                  </button>
+                </>
               )}
-            </form>
+            </div>
+          )}
+        </form>
 
-            {renderSuggestionsDropdown()}
-          </div>
+        <div style={{ display: "flex", gap: 4, alignItems: "center", marginLeft: "auto" }}>
+          <Link href="/wishlist" className="mm-ic mm-hide-sm" aria-label={`Wishlist, ${mounted ? wishlistCount : 0} items`}>
+            <Icon d={HEART} />
+            {mounted && wishlistCount > 0 && <span className="mm-badge">{wishlistCount}</span>}
+          </Link>
 
-          {/* Right Side */}
-          <div className="flex items-center gap-2 md:gap-3 shrink-0">
-            {/* Wishlist */}
-            <Link
-              href="/wishlist"
-              className="relative p-3 hover:bg-gray-100 rounded-3xl transition-all"
+          <div ref={userMenuRef} style={{ position: "relative" }}>
+            <button
+              type="button"
+              className="mm-ic"
+              aria-label="Account"
+              aria-haspopup="menu"
+              aria-expanded={isUserMenuOpen}
+              onClick={() => setIsUserMenuOpen((v) => !v)}
             >
-              <FiHeart size={23} className="text-gray-700" />
-              {wishlistCount > 0 && (
-                <span className="absolute top-1.5 right-1.5 bg-red-500 text-white text-[10px] w-4 h-4 flex items-center justify-center rounded-full font-bold">
-                  {wishlistCount}
+              {isAuthenticated && user?.firstName ? (
+                <span style={{ width: 32, height: 32, borderRadius: "50%", background: "var(--mm-sage-2)", color: "var(--mm-green)", fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                  {user.firstName.charAt(0).toUpperCase()}
                 </span>
+              ) : (
+                <Icon><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4 3.5-7 8-7s8 3 8 7" /></Icon>
               )}
-            </Link>
-
-            {/* User / Login */}
-            <div className="relative z-[9999]" ref={userMenuRef}>
-              <button
-                onClick={() => setIsUserMenuOpen((prev) => !prev)}
-                className="flex items-center gap-2 p-2 pr-3 hover:bg-gray-100 rounded-3xl transition-all"
-              >
-                <div className="w-9 h-9 bg-gray-100 rounded-2xl flex items-center justify-center font-bold text-lg text-[var(--color-primary)]">
-                  {isAuthenticated && user?.firstName ? (
-                    user.firstName.charAt(0).toUpperCase()
-                  ) : (
-                    <FiUser size={20} />
-                  )}
-                </div>
-                <div className="hidden md:block text-left">
-                  <p className="text-xs text-gray-500">Profile</p>
-                  <p className="text-sm font-medium flex items-center gap-1">
-                    {isAuthenticated && user?.firstName
-                      ? user.firstName.split(" ")[0]
-                      : "Login"}
-                    <FiChevronDown
-                      size={14}
-                      className={`transition-transform ${isUserMenuOpen ? "rotate-180" : ""
-                        }`}
-                    />
-                  </p>
-                </div>
-              </button>
-
-              {/* User Dropdown */}
-              <div
-                className={`absolute right-0 top-[110%] w-64 bg-white rounded-2xl shadow-xl border border-gray-100 transition-all z-50 ${isUserMenuOpen
-                  ? "opacity-100 visible translate-y-0"
-                  : "opacity-0 invisible translate-y-2 pointer-events-none"
-                  }`}
-              >
+            </button>
+            {isUserMenuOpen && (
+              <div role="menu" style={{ position: "absolute", right: 0, top: "calc(100% + 8px)", width: 260, background: "#fff", border: "1px solid var(--mm-line-soft)", borderRadius: "var(--mm-r)", boxShadow: "0 16px 40px rgba(23,38,30,.14)", zIndex: 70, overflow: "hidden" }}>
                 {!isAuthenticated ? (
-                  <div className="p-6">
-                    <h4 className="text-lg font-bold">Welcome!</h4>
-                    <p className="text-sm text-gray-500 mt-1 mb-5">
-                      Sign in to access your account & orders
-                    </p>
-                    <div className="flex gap-3">
-                      <button
-                        onClick={() => {
-                          setIsUserMenuOpen(false);
-                          signIn();
-                        }}
-                        className="flex-1 py-3 bg-[var(--color-primary)] text-white rounded-xl font-medium hover:opacity-90 transition-all"
-                      >
-                        SIGN IN
-                      </button>
-                      <Link
-                        href="/register"
-                        onClick={() => setIsUserMenuOpen(false)}
-                        className="flex-1 py-3 border border-gray-300 text-center rounded-xl font-medium hover:border-[var(--color-primary)] transition-all"
-                      >
-                        JOIN
-                      </Link>
+                  <div style={{ padding: 20 }}>
+                    <p style={{ fontWeight: 700, fontSize: 17, margin: 0 }}>Welcome</p>
+                    <p className="mm-cap" style={{ margin: "4px 0 16px" }}>Sign in to see your orders and saved items.</p>
+                    <div style={{ display: "flex", gap: 8 }}>
+                      <button type="button" className="mm-btn mm-btn-d" style={{ flex: 1, minHeight: 44, padding: 0, fontSize: 15 }} onClick={() => { setIsUserMenuOpen(false); signIn(); }}>Log in</button>
+                      <Link href="/register" className="mm-btn mm-btn-l" style={{ flex: 1, minHeight: 44, padding: 0, fontSize: 15 }} onClick={() => setIsUserMenuOpen(false)}>Sign up</Link>
                     </div>
                   </div>
                 ) : (
-                  <div className="py-2">
-                    <div className="px-6 py-2">
-                      <p className="text-xs text-gray-500">Signed in as</p>
-                      <p className="font-medium truncate">{user?.email}</p>
+                  <div style={{ padding: "8px 0" }}>
+                    <div style={{ padding: "8px 20px 12px", borderBottom: "1px solid var(--mm-line-faint)" }}>
+                      <p className="mm-cap" style={{ margin: 0 }}>Signed in as</p>
+                      <p style={{ margin: 0, fontWeight: 600 }} className="truncate">{user?.email}</p>
                     </div>
-
-                    {user?.role === "rider" && (
-                      <Link
-                        href="/rider-dashboard"
-                        onClick={() => setIsUserMenuOpen(false)}
-                        className="block px-6 py-3 hover:bg-gray-50 text-[var(--color-primary)] font-medium"
-                      >
-                        Rider Dashboard
+                    {[
+                      ...(user?.role === "rider" ? [{ href: "/rider-dashboard", label: "Rider dashboard" }] : []),
+                      { href: "/profile", label: "My profile" },
+                      { href: "/my-orders", label: "My orders" },
+                      { href: "/wishlist", label: "Wishlist" },
+                    ].map((item) => (
+                      <Link key={item.href} href={item.href} role="menuitem" onClick={() => setIsUserMenuOpen(false)} style={{ display: "block", padding: "11px 20px", fontSize: 15 }} className="hover:bg-[var(--mm-cream)]">
+                        {item.label}
                       </Link>
-                    )}
-
-                    <Link
-                      href="/profile"
-                      onClick={() => setIsUserMenuOpen(false)}
-                      className="block px-6 py-3 hover:bg-gray-50"
-                    >
-                      My Profile
-                    </Link>
-                    <Link
-                      href="/my-orders"
-                      onClick={() => setIsUserMenuOpen(false)}
-                      className="block px-6 py-3 hover:bg-gray-50"
-                    >
-                      Order History
-                    </Link>
-
-                    <div className="border-t border-gray-100 my-1" />
+                    ))}
                     <button
-                      onClick={() => {
-                        setIsUserMenuOpen(false);
-                        signOut({ callbackUrl: "/" });
-                      }}
-                      className="w-full text-left px-6 py-3 text-red-600 hover:bg-red-50"
+                      type="button"
+                      role="menuitem"
+                      onClick={() => { setIsUserMenuOpen(false); signOut({ callbackUrl: "/" }); }}
+                      style={{ display: "block", width: "100%", textAlign: "left", padding: "11px 20px", fontSize: 15, border: 0, borderTop: "1px solid var(--mm-line-faint)", background: "none", color: "var(--mm-rust)", cursor: "pointer" }}
                     >
-                      Sign Out
+                      Log out
                     </button>
                   </div>
                 )}
               </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Mobile Search */}
-        <div className="md:hidden pb-2 relative" ref={searchMobileRef}>
-          <form onSubmit={handleSearchSubmit} className="relative">
-            <input
-              type="text"
-              placeholder="Search products, categories..."
-              value={searchQuery}
-              onFocus={() => setIsSearchOpen(true)}
-              onChange={handleSearchChange}
-              className="w-full py-1.5 pl-4 pr-11 border border-gray-200 rounded-2xl focus:border-[var(--color-primary)] outline-none text-xs sm:text-sm bg-gray-50 transition-all h-[36px]"
-            />
-            {searchQuery ? (
-              <button
-                type="button"
-                onClick={clearSearch}
-                className="absolute right-1.5 top-1/2 -translate-y-1/2 bg-gray-200 text-gray-600 p-1.5 rounded-xl"
-                aria-label="Clear search"
-              >
-                <FiX size={15} />
-              </button>
-            ) : (
-              <button
-                type="submit"
-                className="absolute right-1.5 top-1/2 -translate-y-1/2 bg-[var(--color-primary)] text-white px-3.5 py-1 rounded-xl h-[28px] flex items-center justify-center"
-                aria-label="Search"
-              >
-                <FiSearch size={15} />
-              </button>
             )}
-          </form>
+          </div>
 
-          {renderSuggestionsDropdown()}
+          <button
+            type="button"
+            className="mm-cartbtn"
+            onClick={() => dispatch(openMiniCart())}
+            aria-label={`Cart, ${mounted ? totalQuantity : 0} items, ৳${mounted ? totalPrice : 0}`}
+          >
+            <Icon size={18}><path d="M6 7h13l-1.4 10.2a2 2 0 0 1-2 1.8H9.4a2 2 0 0 1-2-1.8L6 7z" /><path d="M9 7V6a3 3 0 0 1 6 0v1" /></Icon>
+            <span className="mm-cartbtn-txt">{mounted ? `${totalQuantity} · ৳${totalPrice.toLocaleString("en-US")}` : "0 · ৳0"}</span>
+            {mounted && totalQuantity > 0 && <span className="mm-cartbtn-n">{totalQuantity}</span>}
+          </button>
         </div>
       </div>
-    </header>
+    </div>
   );
 };
 

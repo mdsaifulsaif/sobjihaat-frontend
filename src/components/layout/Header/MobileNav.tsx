@@ -1,103 +1,97 @@
 "use client";
 
-import Link from "next/link";
 import Image from "next/image";
-import { useGetCategoriesQuery } from "@/redux/api/categoryApi";
+import Link from "next/link";
+import { useState } from "react";
 import { useAppSelector } from "@/redux";
+import { CATEGORY_TINTS, useCategoryTree } from "@/components/category/categoryTree";
 
 interface MobileNavProps {
   onClose: () => void;
 }
 
+const QUICK_LINKS = [
+  { href: "/search", label: "All products" },
+  { href: "/search?filter=featured", label: "Featured" },
+  { href: "/search?type=combo", label: "Combo packs" },
+  { href: "/track-order", label: "Track order" },
+  { href: "/my-orders", label: "My orders" },
+  { href: "/contact", label: "Contact" },
+];
+
+const Chevron = ({ open }: { open: boolean }) => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ transition: "transform .2s", transform: open ? "rotate(180deg)" : "none" }}>
+    <path d="m6 9 6 6 6-6" />
+  </svg>
+);
+
+// Mobile drawer: দরকারি link আর category (sub-category থাকলে চাপ দিলে খোলে)
 export default function MobileNav({ onClose }: MobileNavProps) {
   const wishlistCount = useAppSelector((state) => state.wishlist?.totalItems || 0);
-
-  // API থেকে ক্যাটাগরি ফেচ করা
-  const { data: categoryData, isLoading } = useGetCategoriesQuery({});
-  const categories = categoryData?.data || [];
+  const { tree, isLoading } = useCategoryTree();
+  const [expanded, setExpanded] = useState<string | null>(null);
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-1">
-        <Link
-          href="/track-order"
-          onClick={onClose}
-          className="flex items-center justify-between p-2.5 rounded-sm bg-[var(--color-primary)]/10 text-[var(--color-primary)] font-bold text-sm hover:bg-[var(--color-primary)]/20 transition-all"
-        >
-          <span>🚚 Track Order</span>
-          <span className="text-xs bg-[var(--color-primary)] text-white px-2 py-0.5 rounded-sm">Live</span>
+    <div className="mm-mnav">
+      <nav aria-label="Quick links" className="mm-mnav-links">
+        {QUICK_LINKS.map((link) => (
+          <Link key={link.href} href={link.href} onClick={onClose}>{link.label}</Link>
+        ))}
+        <Link href="/wishlist" onClick={onClose}>
+          Wishlist
+          {wishlistCount > 0 && <span className="mm-mnav-count">{wishlistCount}</span>}
         </Link>
-        <Link
-          href="/my-orders"
-          onClick={onClose}
-          className="flex items-center gap-2 p-2.5 rounded-sm text-gray-700 font-semibold text-sm hover:bg-gray-100 transition-all"
-        >
-          <span>📦 My Orders</span>
-        </Link>
-        <Link
-          href="/wishlist"
-          onClick={onClose}
-          className="flex items-center justify-between p-2.5 rounded-sm text-gray-700 font-semibold text-sm hover:bg-gray-100 transition-all"
-        >
-          <span>❤️ My Wishlist</span>
-          {wishlistCount > 0 && (
-            <span className="text-xs bg-red-500 text-white px-2 py-0.5 rounded-full font-bold">
-              {wishlistCount}
-            </span>
-          )}
-        </Link>
-      </div>
+      </nav>
 
-      {/* Categories Section with Small Images */}
-      <div className="flex flex-col gap-2 border-t border-gray-100 pt-4">
-        <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">
-          Categories
-        </p>
-
-        {isLoading ? (
-          <div className="space-y-3">
-            {[1, 2, 3, 4].map((n) => (
-              <div key={n} className="flex items-center gap-3 animate-pulse">
-                <div className="w-9 h-9 bg-gray-200 rounded-lg" />
-                <div className="h-4 bg-gray-200 rounded w-1/2" />
-              </div>
-            ))}
-          </div>
-        ) : categories.length > 0 ? (
-          <div className="flex flex-col gap-1 overflow-y-auto pr-1">
-            {categories.map((cat: any) => (
-              <Link
-                key={cat._id}
-                href={`/category/${cat.slug}`}
-                onClick={onClose}
-                className="flex items-center gap-3 p-2 rounded-xl hover:bg-gray-50 transition-all group"
-              >
-                {/* Small Category Image */}
-                <div className="relative w-9 h-9 rounded-lg overflow-hidden bg-gray-100 flex-shrink-0 border border-gray-100">
-                  {cat.image ? (
-                    <Image
-                      src={cat.image}
-                      alt={cat.name}
-                      fill
-                      className="object-cover group-hover:scale-105 transition-transform"
-                    />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center text-xs font-bold text-gray-400">
-                      {cat.name.charAt(0)}
-                    </div>
+      <div className="mm-eyebrow" style={{ margin: "24px 0 10px" }}>Categories</div>
+      {isLoading ? (
+        <div style={{ display: "grid", gap: 8 }} aria-busy="true">
+          {[0, 1, 2, 3].map((n) => <div key={n} style={{ height: 52, borderRadius: "var(--mm-r)", background: "var(--mm-sand)" }} />)}
+        </div>
+      ) : tree.length === 0 ? (
+        <p className="mm-cap">No categories found</p>
+      ) : (
+        <ul className="mm-mnav-cats">
+          {tree.map((cat, index) => {
+            const color = CATEGORY_TINTS[index % CATEGORY_TINTS.length];
+            const isOpen = expanded === cat._id;
+            const hasKids = cat.children.length > 0;
+            return (
+              <li key={cat._id}>
+                <div className="mm-mnav-cat">
+                  <Link href={`/category/${cat.slug}`} onClick={onClose} className="mm-mnav-catlink">
+                    <span className="mm-mega-ic" style={{ background: color.tint, color: color.ink }}>
+                      {cat.image ? <Image src={cat.image} alt="" fill sizes="40px" className="object-contain p-1.5" /> : cat.name.charAt(0)}
+                    </span>
+                    <span style={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{cat.name}</span>
+                  </Link>
+                  {hasKids && (
+                    <button
+                      type="button"
+                      className="mm-mnav-toggle"
+                      aria-expanded={isOpen}
+                      aria-label={`${isOpen ? "Hide" : "Show"} ${cat.name} sub-categories`}
+                      onClick={() => setExpanded(isOpen ? null : cat._id)}
+                    >
+                      <Chevron open={isOpen} />
+                    </button>
                   )}
                 </div>
-                {/* Category Name */}
-                <span className="text-sm font-medium text-gray-700 group-hover:text-[var(--color-primary)] truncate">
-                  {cat.name}
-                </span>
-              </Link>
-            ))}
-          </div>
-        ) : (
-          <p className="text-sm text-gray-500 py-2">No categories found</p>
-        )}
-      </div>
+                {hasKids && isOpen && (
+                  <ul className="mm-mnav-kids">
+                    {cat.children.map((child) => (
+                      <li key={child._id}>
+                        <Link href={`/category/${child.slug}`} onClick={onClose}>{child.name}</Link>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      <Link href="/categories" onClick={onClose} className="mm-link" style={{ marginTop: 16 }}>Browse all categories</Link>
     </div>
   );
 }

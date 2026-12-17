@@ -99,7 +99,8 @@ export default function DynamicTheme() {
       document.head.appendChild(styleTag);
     }
 
-    const appliedFont = t.fontFamily || "'Poppins', sans-serif";
+    // theme এ font না দিলে design এর Plus Jakarta Sans
+    const appliedFont = t.fontFamily || "var(--font-jakarta), 'Plus Jakarta Sans', sans-serif";
     const appliedHeading = t.headingFont || appliedFont;
 
     styleTag.innerHTML = `

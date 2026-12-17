@@ -875,16 +875,25 @@ input:focus-visible + .mm-rider-drop { outline: 2px solid var(--mm-green); outli
 }
 
 /* ===== Feature strip ===== */
-.mm-feat { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); border-top: 1px solid var(--mm-line); border-bottom: 1px solid var(--mm-line); }
+.mm-feat-wrap { border-top: 1px solid var(--mm-line); border-bottom: 1px solid var(--mm-line); overflow: hidden; }
+.mm-feat { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
 .mm-feat li { padding: 20px 24px; border-right: 1px solid var(--mm-line); }
-.mm-feat li:last-child { border-right: 0; }
+.mm-feat .mm-feat-end { border-right: 0; }
+.mm-feat .mm-feat-dup { display: none; }
 .mm-feat-t { font-size: 20px; font-weight: 600; }
 .mm-feat-s { margin-top: 2px; }
 @media (max-width: 640px) {
-  /* desktop এর মতোই এক সারি — mobile এ পাশে swipe করে দেখা যায় */
-  .mm-feat { grid-auto-columns: minmax(168px, 46%); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
-  .mm-feat::-webkit-scrollbar { display: none; }
-  .mm-feat li { padding: 14px 16px; scroll-snap-align: start; }
+  /* mobile: এক সারির marquee — দুই কপি, -50% সরলে আবার শুরু */
+  .mm-feat { display: flex; width: max-content; animation: mm-feat-run var(--mm-feat-dur, 20s) linear infinite; }
+  .mm-feat .mm-feat-dup { display: block; }
+  .mm-feat li, .mm-feat .mm-feat-end { padding: 12px 20px; border-right: 1px solid var(--mm-line); white-space: nowrap; }
+  .mm-feat-wrap:hover .mm-feat, .mm-feat-wrap:active .mm-feat { animation-play-state: paused; }
   .mm-feat-t { font-size: 16px; line-height: 1.25; }
   .mm-feat-s { font-size: 12px; line-height: 1.35; }
+}
+@keyframes mm-feat-run { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@media (max-width: 640px) and (prefers-reduced-motion: reduce) {
+  .mm-feat { animation: none; }
+  .mm-feat .mm-feat-dup { display: none; }
+  .mm-feat-wrap { overflow-x: auto; }
 }

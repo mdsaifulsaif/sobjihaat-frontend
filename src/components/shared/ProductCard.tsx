@@ -51,6 +51,8 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, onQuickView }) => {
     totalStock = product.variants.reduce((sum: number, v: any) => sum + (v.stock || 0), 0);
   }
   const isInStock = totalStock > 0;
+  // variant থাকলে আগে variant বাছতে হবে — card থেকে সরাসরি না, modal খুলে
+  const needsVariant = Boolean(product.variants?.length) && product.productType !== "combo";
 
   let unitText = "1 pc";
   if (product.unitDetails) {
@@ -73,6 +75,10 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, onQuickView }) => {
   const handleAddToCart = (e: React.MouseEvent) => {
     stop(e);
     if (!isInStock) return;
+    if (needsVariant) {
+      onQuickView?.();
+      return;
+    }
     dispatch(
       addToCart({
         id: productId,
@@ -114,6 +120,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, onQuickView }) => {
         unit: unitText,
         stock: totalStock,
         discountPercent: discountAmount,
+        hasVariants: needsVariant,
       }),
     );
     toast.success(isWishlisted ? "Removed from wishlist" : "Added to wishlist");

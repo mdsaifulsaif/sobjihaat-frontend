@@ -209,6 +209,7 @@ const ProductModal: React.FC<ProductModalProps> = ({ product: initialProduct, on
         rating: averageRating,
         stock: product.stock,
         discountPercent: discount,
+        hasVariants: Boolean(product.variants?.length) && product.productType !== "combo",
       }),
     );
     toast.success(isWishlisted ? "Removed from wishlist" : "Added to wishlist");

@@ -13,6 +13,8 @@ export interface WishlistItem {
     rating?: number;
     unit?: string;
     stock?: number;
+    // variant থাকলে wishlist থেকে সরাসরি cart এ না — আগে variant বাছতে হয়
+    hasVariants?: boolean;
     discountPercent?: number;
 }
 

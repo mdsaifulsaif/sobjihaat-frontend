@@ -1,39 +1,27 @@
-
-
 "use client";
 
-import React, { useState } from 'react';
-import Link from 'next/link';
-import {
-  FiTruck,
-  FiDollarSign,
-  FiPackage,
-  FiClock,
-  FiArrowRight,
-  FiTrendingUp,
-  FiMapPin,
-  FiCheckCircle,
-  FiAlertCircle,
-  FiRefreshCw,
-  FiCalendar,
-  FiUser,
-  FiStar,
-  FiCreditCard,
-  FiPhone,
-} from 'react-icons/fi';
-import { useGetDashboardOverviewQuery } from '@/redux/api/dashboardApi';
+import { useState } from "react";
+import Link from "next/link";
+import { format } from "date-fns";
+import { useGetDashboardOverviewQuery } from "@/redux/api/dashboardApi";
+import { StatusBadge } from "@/components/account/orderUi";
 
-type RangeType = 'today' | 'weekly' | 'monthly' | 'yearly' | 'all';
+type RangeType = "today" | "weekly" | "monthly" | "yearly" | "all";
 
+const RANGES: { value: RangeType; label: string }[] = [
+  { value: "today", label: "Today" },
+  { value: "weekly", label: "This week" },
+  { value: "monthly", label: "This month" },
+  { value: "yearly", label: "This year" },
+  { value: "all", label: "All time" },
+];
+
+const money = (n: number) => `৳${Number(n || 0).toLocaleString("en-US")}`;
+
+// Rider এর home — site এর design এ (cream পেজ, সাদা card, সবুজ accent)
 const RiderDashboardPage = () => {
-  const [range, setRange] = useState<RangeType>('weekly');
-  
-  const { 
-    data, 
-    isLoading, 
-    isFetching,
-    refetch 
-  } = useGetDashboardOverviewQuery({ range });
+  const [range, setRange] = useState<RangeType>("weekly");
+  const { data, isLoading, isFetching, refetch } = useGetDashboardOverviewQuery({ range });
 
   const dashboard = data?.data;
   const rider = dashboard?.rider;
@@ -41,502 +29,166 @@ const RiderDashboardPage = () => {
   const earnings = dashboard?.earnings;
   const chart = dashboard?.chart;
   const recentOrders = dashboard?.recentOrders || [];
+  const rangeLabel = RANGES.find((r) => r.value === range)?.label.toLowerCase() || "this period";
 
-  // Stats Cards - Always show TOTAL, range is shown as subtitle
   const stats = [
-    {
-      title: 'Total Deliveries',
-      value: summary?.totalDeliveries || 0, // ✅ Always TOTAL
-      icon: FiTruck,
-      color: '#3B82F6',
-      bgColor: 'rgba(59, 130, 246, 0.12)',
-      subtitle: `${summary?.rangeDeliveries || 0} in this ${range}`,
-    },
-    {
-      title: 'Total Earnings',
-      value: `৳${earnings?.total || 0}`, // ✅ Always TOTAL
-      icon: FiDollarSign,
-      color: '#22C55E',
-      bgColor: 'rgba(34, 197, 94, 0.12)',
-      subtitle: `৳${earnings?.range || 0} in this ${range}`,
-    },
-    {
-      title: 'Pending Payout',
-      value: `৳${earnings?.pendingPayout || 0}`,
-      icon: FiClock,
-      color: '#F59E0B',
-      bgColor: 'rgba(245, 158, 11, 0.12)',
-      subtitle: 'Awaiting approval',
-    },
-    {
-      title: 'Pending Orders',
-      value: summary?.pendingDeliveries || 0,
-      icon: FiPackage,
-      color: '#EC4899',
-      bgColor: 'rgba(236, 72, 153, 0.12)',
-      subtitle: `${summary?.outForDelivery || 0} out for delivery`,
-    },
+    { title: "Total deliveries", value: String(summary?.totalDeliveries || 0), sub: `${summary?.rangeDeliveries || 0} ${rangeLabel}` },
+    { title: "Total earnings", value: money(earnings?.total), sub: `${money(earnings?.range)} ${rangeLabel}` },
+    { title: "Pending payout", value: money(earnings?.pendingPayout), sub: "Awaiting approval" },
+    { title: "Orders to deliver", value: String(summary?.pendingDeliveries || 0), sub: `${summary?.outForDelivery || 0} on the way` },
   ];
 
-  // Quick Actions
-  const quickActions = [
-    {
-      label: 'Available Orders',
-      icon: FiPackage,
-      href: '/rider-dashboard/orders/available',
-      color: '#3B82F6',
-    },
-    {
-      label: 'My Orders',
-      icon: FiTruck,
-      href: '/rider-dashboard/orders',
-      color: '#8B5CF6',
-    },
-    {
-      label: 'Request Payout',
-      icon: FiDollarSign,
-      href: '/rider-dashboard/payout/request',
-      color: '#22C55E',
-    },
-    {
-      label: 'Earnings',
-      icon: FiTrendingUp,
-      href: '/rider-dashboard/earnings',
-      color: '#F59E0B',
-    },
+  const actions = [
+    { label: "Find orders", text: "Pick up new orders near you", href: "/rider-dashboard/orders" },
+    { label: "Request payout", text: "Withdraw your earnings", href: "/rider-dashboard/payout/request" },
+    { label: "Earnings", text: "See every taka you earned", href: "/rider-dashboard/earnings" },
   ];
 
-  // Range options
-  const rangeOptions = [
-    { value: 'today', label: 'Today' },
-    { value: 'weekly', label: 'This Week' },
-    { value: 'monthly', label: 'This Month' },
-    { value: 'yearly', label: 'This Year' },
-    { value: 'all', label: 'All Time' },
-  ];
-
-  // Get status color
-  const getStatusColor = (status: string) => {
-    const colors: Record<string, string> = {
-      pending: 'bg-yellow-100 text-yellow-700',
-      confirmed: 'bg-blue-100 text-blue-700',
-      processing: 'bg-purple-100 text-purple-700',
-      shipped: 'bg-indigo-100 text-indigo-700',
-      out_for_delivery: 'bg-orange-100 text-orange-700',
-      delivered: 'bg-green-100 text-green-700',
-      cancelled: 'bg-red-100 text-red-700',
-      returned: 'bg-gray-100 text-gray-700',
-    };
-    return colors[status] || 'bg-gray-100 text-gray-700';
-  };
-
-  // Get range label
-  const getRangeLabel = () => {
-    return rangeOptions.find(o => o.value === range)?.label || 'This Period';
-  };
-
-  // Max value for chart
-  const maxEarning = Math.max(...(chart?.earnings || [0]), 1);
-  const maxDelivery = Math.max(...(chart?.deliveries || [0]), 1);
+  const labels: string[] = chart?.labels || [];
+  const earnArr: number[] = chart?.earnings || [];
+  const delArr: number[] = chart?.deliveries || [];
+  const maxEarning = Math.max(...earnArr, 1);
+  const maxDelivery = Math.max(...delArr, 1);
+  const rating = Number(rider?.rating || 5);
+  const status = rider?.status || "offline";
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center min-h-[60vh]">
-        <div className="relative">
-          <div 
-            className="h-16 w-16 animate-spin rounded-full border-4" 
-            style={{ borderColor: 'color-mix(in srgb, var(--color-primary, #619d23) 20%, transparent)', borderTopColor: 'var(--color-primary, #619d23)' }}
-          />
-          <div className="absolute inset-0 flex items-center justify-center">
-            <FiTruck style={{ color: 'var(--color-primary, #619d23)' }} className="text-2xl" />
-          </div>
-        </div>
+      <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+        <div className="mm-card animate-pulse" style={{ height: 120 }} />
+        <div className="mm-card animate-pulse" style={{ height: 320 }} />
       </div>
     );
   }
 
   return (
-    <div className="space-y-6 w-full mx-auto px-4 py-6">
-      {/* ===== Header ===== */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+    <div style={{ display: "flex", flexDirection: "column", gap: 24, maxWidth: 1240, margin: "0 auto" }}>
+      <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "flex-end", gap: 16 }}>
         <div>
-          <h1 className="text-2xl font-bold text-gray-800 flex items-center gap-2">
-            <span 
-              className="p-2 rounded-xl"
-              style={{
-                backgroundColor: 'color-mix(in srgb, var(--color-primary, #619d23) 12%, transparent)',
-                color: 'var(--color-primary, #619d23)'
-              }}
-            >
-              <FiTruck size={20} />
-            </span>
-            Rider Dashboard
+          <div className="mm-eyebrow">Rider dashboard</div>
+          <h1 className="mm-serif" style={{ fontSize: "clamp(28px, 4vw, 36px)", fontWeight: 600, margin: "6px 0 0", lineHeight: 1.3 }}>
+            Welcome back, {rider?.fullName?.split(" ")[0] || "Rider"}
           </h1>
-          <p className="text-sm text-gray-500 mt-0.5">
-            Welcome back, {rider?.fullName || 'Rider'}! 🏍️
-          </p>
         </div>
-        <div className="flex flex-wrap items-center gap-3">
-          {/* Status Badge */}
-          <span
-            className={`px-3 py-1.5 rounded-full text-sm font-medium flex items-center gap-2 ${
-              rider?.status === 'online'
-                ? 'bg-green-100 text-green-700'
-                : rider?.status === 'busy'
-                ? 'bg-red-100 text-red-700'
-                : 'bg-gray-100 text-gray-700'
-            }`}
-          >
-            <span
-              className={`w-2 h-2 rounded-full animate-pulse ${
-                rider?.status === 'online'
-                  ? 'bg-green-500'
-                  : rider?.status === 'busy'
-                  ? 'bg-red-500'
-                  : 'bg-gray-500'
-              }`}
-            />
-            {rider?.status || 'Offline'}
-          </span>
+        <button type="button" className="mm-ob" onClick={() => refetch()} disabled={isFetching}>
+          {isFetching ? "Refreshing…" : "Refresh"}
+        </button>
+      </div>
 
-          {/* Refresh Button */}
-          <button
-            onClick={() => refetch()}
-            disabled={isFetching}
-            className="px-4 py-2 bg-white border border-gray-200 rounded-xl text-sm font-medium text-gray-600 hover:bg-gray-50 transition-all flex items-center gap-2 disabled:opacity-50"
-          >
-            <FiRefreshCw size={16} className={isFetching ? 'animate-spin' : ''} />
-            Refresh
+      <section className="mm-card" style={{ padding: 24, display: "flex", flexWrap: "wrap", gap: 20, alignItems: "center" }}>
+        <span style={{ width: 64, height: 64, borderRadius: "50%", background: "var(--mm-green)", color: "var(--mm-cream)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 24, fontWeight: 700, flex: "none" }}>
+          {rider?.fullName?.charAt(0)?.toUpperCase() || "R"}
+        </span>
+        <div style={{ flex: "1 1 220px", minWidth: 0 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+            <span className="mm-serif" style={{ fontSize: 22, fontWeight: 600 }}>{rider?.fullName}</span>
+            <span className="mm-st-badge" style={{ background: status === "online" ? "var(--mm-green)" : status === "busy" ? "#F6EBD0" : "#F1EEE5", color: status === "online" ? "var(--mm-cream)" : status === "busy" ? "#8A5A12" : "#3E4A41", textTransform: "capitalize" }}>
+              {status}
+            </span>
+          </div>
+          <div className="mm-cap" style={{ fontSize: 15, marginTop: 4 }}>
+            {rider?.phone || "—"} · <span style={{ textTransform: "capitalize" }}>{rider?.vehicleType || "—"}</span> · ★ {rating.toFixed(1)}
+          </div>
+        </div>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+          {(rider?.assignedAreas || []).map((a: any) => (
+            <span key={a._id} className="mm-st-badge" style={{ background: "var(--mm-sage)", color: "var(--mm-green)" }}>{a.name}</span>
+          ))}
+        </div>
+      </section>
+
+      <div className="mm-tabs" role="tablist" aria-label="Time range">
+        {RANGES.map((r) => (
+          <button key={r.value} type="button" role="tab" aria-selected={range === r.value} onClick={() => setRange(r.value)}>
+            {r.label}
           </button>
-        </div>
+        ))}
       </div>
 
-      {/* ===== Profile Card ===== */}
-      <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6">
-        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
-          <div className="flex items-center gap-4">
-            <div 
-              className="w-14 h-14 rounded-xl flex items-center justify-center text-xl font-bold text-white shadow-lg"
-              style={{
-                backgroundColor: 'var(--color-primary, #619d23)',
-                boxShadow: '0 8px 20px -4px color-mix(in srgb, var(--color-primary, #619d23) 35%, transparent)'
-              }}
-            >
-              {rider?.fullName?.charAt(0)?.toUpperCase() || 'R'}
-            </div>
-            <div>
-              <h2 className="font-semibold text-gray-800">{rider?.fullName}</h2>
-              <div className="flex flex-wrap items-center gap-3 text-sm text-gray-500">
-                <span className="flex items-center gap-1">
-                  <FiPhone size={12} />
-                  {rider?.phone || 'N/A'}
-                </span>
-                <span className="w-1 h-1 bg-gray-300 rounded-full" />
-                <span className="flex items-center gap-1 capitalize">
-                  <FiTruck size={12} />
-                  {rider?.vehicleType || 'N/A'}
-                </span>
-                <span className="w-1 h-1 bg-gray-300 rounded-full" />
-                <span className="flex items-center gap-1">
-                  <FiStar size={12} className="text-yellow-500" />
-                  {rider?.rating || 5}.0
-                </span>
-              </div>
-            </div>
+      <div className="mm-rd-stats">
+        {stats.map((s) => (
+          <div key={s.title} className="mm-card" style={{ padding: 22 }}>
+            <div className="mm-cap" style={{ fontSize: 14 }}>{s.title}</div>
+            <div className="mm-serif" style={{ fontSize: 30, fontWeight: 700, marginTop: 6, lineHeight: 1.2 }}>{s.value}</div>
+            <div className="mm-cap" style={{ marginTop: 4 }}>{s.sub}</div>
           </div>
-          <div className="flex flex-wrap gap-2 sm:ml-auto">
-            {rider?.assignedAreas?.map((area: any) => (
-              <span
-                key={area._id}
-                className="px-3 py-1 bg-blue-50 text-blue-700 rounded-lg text-xs font-medium flex items-center gap-1 border border-blue-100"
-              >
-                <FiMapPin size={12} />
-                {area.name}
-              </span>
-            ))}
+        ))}
+      </div>
+
+      <div className="mm-rd-2col">
+        <section className="mm-card" style={{ padding: 24 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", flexWrap: "wrap", gap: 12 }}>
+            <h2 className="mm-serif" style={{ fontSize: 20, fontWeight: 600, margin: 0 }}>Earnings, {rangeLabel}</h2>
+            <span className="mm-cap" style={{ display: "flex", gap: 14 }}>
+              <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><i style={{ width: 10, height: 10, borderRadius: "50%", background: "var(--mm-green)" }} />Earnings</span>
+              <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><i style={{ width: 10, height: 10, borderRadius: "50%", background: "var(--mm-sage-3)" }} />Deliveries</span>
+            </span>
           </div>
-        </div>
-      </div>
-
-      {/* ===== Range Filter ===== */}
-      <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-3">
-        <div className="flex flex-wrap gap-2">
-          {rangeOptions.map((option) => {
-            const isSelected = range === option.value;
-            return (
-              <button
-                key={option.value}
-                onClick={() => setRange(option.value as RangeType)}
-                className={`px-4 py-2 rounded-xl text-sm font-medium transition-all ${
-                  isSelected
-                    ? 'text-white shadow-md'
-                    : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-                }`}
-                style={isSelected ? {
-                  backgroundColor: 'var(--color-primary, #619d23)',
-                  boxShadow: '0 4px 12px color-mix(in srgb, var(--color-primary, #619d23) 30%, transparent)'
-                } : {}}
-              >
-                {option.label}
-              </button>
-            );
-          })}
-          <span className="ml-auto text-xs text-gray-400 flex items-center gap-1">
-            <FiCalendar size={12} />
-            {dashboard?.filter?.startDate 
-              ? `${new Date(dashboard.filter.startDate).toLocaleDateString()} - ${new Date(dashboard.filter.endDate).toLocaleDateString()}`
-              : 'All time'}
-          </span>
-        </div>
-      </div>
-
-      {/* ===== Stats Cards ===== */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        {stats.map((stat, index) => {
-          const Icon = stat.icon;
-          return (
-            <div
-              key={index}
-              className="bg-white rounded-2xl p-5 border border-gray-200 shadow-sm hover:shadow-md transition-all group"
-            >
-              <div className="flex items-start justify-between">
-                <div>
-                  <p className="text-xs text-gray-500 font-medium">{stat.title}</p>
-                  <p className="text-2xl font-bold text-gray-800 mt-1">{stat.value}</p>
-                  <p className="text-xs text-gray-400 mt-1">{stat.subtitle}</p>
-                </div>
-                <div
-                  className="w-10 h-10 rounded-xl flex items-center justify-center transition-transform group-hover:scale-110"
-                  style={{ backgroundColor: stat.bgColor }}
-                >
-                  <Icon size={20} style={{ color: stat.color }} />
-                </div>
-              </div>
-            </div>
-          );
-        })}
-      </div>
-
-      {/* ===== Chart + Quick Actions Row ===== */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Chart */}
-        <div className="lg:col-span-2 bg-white rounded-2xl border border-gray-200 shadow-sm p-6">
-          <div className="flex justify-between items-center mb-6">
-            <div>
-              <h3 className="font-semibold text-gray-800 flex items-center gap-2">
-                <FiTrendingUp style={{ color: 'var(--color-primary, #619d23)' }} />
-                Earnings Overview
-              </h3>
-              <p className="text-xs text-gray-400">
-                {getRangeLabel()} earnings breakdown
-              </p>
-            </div>
-            <div className="flex items-center gap-4">
-              <div className="flex items-center gap-2">
-                <span 
-                  className="w-3 h-3 rounded-full" 
-                  style={{ backgroundColor: 'var(--color-primary, #619d23)' }} 
-                />
-                <span className="text-xs text-gray-500">Earnings (৳)</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="w-3 h-3 rounded-full bg-blue-400" />
-                <span className="text-xs text-gray-500">Deliveries</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Chart */}
-          {chart?.labels?.length === 0 ? (
-            <div className="h-56 flex flex-col items-center justify-center text-gray-400">
-              <FiTrendingUp size={40} className="mb-3 text-gray-300" />
-              <p className="text-sm font-medium">No data available for this period</p>
-              <p className="text-xs text-gray-400 mt-1">
-                {range === 'today' 
-                  ? 'You have no deliveries today' 
-                  : `No deliveries in this ${range} period`}
-              </p>
-            </div>
+          {labels.length === 0 ? (
+            <p className="mm-cap" style={{ height: 220, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 15 }}>
+              No deliveries {rangeLabel}.
+            </p>
           ) : (
-            <div className="h-56 flex items-end justify-between gap-2">
-              {chart?.labels?.map((label: string, index: number) => {
-                const earn = chart.earnings[index] || 0;
-                const deliver = chart.deliveries[index] || 0;
-                const earnPercent = (earn / maxEarning) * 100;
-                const deliverPercent = (deliver / maxDelivery) * 100;
-
+            <div style={{ height: 240, display: "flex", alignItems: "flex-end", gap: 8, marginTop: 24 }}>
+              {labels.map((label, i) => {
+                const earn = earnArr[i] || 0;
+                const del = delArr[i] || 0;
                 return (
-                  <div key={index} className="flex-1 flex flex-col items-center gap-2 group">
-                    <div className="relative w-full flex items-end justify-center gap-1 h-48">
-                      {/* Earnings Bar */}
-                      <div
-                        className="w-6 rounded-t-md transition-all duration-500 group-hover:opacity-80"
-                        style={{
-                          height: `${Math.max(earnPercent, 2)}%`,
-                          backgroundColor: 'var(--color-primary, #619d23)',
-                          minHeight: earn > 0 ? '4px' : '0px',
-                        }}
-                      >
-                        <div className="absolute -top-6 left-1/2 -translate-x-1/2 bg-gray-800 text-white text-[10px] px-2 py-0.5 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
-                          ৳{earn}
-                        </div>
-                      </div>
-                      {/* Deliveries Bar */}
-                      <div
-                        className="w-6 rounded-t-md transition-all duration-500 group-hover:opacity-80"
-                        style={{
-                          height: `${Math.max(deliverPercent, 2)}%`,
-                          backgroundColor: '#60A5FA',
-                          minHeight: deliver > 0 ? '4px' : '0px',
-                        }}
-                      >
-                        <div className="absolute -top-6 left-1/2 -translate-x-1/2 bg-gray-800 text-white text-[10px] px-2 py-0.5 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
-                          {deliver} orders
-                        </div>
-                      </div>
+                  <div key={i} style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", alignItems: "center", gap: 8 }} title={`${label}: ${money(earn)} · ${del} deliveries`}>
+                    <div style={{ width: "100%", height: 200, display: "flex", alignItems: "flex-end", justifyContent: "center", gap: 4 }}>
+                      <span style={{ width: "40%", maxWidth: 22, height: `${Math.max((earn / maxEarning) * 100, earn ? 3 : 1)}%`, background: "var(--mm-green)", borderRadius: "6px 6px 0 0" }} />
+                      <span style={{ width: "40%", maxWidth: 22, height: `${Math.max((del / maxDelivery) * 100, del ? 3 : 1)}%`, background: "var(--mm-sage-3)", borderRadius: "6px 6px 0 0" }} />
                     </div>
-                    <span className="text-[10px] text-gray-500 font-medium truncate w-full text-center">
-                      {label}
-                    </span>
+                    <span className="mm-cap" style={{ fontSize: 12, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", maxWidth: "100%" }}>{label}</span>
                   </div>
                 );
               })}
             </div>
           )}
-        </div>
+        </section>
 
-        {/* Quick Actions */}
-        <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6">
-          <h3 className="font-semibold text-gray-800 mb-4 flex items-center gap-2">
-            <FiPackage style={{ color: 'var(--color-primary, #619d23)' }} />
-            Quick Actions
-          </h3>
-          <div className="grid grid-cols-2 gap-3">
-            {quickActions.map((action) => {
-              const Icon = action.icon;
-              return (
-                <Link
-                  key={action.label}
-                  href={action.href}
-                  className="flex flex-col items-center gap-2 p-4 rounded-xl border border-gray-200 hover:shadow-md transition-all group bg-gray-50/50"
-                  style={{}}
-                >
-                  <div
-                    className="w-12 h-12 rounded-xl flex items-center justify-center transition-transform group-hover:scale-110"
-                    style={{ backgroundColor: `${action.color}15` }}
-                  >
-                    <Icon size={22} style={{ color: action.color }} />
-                  </div>
-                  <span className="text-xs font-medium text-gray-700 text-center transition-colors">
-                    {action.label}
-                  </span>
-                </Link>
-              );
-            })}
+        <section style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+          {actions.map((a) => (
+            <Link key={a.href} href={a.href} className="mm-ocard" style={{ padding: "18px 20px", display: "flex", alignItems: "center", gap: 12 }}>
+              <span style={{ flex: 1, minWidth: 0 }}>
+                <span style={{ display: "block", fontWeight: 600, fontSize: 16 }}>{a.label}</span>
+                <span className="mm-cap" style={{ display: "block" }}>{a.text}</span>
+              </span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--mm-green)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+            </Link>
+          ))}
+          <div style={{ background: "var(--mm-sage)", borderRadius: "var(--mm-r)", padding: "18px 20px" }}>
+            <div className="mm-row"><span>Total earned</span><strong>{money(earnings?.total)}</strong></div>
+            <div className="mm-row"><span>Waiting for payout</span><strong>{money(earnings?.pendingPayout)}</strong></div>
+            <div className="mm-row"><span style={{ textTransform: "capitalize" }}>{rangeLabel}</span><strong style={{ color: "var(--mm-green)" }}>{money(earnings?.range)}</strong></div>
           </div>
-
-          {/* Earnings Summary */}
-          <div className="mt-4 p-4 bg-gray-50 rounded-xl border border-gray-100">
-            <div className="flex justify-between items-center text-sm">
-              <span className="text-gray-500">Total Earnings</span>
-              <span className="font-bold text-gray-800">৳{earnings?.total || 0}</span>
-            </div>
-            <div className="flex justify-between items-center text-sm mt-1">
-              <span className="text-gray-500">Pending Payout</span>
-              <span className="font-bold text-yellow-600">৳{earnings?.pendingPayout || 0}</span>
-            </div>
-            <div className="flex justify-between items-center text-sm mt-1">
-              <span className="text-gray-500">This {getRangeLabel()}</span>
-              <span className="font-bold" style={{ color: 'var(--color-primary, #619d23)' }}>৳{earnings?.range || 0}</span>
-            </div>
-          </div>
-        </div>
+        </section>
       </div>
 
-      {/* ===== Recent Orders ===== */}
-      <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
-        <div className="flex justify-between items-center p-6 border-b border-gray-100">
-          <div>
-            <h3 className="font-semibold text-gray-800 flex items-center gap-2">
-              <FiClock style={{ color: 'var(--color-primary, #619d23)' }} />
-              Recent Orders
-            </h3>
-            <p className="text-xs text-gray-400">
-              {recentOrders.length > 0 
-                ? `Latest ${recentOrders.length} deliveries` 
-                : 'No recent orders'}
-            </p>
-          </div>
-          <Link
-            href="/rider-dashboard/orders"
-            className="text-sm font-medium hover:underline flex items-center gap-1"
-            style={{ color: 'var(--color-primary, #619d23)' }}
-          >
-            View All <FiArrowRight size={14} />
-          </Link>
+      <section className="mm-card" style={{ overflow: "hidden" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "20px 24px", borderBottom: "1px solid #EFEBDF" }}>
+          <h2 className="mm-serif" style={{ fontSize: 20, fontWeight: 600, margin: 0 }}>Recent orders</h2>
+          <Link href="/rider-dashboard/orders" style={{ fontSize: 15, fontWeight: 600, color: "var(--mm-green)" }}>View all</Link>
         </div>
-
         {recentOrders.length === 0 ? (
-          <div className="p-12 text-center">
-            <FiPackage size={40} className="mx-auto text-gray-300 mb-3" />
-            <p className="text-gray-500 font-medium">No orders found</p>
-            <p className="text-xs text-gray-400 mt-1">You have no recent orders</p>
-          </div>
+          <p className="mm-cap" style={{ padding: 48, textAlign: "center", fontSize: 15 }}>No orders yet.</p>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className="bg-gray-50">
-                <tr>
-                  <th className="text-left px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                    Order
-                  </th>
-                  <th className="text-left px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                    Customer
-                  </th>
-                  <th className="text-left px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                    Amount
-                  </th>
-                  <th className="text-left px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                    Status
-                  </th>
-                  <th className="text-left px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                    Date
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-100">
-                {recentOrders.map((order: any) => (
-                  <tr key={order._id} className="hover:bg-gray-50 transition-colors">
-                    <td className="px-6 py-4">
-                      <span className="font-semibold" style={{ color: 'var(--color-primary, #619d23)' }}>{order.orderNumber}</span>
-                    </td>
-                    <td className="px-6 py-4">
-                      <p className="font-medium text-gray-800">{order.deliveryAddress?.name || 'Guest'}</p>
-                      <p className="text-xs text-gray-400">{order.deliveryAddress?.phone || 'N/A'}</p>
-                    </td>
-                    <td className="px-6 py-4">
-                      <span className="font-bold text-gray-800">৳{order.totalAmount}</span>
-                    </td>
-                    <td className="px-6 py-4">
-                      <span className={`px-2 py-1 rounded-full text-xs font-medium capitalize ${getStatusColor(order.status)}`}>
-                        {order.status?.replace('_', ' ') || 'N/A'}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4 text-xs text-gray-500">
-                      {new Date(order.createdAt).toLocaleDateString()}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          recentOrders.map((o: any, i: number) => (
+            <div key={o._id} style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "8px 20px", padding: "16px 24px", borderTop: i ? "1px solid #EFEBDF" : 0 }}>
+              <span style={{ fontWeight: 700, color: "var(--mm-green)", minWidth: 150 }}>#{o.orderNumber}</span>
+              <span style={{ flex: "1 1 160px", minWidth: 0 }}>
+                <span style={{ display: "block", fontWeight: 600 }}>{o.deliveryAddress?.name || "Customer"}</span>
+                <span className="mm-cap">{o.deliveryAddress?.phone || "—"}</span>
+              </span>
+              <StatusBadge status={o.status} />
+              <span className="mm-cap" style={{ minWidth: 90 }}>{o.createdAt ? format(new Date(o.createdAt), "dd MMM yyyy") : ""}</span>
+              <span className="mm-serif" style={{ fontWeight: 700, fontSize: 17, minWidth: 70, textAlign: "right" }}>{money(o.totalAmount)}</span>
+            </div>
+          ))
         )}
-      </div>
+      </section>
     </div>
   );
 };
-
-
-//comment
 
 export default RiderDashboardPage;

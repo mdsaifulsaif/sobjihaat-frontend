@@ -1,14 +1,8 @@
-
 "use client";
-import React, { useState, useEffect, useRef } from "react";
+import React from "react";
 import Image from "next/image";
-import { FiHeart } from "react-icons/fi";
 import { useAppDispatch, useAppSelector } from "@/redux";
-import {
-  addToCart,
-  increaseQuantity,
-  decreaseQuantity,
-} from "@/redux/slices/cartSlice";
+import { addToCart, increaseQuantity, decreaseQuantity } from "@/redux/slices/cartSlice";
 import { toggleWishlist } from "@/redux/slices/wishlistSlice";
 import toast from "react-hot-toast";
 
@@ -17,157 +11,100 @@ interface ProductCardProps {
   onQuickView?: () => void;
 }
 
+// ছবির পেছনের হালকা রং — product id থেকে ঠিক হয়, তাই প্রতিবার একই থাকে
+const TINTS = ["#EFE8D6", "#F1E2DC", "#F2E4D2", "#E3EADA", "#F3EBD9", "#E3E9EE", "#F3EBC8", "#EFE4E6"];
+const tintFor = (id: string) => TINTS[[...String(id)].reduce((sum, ch) => sum + ch.charCodeAt(0), 0) % TINTS.length];
+
+const HeartIcon = ({ filled }: { filled: boolean }) => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill={filled ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M20.8 5.6a5 5 0 0 0-7.1 0L12 7.3l-1.7-1.7a5 5 0 0 0-7.1 7.1L12 21.5l8.8-8.8a5 5 0 0 0 0-7.1z" />
+  </svg>
+);
+
+const PlusIcon = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+    <path d="M12 5v14M5 12h14" />
+  </svg>
+);
+
 const ProductCard: React.FC<ProductCardProps> = ({ product, onQuickView }) => {
   const dispatch = useAppDispatch();
-  const [isQuantityOpen, setIsQuantityOpen] = useState(false);
-  const closeTimerRef = useRef<NodeJS.Timeout | null>(null);
 
-  // ✅ সব ডেটা প্রসেস করা হচ্ছে এখানে
   const productId = product._id || product.id;
   const productName = product.name;
   const productImage = product.thumbnail || product.image || "/placeholder.png";
 
-  // প্রাইস ক্যালকুলেশন
   const salePrice = product.salePrice || 0;
   const regularPrice = product.regularPrice || 0;
   const price = salePrice > 0 ? salePrice : regularPrice;
 
-  // ডিসকাউন্ট ক্যালকুলেশন
-  const discountValue = product.discountPercent || 0;
   const discountAmount =
-    discountValue > 0
-      ? discountValue
+    product.discountPercent > 0
+      ? product.discountPercent
       : regularPrice > 0 && price > 0
         ? Math.round(((regularPrice - price) / regularPrice) * 100)
         : 0;
 
-  // স্টক ক্যালকুলেশন
+  // variant থাকলে সব variant এর stock যোগ
   let totalStock = product.stock || 0;
-  if (product.variants && product.variants.length > 0) {
-    totalStock = product.variants.reduce(
-      (sum: number, v: any) => sum + (v.stock || 0),
-      0,
-    );
-  }
-  if (product.productType === "combo" && product.comboItems) {
-    totalStock = product.stock || 0;
+  if (product.variants?.length && product.productType !== "combo") {
+    totalStock = product.variants.reduce((sum: number, v: any) => sum + (v.stock || 0), 0);
   }
   const isInStock = totalStock > 0;
+  // variant থাকলে আগে variant বাছতে হবে — card থেকে সরাসরি না, modal খুলে
+  const needsVariant = Boolean(product.variants?.length) && product.productType !== "combo";
 
   let unitText = "1 pc";
   if (product.unitDetails) {
-    const weight = product.weightOrVolume || 1;
-    const unitName =
-      product.unitDetails.shortName || product.unitDetails.name || "";
-    unitText = unitName ? `${weight} ${unitName}` : "1 pc";
-  } else if (product.unit) {
-    unitText = typeof product.unit === "string" ? product.unit : "1 pc";
+    const unitName = product.unitDetails.shortName || product.unitDetails.name || "";
+    unitText = unitName ? `${product.weightOrVolume || 1} ${unitName}` : "1 pc";
+  } else if (typeof product.unit === "string") {
+    unitText = product.unit;
   }
 
-  // রেটিং ক্যালকুলেশন
-  const rating = product.rating || 0;
-
-  // কার্ট আইটেম চেক
-  const cartItem = useAppSelector((state) =>
-    state.cart.items.find((item) => item.id === productId),
-  );
-  const quantity = cartItem?.quantity || 0;
-
-  // উইশলিস্ট আইটেম চেক
-  const wishlistItems = useAppSelector((state) => state.wishlist?.items || []);
-  const isWishlisted = wishlistItems.some(
-    (item) => String(item.id) === String(productId),
+  const quantity = useAppSelector((state) => state.cart.items.find((item) => item.id === productId)?.quantity || 0);
+  const isWishlisted = useAppSelector((state) =>
+    (state.wishlist?.items || []).some((item) => String(item.id) === String(productId)),
   );
 
-  // ===== Auto close after 5 seconds + exclusive open =====
-  const clearCloseTimer = () => {
-    if (closeTimerRef.current) {
-      clearTimeout(closeTimerRef.current);
-      closeTimerRef.current = null;
-    }
-  };
-
-  const startCloseTimer = () => {
-    clearCloseTimer();
-    closeTimerRef.current = setTimeout(() => {
-      setIsQuantityOpen(false);
-    }, 5000); // 5 seconds
-  };
-
-  const openQuantity = () => {
-    setIsQuantityOpen(true);
-    startCloseTimer();
-
-    // অন্য সব কার্ডকে বলো বন্ধ হয়ে যাও
-    window.dispatchEvent(
-      new CustomEvent("quantity-open", { detail: productId }),
-    );
-  };
-
-  const closeQuantity = () => {
-    setIsQuantityOpen(false);
-    clearCloseTimer();
-  };
-
-  // অন্য কার্ড খুললে এই কার্ড বন্ধ হয়ে যাবে
-  useEffect(() => {
-    const handleOtherOpen = (e: Event) => {
-      const customEvent = e as CustomEvent;
-      if (customEvent.detail !== productId) {
-        closeQuantity();
-      }
-    };
-
-    window.addEventListener("quantity-open", handleOtherOpen);
-    return () => {
-      window.removeEventListener("quantity-open", handleOtherOpen);
-      clearCloseTimer();
-    };
-  }, [productId]);
-
-  // ===== Handlers =====
-  const handleAddToCart = (e: React.MouseEvent) => {
+  const stop = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
+  };
+
+  const handleAddToCart = (e: React.MouseEvent) => {
+    stop(e);
     if (!isInStock) return;
+    if (needsVariant) {
+      onQuickView?.();
+      return;
+    }
     dispatch(
       addToCart({
         id: productId,
         productID: product.productID || String(productId),
         name: productName,
-        price: price,
+        price,
         mrp: regularPrice || price,
         image: productImage,
         thumbnail: productImage,
-        category:
-          product.categoryDetails?.name || product.categoryName || "General",
+        category: product.categoryDetails?.name || product.categoryName || "General",
       }),
     );
   };
 
   const handleIncrease = (e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    if (!isInStock) return;
-    if (quantity < totalStock) {
-      dispatch(increaseQuantity(productId));
-      startCloseTimer(); // টাইমার রিসেট
-    }
+    stop(e);
+    if (quantity < totalStock) dispatch(increaseQuantity(productId));
   };
 
   const handleDecrease = (e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    if (quantity > 0) {
-      dispatch(decreaseQuantity(productId));
-      startCloseTimer(); // টাইমার রিসেট
-    }
+    stop(e);
+    if (quantity > 0) dispatch(decreaseQuantity(productId));
   };
 
   const handleWishlist = (e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-
+    stop(e);
     dispatch(
       toggleWishlist({
         id: productId,
@@ -178,160 +115,75 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, onQuickView }) => {
         regularPrice,
         image: productImage,
         thumbnail: productImage,
-        category: product.categoryID?.name || product.categoryDetails?.name || '',
-        rating,
+        category: product.categoryID?.name || product.categoryDetails?.name || "",
+        rating: product.rating || 0,
         unit: unitText,
         stock: totalStock,
         discountPercent: discountAmount,
-      })
+        hasVariants: needsVariant,
+      }),
     );
-
-    if (isWishlisted) {
-      toast.success("Removed from wishlist");
-    } else {
-      toast.success("Added to wishlist ❤️");
-    }
-  };
-
-  const handleQuantityToggle = (e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    if (isQuantityOpen) {
-      closeQuantity();
-    } else {
-      openQuantity();
-    }
+    toast.success(isWishlisted ? "Removed from wishlist" : "Added to wishlist");
   };
 
   return (
     <div
-      className="group bg-white rounded-sm overflow-hidden border border-gray-100 hover:shadow-lg transition-all duration-300 relative h-full flex flex-col cursor-pointer"
+      className="mm-pcard"
+      role="button"
+      tabIndex={0}
       onClick={onQuickView}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" && onQuickView) onQuickView();
+      }}
+      aria-label={`View ${productName}`}
     >
-      {/* Image */}
-      <div className="relative aspect-square md:aspect-[4/3] bg-gray-50 overflow-hidden">
+      <div className="mm-pimg" style={{ background: tintFor(productId) }}>
         <Image
           src={productImage}
           alt={productName || "Product image"}
           fill
-          sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-          className={`w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ${
-            !isInStock ? "opacity-50 grayscale-[30%]" : ""
-          }`}
+          sizes="(max-width: 700px) 50vw, (max-width: 1100px) 33vw, 240px"
+          className={`object-cover ${isInStock ? "" : "opacity-50 grayscale-[30%]"}`}
         />
-
-        {discountAmount > 0 && isInStock && (
-          <span className="absolute top-1.5 left-1.5 md:top-3 md:left-3 bg-[#EA4335] text-white text-[9px] md:text-xs font-bold px-1.5 py-0.5 md:px-2.5 md:py-1 rounded-md z-10">
-            {discountAmount}% OFF
-          </span>
-        )}
-
-        {!isInStock && (
-          <span className="absolute top-1.5 left-1.5 md:top-3 md:left-3 bg-gray-900/80 text-white text-[9px] md:text-xs font-bold px-1.5 py-0.5 md:px-2.5 md:py-1 rounded-md z-10">
-            Out of Stock
-          </span>
-        )}
-
+        {isInStock && discountAmount > 0 && <span className="mm-tag">-{discountAmount}%</span>}
+        {!isInStock && <span className="mm-tag" style={{ background: "var(--mm-ink)" }}>Out of stock</span>}
         <button
+          type="button"
+          className="mm-hbtn"
           onClick={handleWishlist}
-          title={isWishlisted ? "Remove from wishlist" : "Add to wishlist"}
-          className={`absolute top-1.5 right-1.5 md:top-3 md:right-3 w-6 h-6 md:w-8 md:h-8 rounded-lg md:rounded-xl shadow flex items-center justify-center transition-all z-20 ${
-            isWishlisted
-              ? "bg-red-50 text-red-500 hover:bg-red-100"
-              : "bg-white/90 text-gray-500 hover:text-red-500 hover:bg-white"
-          }`}
+          aria-pressed={isWishlisted}
+          aria-label={isWishlisted ? "Remove from wishlist" : "Add to wishlist"}
         >
-          <FiHeart
-            className={`w-3 h-3 md:w-[17px] md:h-[17px] transition-transform ${
-              isWishlisted ? "fill-red-500 text-red-500 scale-110" : ""
-            }`}
-          />
+          <HeartIcon filled={isWishlisted} />
         </button>
-
-        {/* Quantity Controller */}
-        {isInStock && (
-          <div
-            className="absolute bottom-2 right-2 md:bottom-3 md:right-3 z-20"
-            onMouseEnter={() => {
-              openQuantity();
-            }}
-            onMouseLeave={() => {
-              closeQuantity();
-            }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            {quantity === 0 ? (
-              <button
-                onClick={handleAddToCart}
-                className="w-8 h-8 md:w-11 md:h-11 bg-white border-2 border-[var(--color-primary)] rounded-xl md:rounded-2xl flex items-center justify-center transition-all active:scale-95 text-[var(--color-primary)] hover:bg-[var(--color-primary)] hover:text-white"
-              >
-                <span className="text-xl font-bold">+</span>
-              </button>
-            ) : isQuantityOpen ? (
-              <div className="bg-white border border-[var(--color-primary)] rounded-xl md:rounded-2xl shadow-sm flex items-center py-0.5 px-1 md:py-1 md:px-2">
-                <button
-                  onClick={handleDecrease}
-                  className="w-7 h-7 md:w-9 md:h-9 flex items-center justify-center text-lg md:text-2xl text-[var(--color-primary)]"
-                >
-                  -
-                </button>
-                <span className="font-bold text-sm md:text-xl px-2 text-gray-900">
-                  {quantity}
-                </span>
-                <button
-                  onClick={handleIncrease}
-                  disabled={quantity >= totalStock}
-                  className={`w-7 h-7 md:w-9 md:h-9 flex items-center justify-center text-lg md:text-2xl text-[var(--color-primary)] ${
-                    quantity >= totalStock
-                      ? "opacity-40 cursor-not-allowed"
-                      : ""
-                  }`}
-                >
-                  +
-                </button>
-              </div>
-            ) : (
-              <div
-                onClick={handleQuantityToggle}
-                className="w-8 h-8 md:w-11 md:h-11 bg-[var(--color-primary)] text-white rounded-xl md:rounded-2xl flex items-center justify-center font-bold text-sm md:text-xl cursor-pointer shadow-lg"
-              >
-                {quantity}
-              </div>
-            )}
-          </div>
-        )}
       </div>
 
-      {/* Info */}
-      <div className="p-2 md:p-4 flex-1 flex flex-col">
-        <div className="flex-1">
-          <div className="flex flex-wrap items-baseline gap-2 mb-1 md:mb-2">
-            <span className="text-sm md:text-xl font-bold text-[var(--color-primary)]">
-              ৳{price}
-            </span>
-            {regularPrice > 0 && regularPrice > price && (
-              <span className="text-gray-400 line-through text-[10px] md:text-sm">
-                ৳{regularPrice}
-              </span>
-            )}
-          </div>
-          <p className="text-[11px] md:text-[14px] leading-tight text-gray-800 line-clamp-2 mt-0.5 md:mt-1">
-            {productName}
-          </p>
+      <div className="mm-pbody">
+        <div style={{ flex: 1 }}>
+          <div className="line-clamp-2" style={{ fontWeight: 600, fontSize: 16, lineHeight: 1.4 }}>{productName}</div>
+          <div className="mm-cap" style={{ marginTop: 2 }}>{unitText}</div>
         </div>
-
-        {/* Bottom Info */}
-        <div className="flex items-center justify-between mt-1 md:mt-auto pt-1 md:pt-2 border-t border-gray-50">
-          <div className="flex items-center gap-0.5 md:gap-1">
-            <span className="text-yellow-500 text-[10px] md:text-lg">★</span>
-            <span className="font-medium text-[10px] md:text-sm text-gray-600">
-              {rating}
-            </span>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, marginTop: 8 }}>
+          <div style={{ display: "flex", alignItems: "baseline", gap: 8, minWidth: 0, flexWrap: "wrap" }}>
+            <span className="mm-serif" style={{ fontSize: 19, fontWeight: 600 }}>৳{price}</span>
+            {regularPrice > price && <s className="mm-cap">৳{regularPrice}</s>}
           </div>
-          {unitText && (
-            <span className="text-[9px] md:text-xs bg-gray-50 px-1.5 py-0.5 md:px-3 md:py-1 rounded md:rounded-lg text-gray-500">
-              {unitText}
-            </span>
+          {quantity > 0 ? (
+            <div className="mm-qty" onClick={stop}>
+              <button type="button" onClick={handleDecrease} aria-label={`Remove one ${productName}`}>−</button>
+              <span aria-live="polite">{quantity}</span>
+              <button type="button" onClick={handleIncrease} disabled={quantity >= totalStock} aria-label={`Add one more ${productName}`}>+</button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              className="mm-padd"
+              onClick={handleAddToCart}
+              disabled={!isInStock}
+              aria-label={`Add ${productName} to cart`}
+            >
+              <PlusIcon />
+            </button>
           )}
         </div>
       </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import { useEffect } from "react";
 
 export interface IThemeConfig {
   primaryColor?: string;
@@ -43,7 +43,6 @@ export const loadGoogleFont = (fontFamilyStr?: string) => {
 };
 
 export default function DynamicTheme() {
-  const [theme, setTheme] = useState<IThemeConfig | null>(null);
 
   const applyThemeStyles = (t: IThemeConfig) => {
     if (typeof window === "undefined" || !t) return;
@@ -100,7 +99,8 @@ export default function DynamicTheme() {
       document.head.appendChild(styleTag);
     }
 
-    const appliedFont = t.fontFamily || "'Poppins', sans-serif";
+    // theme এ font না দিলে design এর Plus Jakarta Sans
+    const appliedFont = t.fontFamily || "var(--font-jakarta), 'Plus Jakarta Sans', sans-serif";
     const appliedHeading = t.headingFont || appliedFont;
 
     styleTag.innerHTML = `
@@ -174,7 +174,6 @@ export default function DynamicTheme() {
       });
       const json = await res.json();
       if (json.success && json.data) {
-        setTheme(json.data);
         applyThemeStyles(json.data);
         try {
           localStorage.setItem("sobjihaat-theme-cache", JSON.stringify(json.data));

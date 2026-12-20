@@ -1,230 +1,154 @@
 "use client";
 
-import React, { useState } from 'react';
-import Link from 'next/link';
-import Image from 'next/image';
-import { useRouter } from 'next/navigation';
-import { useAppDispatch, useAppSelector } from '@/redux';
-import {
-    removeFromCart,
-    increaseQuantity,
-    decreaseQuantity,
-    clearCart
-} from '@/redux/slices/cartSlice';
-import {
-    FiTrash2,
-    FiPlus,
-    FiMinus,
-    FiArrowRight,
-    FiShoppingBag,
-    FiChevronLeft,
-    FiTag
-} from 'react-icons/fi';
-import EmptyState from '@/components/shared/EmptyState';
-import SmartUpsellNudge from '@/components/cart/SmartUpsellNudge';
-import AvailableCouponsDrawer from '@/components/cart/AvailableCouponsDrawer';
-import { toast } from 'react-hot-toast';
+import { useState } from "react";
+import Link from "next/link";
+import Image from "next/image";
+import { useRouter } from "next/navigation";
+import { useAppDispatch, useAppSelector } from "@/redux";
+import { removeFromCart, increaseQuantity, decreaseQuantity, clearCart } from "@/redux/slices/cartSlice";
+import SmartUpsellNudge from "@/components/cart/SmartUpsellNudge";
+import AvailableCouponsDrawer from "@/components/cart/AvailableCouponsDrawer";
+import { toast } from "react-hot-toast";
 
+const money = (n: number) => `৳${Number(n).toLocaleString("en-US")}`;
+
+const Svg = ({ children, size = 18, sw = 2 }: { children: React.ReactNode; size?: number; sw?: number }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    {children}
+  </svg>
+);
+
+// Cart page — MiniCart drawer এর মতো একই design, পুরো পেজে
 const CartPage = () => {
-    const router = useRouter();
-    const [isCouponDrawerOpen, setIsCouponDrawerOpen] = useState(false);
-    const { items, totalPrice } = useAppSelector((state) => state.cart);
-    const dispatch = useAppDispatch();
+  const router = useRouter();
+  const [isCouponDrawerOpen, setIsCouponDrawerOpen] = useState(false);
+  const { items, totalPrice, totalQuantity } = useAppSelector((state) => state.cart);
+  const dispatch = useAppDispatch();
+  const applyCoupon = (code: string) => router.push(`/checkout?coupon=${encodeURIComponent(code)}`);
 
-    if (items.length === 0) {
-        return (
-            <div className="py-20">
-                <EmptyState
-                    title="Your cart is empty"
-                    description="Looks like you haven't added anything to your cart yet."
-                    buttonText="Start Shopping"
-                    buttonLink="/"
-                />
-            </div>
-        );
-    }
-
-    const handleClearCart = () => {
-        if (window.confirm('Are you sure you want to clear your cart?')) {
-            dispatch(clearCart());
-            toast.success('Cart cleared successfully');
-        }
-    };
-
+  if (items.length === 0) {
     return (
-        <div className="bg-gray-50/50 min-h-screen">
-            <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-                {/* Breadcrumb / Back button */}
-                <Link href="/" className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-gray-500 hover:text-[var(--color-primary)] mb-5 transition-colors group">
-                    <FiChevronLeft className="group-hover:-translate-x-1 transition-transform" />
-                    Back to Shopping
-                </Link>
-
-                {/* Smart Upselling Nudge Banner */}
-                <div className="mb-8">
-                    <SmartUpsellNudge
-                        currentSubtotal={totalPrice}
-                        onApplyCoupon={(code) => router.push(`/checkout?coupon=${encodeURIComponent(code)}`)}
-                    />
-                </div>
-
-                <div className="flex flex-col lg:flex-row gap-10">
-                    {/* Cart Items List */}
-                    <div className="flex-1">
-                        <div className="flex items-center justify-between mb-8">
-                            <h1 className="text-3xl font-black text-gray-900 tracking-tight flex items-center gap-3">
-                                <FiShoppingBag className="text-[var(--color-primary)]" />
-                                Shopping Cart
-                                <span className="text-sm font-bold text-gray-400 bg-gray-100 px-3 py-1 rounded-full ml-2">
-                                    {items.length} {items.length === 1 ? 'Item' : 'Items'}
-                                </span>
-                            </h1>
-                            <button
-                                onClick={handleClearCart}
-                                className="text-xs font-bold text-red-500 hover:text-red-600 flex items-center gap-1 uppercase tracking-widest active:scale-95 transition-all"
-                            >
-                                <FiTrash2 /> Clear Cart
-                            </button>
-                        </div>
-
-                        <div className="bg-white rounded-md border border-gray-100 shadow-sm overflow-hidden">
-                            <div className="hidden md:grid grid-cols-6 p-6 border-b border-gray-50 text-[10px] font-black uppercase tracking-widest text-gray-400">
-                                <div className="col-span-3">Product Details</div>
-                                <div className="text-center">Price</div>
-                                <div className="text-center">Quantity</div>
-                                <div className="text-right">Total</div>
-                            </div>
-
-                            <div className="divide-y divide-gray-50">
-                                {items.map((item) => (
-                                    <div key={item.id} className="p-6 grid grid-cols-1 md:grid-cols-6 items-center gap-6 group">
-                                        {/* Product Info */}
-                                        <div className="col-span-1 md:col-span-3 flex items-center gap-4">
-                                            <div className="relative w-20 h-24 bg-gray-50 rounded-md overflow-hidden flex-shrink-0 border border-gray-100">
-                                                <Image src={item.image} alt={item.name || "Product"} fill sizes="80px" className="object-contain p-2 group-hover:scale-110 transition-transform duration-500" />
-                                            </div>
-                                            <div>
-                                                <span className="text-[10px] font-bold text-[var(--color-primary)] uppercase tracking-widest">{item.category}</span>
-                                                <h3 className="text-sm font-bold text-gray-900 mt-1 hover:text-[var(--color-primary)] transition-colors cursor-pointer">{item.name}</h3>
-                                                <button
-                                                    onClick={() => dispatch(removeFromCart(item.id))}
-                                                    className="mt-3 text-xs font-bold text-gray-400 hover:text-red-500 flex items-center gap-1 transition-colors"
-                                                >
-                                                    <FiTrash2 size={12} /> Remove
-                                                </button>
-                                            </div>
-                                        </div>
-
-                                        {/* Price */}
-                                        <div className="text-center hidden md:block">
-                                            <p className="text-sm font-bold text-gray-900">৳{item.price.toLocaleString()}</p>
-                                            {item.mrp > item.price && (
-                                                <p className="text-[10px] text-gray-400 line-through">৳{item.mrp.toLocaleString()}</p>
-                                            )}
-                                        </div>
-
-                                        {/* Quantity Controls */}
-                                        <div className="flex justify-center">
-                                            <div className="flex items-center bg-gray-50 border border-gray-200 rounded-lg p-1">
-                                                <button
-                                                    onClick={() => dispatch(decreaseQuantity(item.id))}
-                                                    className="w-8 h-8 flex items-center justify-center hover:bg-white hover:text-[var(--color-primary)] rounded-md transition-all text-gray-500"
-                                                >
-                                                    <FiMinus size={14} />
-                                                </button>
-                                                <span className="w-10 text-center text-sm font-black text-gray-900">{item.quantity}</span>
-                                                <button
-                                                    onClick={() => dispatch(increaseQuantity(item.id))}
-                                                    className="w-8 h-8 flex items-center justify-center hover:bg-white hover:text-[var(--color-primary)] rounded-md transition-all text-gray-500"
-                                                >
-                                                    <FiPlus size={14} />
-                                                </button>
-                                            </div>
-                                        </div>
-
-                                        {/* Row Total */}
-                                        <div className="text-right">
-                                            <p className="text-base font-black text-gray-900">৳{(item.price * item.quantity).toLocaleString()}</p>
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* Order Summary Sidebar */}
-                    <div className="lg:w-[380px]">
-                        <div className="bg-white rounded-md border border-gray-100 shadow-xl shadow-gray-200/20 p-8 sticky top-32">
-                            <h2 className="text-xl font-black text-gray-900 mb-8 pb-4 border-b border-gray-50">Order Summary</h2>
-
-                            <div className="space-y-4 mb-8">
-                                <div className="flex justify-between text-sm">
-                                    <span className="text-gray-500 font-medium">Subtotal</span>
-                                    <span className="font-bold text-gray-900">৳{totalPrice.toLocaleString()}</span>
-                                </div>
-                                <div className="flex justify-between text-sm">
-                                    <span className="text-gray-500 font-medium">Shipping Fee</span>
-                                    <span className="font-bold text-emerald-500 uppercase tracking-widest text-[10px]">Calculated at next step</span>
-                                </div>
-                                <div className="flex justify-between text-sm">
-                                    <span className="text-gray-500 font-medium">Tax</span>
-                                    <span className="font-bold text-gray-900">৳0</span>
-                                </div>
-                                <div className="pt-4 border-t border-gray-50 flex justify-between">
-                                    <span className="text-lg font-black text-gray-900">Total</span>
-                                    <span className="text-2xl font-black text-[var(--color-primary)] tracking-tight">৳{totalPrice.toLocaleString()}</span>
-                                </div>
-                            </div>
-
-                            {/* View Available Coupons Trigger */}
-                            <button
-                                type="button"
-                                onClick={() => setIsCouponDrawerOpen(true)}
-                                className="w-full mb-4 py-3 px-4 bg-primary-light hover:opacity-90 text-[var(--color-primary)] border border-primary-light rounded-md font-bold text-xs flex items-center justify-between transition-all group cursor-pointer"
-                            >
-                                <span className="flex items-center gap-2">
-                                    <FiTag size={14} /> View Available Coupons
-                                </span>
-                                <span className="text-[10px] bg-[var(--color-primary)] text-white px-2 py-0.5 rounded-full font-extrabold group-hover:scale-105 transition-transform">
-                                    Offers
-                                </span>
-                            </button>
-
-                            <Link
-                                href="/checkout"
-                                className="w-full flex items-center justify-center gap-3 py-5 bg-gray-900 text-white rounded-md font-bold text-sm tracking-widest hover:bg-[var(--color-primary)] transition-all shadow-xl shadow-gray-200 hover:shadow-primary/20 hover:scale-[1.02] active:scale-[0.98] group"
-                            >
-                                PROCEED TO CHECKOUT
-                                <FiArrowRight className="group-hover:translate-x-1 transition-transform" />
-                            </Link>
-
-                            <div className="mt-8 flex flex-col gap-4">
-                                <p className="text-[10px] text-gray-400 text-center font-bold uppercase tracking-widest leading-relaxed">
-                                    Secure Payments & Instant Support
-                                </p>
-                                <div className="flex justify-center gap-4 grayscale opacity-40">
-                                    {/* These are mock payment icons */}
-                                    <div className="w-8 h-5 bg-gray-200 rounded"></div>
-                                    <div className="w-8 h-5 bg-gray-200 rounded"></div>
-                                    <div className="w-8 h-5 bg-gray-200 rounded"></div>
-                                    <div className="w-8 h-5 bg-gray-200 rounded"></div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            {/* Available Coupons Drawer */}
-            <AvailableCouponsDrawer
-                isOpen={isCouponDrawerOpen}
-                onClose={() => setIsCouponDrawerOpen(false)}
-                currentSubtotal={totalPrice}
-                onApplyCoupon={(code) => router.push(`/checkout?coupon=${encodeURIComponent(code)}`)}
-            />
+      <div className="mm-wrap" style={{ padding: "96px 0", textAlign: "center" }}>
+        <div style={{ width: 120, height: 120, borderRadius: "50%", background: "var(--mm-sage)", color: "var(--mm-green)", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 24px" }}>
+          <Svg size={52} sw={1.2}><path d="M6 7h13l-1.4 10.2a2 2 0 0 1-2 1.8H9.4a2 2 0 0 1-2-1.8L6 7z" /><path d="M9 7V6a3 3 0 0 1 6 0v1" /></Svg>
         </div>
+        <h1 className="mm-h2">Your cart is empty</h1>
+        <p style={{ color: "var(--mm-text-2)", margin: "12px auto 0", maxWidth: 420, fontSize: 17, lineHeight: 1.6 }}>
+          Browse fresh vegetables, groceries and everyday essentials.
+        </p>
+        <Link href="/search" className="mm-btn mm-btn-d" style={{ marginTop: 28 }}>Start shopping</Link>
+      </div>
     );
-    
+  }
+
+  const handleClearCart = () => {
+    if (window.confirm("Clear every item from your cart?")) {
+      dispatch(clearCart());
+      toast.success("Cart cleared");
+    }
+  };
+
+  const savings = items.reduce((s, i) => s + Math.max(0, (i.mrp || 0) - i.price) * i.quantity, 0);
+
+  return (
+    <div className="mm-wrap" style={{ padding: "32px 0 80px" }}>
+      <Link href="/" className="mm-link" style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 15 }}>
+        <Svg size={16}><path d="M15 18l-6-6 6-6" /></Svg> Continue shopping
+      </Link>
+
+      <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 16, margin: "16px 0 24px", flexWrap: "wrap" }}>
+        <div>
+          <div className="mm-eyebrow">Your cart</div>
+          <h1 className="mm-h2" style={{ marginTop: 6 }}>
+            {totalQuantity} item{totalQuantity === 1 ? "" : "s"}
+          </h1>
+        </div>
+        <button type="button" onClick={handleClearCart} className="mm-link" style={{ color: "var(--mm-rust)", background: "none", border: 0, cursor: "pointer", fontSize: 15 }}>
+          Clear cart
+        </button>
+      </div>
+
+      <div style={{ marginBottom: 24 }}>
+        <SmartUpsellNudge currentSubtotal={totalPrice} onApplyCoupon={applyCoupon} onOpenCouponDrawer={() => setIsCouponDrawerOpen(true)} />
+      </div>
+
+      <div className="mm-cart-grid">
+        <div className="mm-card" style={{ padding: "4px 24px" }}>
+          {items.map((item, idx) => {
+            const img = item.thumbnail || item.image;
+            return (
+              <div key={item.id} style={{ display: "flex", gap: 20, padding: "20px 0", borderTop: idx ? "1px solid var(--mm-line-soft)" : 0, alignItems: "center", flexWrap: "wrap" }}>
+                <div style={{ position: "relative", width: 96, height: 96, borderRadius: "var(--mm-r)", overflow: "hidden", background: "var(--mm-sage)", flex: "none" }}>
+                  {img && <Image src={img} alt="" fill sizes="96px" className="object-cover" />}
+                </div>
+                <div style={{ flex: "1 1 200px", minWidth: 0 }}>
+                  {item.category && <div className="mm-cap">{item.category}</div>}
+                  <div className="line-clamp-2" style={{ fontWeight: 600, fontSize: 17, lineHeight: 1.4, marginTop: 2 }}>{item.name}</div>
+                  <div className="mm-cap" style={{ marginTop: 4 }}>
+                    {money(item.price)} each
+                    {item.mrp > item.price && <s style={{ marginLeft: 6 }}>{money(item.mrp)}</s>}
+                  </div>
+                </div>
+                <div style={{ display: "flex", alignItems: "center", gap: 16, marginLeft: "auto" }}>
+                  <div className="mm-step">
+                    <button type="button" onClick={() => dispatch(decreaseQuantity(item.id))} aria-label={`Remove one ${item.name}`}>
+                      <Svg size={14} sw={2.4}><path d="M5 12h14" /></Svg>
+                    </button>
+                    <span style={{ minWidth: 24, textAlign: "center", fontWeight: 600 }}>{item.quantity}</span>
+                    <button type="button" onClick={() => dispatch(increaseQuantity(item.id))} aria-label={`Add one more ${item.name}`}>
+                      <Svg size={14} sw={2.4}><path d="M12 5v14M5 12h14" /></Svg>
+                    </button>
+                  </div>
+                  <span className="mm-serif" style={{ fontSize: 20, fontWeight: 600, minWidth: 80, textAlign: "right" }}>{money(item.price * item.quantity)}</span>
+                  <button type="button" className="mm-del" onClick={() => dispatch(removeFromCart(item.id))} aria-label={`Remove ${item.name}`}>
+                    <Svg sw={1.8}><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" /></Svg>
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        <aside className="mm-card" style={{ padding: 28, background: "var(--mm-sand)", position: "sticky", top: 160 }}>
+          <div className="mm-serif" style={{ fontSize: 24, fontWeight: 600 }}>Order summary</div>
+          <div style={{ display: "flex", flexDirection: "column", gap: 12, margin: "20px 0", fontSize: 16 }}>
+            <div style={{ display: "flex", justifyContent: "space-between" }}>
+              <span style={{ color: "var(--mm-text-2)" }}>Subtotal</span>
+              <span style={{ fontWeight: 600 }}>{money(totalPrice)}</span>
+            </div>
+            {savings > 0 && (
+              <div style={{ display: "flex", justifyContent: "space-between" }}>
+                <span style={{ color: "var(--mm-text-2)" }}>You save</span>
+                <span style={{ fontWeight: 600, color: "var(--mm-green)" }}>{money(savings)}</span>
+              </div>
+            )}
+            <div style={{ display: "flex", justifyContent: "space-between" }}>
+              <span style={{ color: "var(--mm-text-2)" }}>Delivery</span>
+              <span className="mm-cap">Set at checkout</span>
+            </div>
+          </div>
+          <div style={{ borderTop: "1px solid var(--mm-line)", paddingTop: 16, display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
+            <span style={{ fontWeight: 600 }}>Total</span>
+            <span className="mm-serif" style={{ fontSize: 30, fontWeight: 600 }}>{money(totalPrice)}</span>
+          </div>
+          <button type="button" className="mm-btn mm-btn-l" style={{ width: "100%", marginTop: 20, background: "#fff" }} onClick={() => setIsCouponDrawerOpen(true)}>
+            View coupons
+          </button>
+          <Link href="/checkout" className="mm-btn mm-btn-d" style={{ width: "100%", marginTop: 12 }}>
+            Go to checkout
+            <Svg><path d="M5 12h14M13 6l6 6-6 6" /></Svg>
+          </Link>
+        </aside>
+      </div>
+
+      <AvailableCouponsDrawer
+        isOpen={isCouponDrawerOpen}
+        onClose={() => setIsCouponDrawerOpen(false)}
+        currentSubtotal={totalPrice}
+        onApplyCoupon={applyCoupon}
+      />
+    </div>
+  );
 };
 
 export default CartPage;

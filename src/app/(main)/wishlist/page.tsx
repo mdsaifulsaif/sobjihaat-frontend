@@ -1,6 +1,5 @@
 "use client";
 
-import React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { FiHeart, FiTrash2, FiShoppingBag, FiChevronRight, FiCheck } from "react-icons/fi";
@@ -177,6 +176,14 @@ export default function WishlistPage() {
                         )}
                       </div>
 
+                      {item.hasVariants ? (
+                        <Link
+                          href={`/search?q=${encodeURIComponent(item.name)}`}
+                          className="w-full py-2 rounded-sm text-xs font-bold flex items-center justify-center gap-1.5 bg-[var(--color-primary)] hover:opacity-90 text-white"
+                        >
+                          Choose option
+                        </Link>
+                      ) : (
                       <button
                         onClick={() => handleAddToCart(item)}
                         className={`w-full py-2 rounded-sm text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-xs ${
@@ -195,6 +202,7 @@ export default function WishlistPage() {
                           </>
                         )}
                       </button>
+                      )}
                     </div>
                   </div>
                 </div>

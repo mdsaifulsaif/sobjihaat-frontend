@@ -10,14 +10,20 @@ import {
     FiSend,
     FiChevronRight,
     FiFacebook,
-    FiTwitter,
     FiInstagram,
-    FiLinkedin,
+    FiYoutube,
     FiClock,
     FiCheckCircle
 } from 'react-icons/fi';
+import { useStoreSettings } from '@/components/providers/StoreSettingsProvider';
 
 export default function ContactPage() {
+    const store = useStoreSettings();
+    const socials = [
+        { href: store.socialLinks.facebook, label: "Facebook", Icon: FiFacebook },
+        { href: store.socialLinks.instagram, label: "Instagram", Icon: FiInstagram },
+        { href: store.socialLinks.youtube, label: "YouTube", Icon: FiYoutube },
+    ].filter((s) => s.href);
     const [formData, setFormData] = useState({
         name: '',
         email: '',
@@ -42,25 +48,25 @@ export default function ContactPage() {
         {
             icon: <FiMapPin size={22} />,
             title: "Operating Hub",
-            details: "Barishal City, Bangladesh",
+            details: store.address,
             color: "text-blue-600 bg-blue-50"
         },
         {
             icon: <FiPhone size={22} />,
             title: "Helpline",
-            details: "+880 1783-176838",
+            details: store.phone,
             color: "text-emerald-600 bg-emerald-50"
         },
         {
             icon: <FiMail size={22} />,
             title: "Support Email",
-            details: "support@shodaibari.com",
+            details: store.email,
             color: "text-rose-600 bg-rose-50"
         },
         {
             icon: <FiClock size={22} />,
             title: "Service Hours",
-            details: "7 Days: 7:00 AM - 10:00 PM",
+            details: store.serviceHours,
             color: "text-amber-600 bg-amber-50"
         }
     ];
@@ -103,17 +109,19 @@ export default function ContactPage() {
                             ))}
                         </div>
 
-                        {/* Social Connect */}
+                        {/* Social Connect — dashboard এ দেওয়া link গুলোই দেখায় */}
+                        {socials.length > 0 && (
                         <div className="p-6 rounded-md bg-gray-900 text-white">
                             <h3 className="text-sm font-black uppercase tracking-widest mb-6">Connect With Us</h3>
                             <div className="flex gap-3">
-                                {[FiFacebook, FiTwitter, FiInstagram, FiLinkedin].map((Icon, i) => (
-                                    <button key={i} className="w-10 h-10 rounded-md bg-white/10 flex items-center justify-center hover:bg-[var(--color-primary)] hover:text-white transition-all">
+                                {socials.map(({ href, label, Icon }) => (
+                                    <a key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={label} className="w-10 h-10 rounded-md bg-white/10 flex items-center justify-center hover:bg-[var(--color-primary)] hover:text-white transition-all">
                                         <Icon size={18} />
-                                    </button>
+                                    </a>
                                 ))}
                             </div>
                         </div>
+                        )}
                     </div>
 
                     {/* Contact Form */}

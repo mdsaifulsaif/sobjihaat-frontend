@@ -1,9 +1,8 @@
 "use client";
 
-import React, { useMemo } from "react";
+import { useMemo } from "react";
 import Link from "next/link";
 import {
-  FiCheckCircle,
   FiTag,
   FiArrowRight,
   FiTruck,
@@ -83,13 +82,6 @@ export default function SmartUpsellNudge({
       })
       .sort((a: any, b: any) => a.minPurchase - b.minPurchase);
 
-    // Highest threshold for progress bar scale
-    const highestCoupon = validCoupons[validCoupons.length - 1];
-    const maxTarget = Math.max(
-      freeShippingTarget,
-      highestCoupon ? Number(highestCoupon.minPurchase) : freeShippingTarget
-    );
-
     // ✅ Free shipping is unlocked only if subtotal reached target, or explicit coupon/offer is applied
     const isFreeShippingUnlocked =
       currentSubtotal >= freeShippingTarget ||
@@ -123,7 +115,7 @@ export default function SmartUpsellNudge({
         stage: 1 as const,
         icon: FiTruck,
         badgeText: "স্টেপ ১: ফ্রি ডেলিভারি",
-        headline: `আর মাত্র ৳${remaining.toLocaleString()} টাকার বাজার করলেই ফ্রি ডেলিভারি! 🚚`,
+        headline: `আর ৳${remaining.toLocaleString("en-US")} যোগ করলেই ফ্রি ডেলিভারি`,
         subline: `ডেলিভারি চার্জ ০ করতে কার্টে আরও ৳${remaining.toLocaleString()} টাকার পণ্য যোগ করুন।`,
         progressPercent,
         remaining,
@@ -158,7 +150,7 @@ export default function SmartUpsellNudge({
         stage: 2 as const,
         icon: FiGift,
         badgeText: "স্টেপ ২: স্পেশাল ডিসকাউন্ট",
-        headline: `🎉 ফ্রি ডেলিভারি আনলকড! আর ৳${remaining.toLocaleString()} যোগ করলে ${discountLabel}!`,
+        headline: `ফ্রি ডেলিভারি পেয়েছেন · আর ৳${remaining.toLocaleString("en-US")} যোগে ${discountLabel}`,
         subline: `কুপন '${upcomingCoupon.code}' ব্যবহার করতে আর মাত্র ৳${remaining.toLocaleString()} প্রয়োজন।`,
         progressPercent,
         remaining,
@@ -183,7 +175,7 @@ export default function SmartUpsellNudge({
         stage: 2 as const,
         icon: FiZap,
         badgeText: "কুপন আনলকড",
-        headline: `🎉 আপনি ${discountLabel} আনলক করেছেন! কুপন '${bestUnlockedCoupon.code}' ব্যবহার করুন।`,
+        headline: `${discountLabel} পেয়েছেন · কুপন ${bestUnlockedCoupon.code} লাগান`,
         subline: `ফ্রি ডেলিভারি সহ অতিরিক্ত সাশ্রয় উপভোগ করতে এখনই কুপন অ্যাপ্লাই করুন।`,
         progressPercent: 100,
         couponCode: bestUnlockedCoupon.code,
@@ -200,7 +192,7 @@ export default function SmartUpsellNudge({
       stage: 3 as const,
       icon: FiAward,
       badgeText: "সর্বোচ্চ সেভিংস আনলকড 🔥",
-      headline: `🔥 অভিনন্দন! আপনি আজকের অর্ডারে সর্বোচ্চ সেভিংস আনলক করেছেন!`,
+      headline: `ফ্রি ডেলিভারি${appliedDiscountAmount > 0 ? ` + ৳${appliedDiscountAmount.toLocaleString("en-US")} ছাড়` : ""} পাচ্ছেন`,
       subline: `ফ্রি ডেলিভারি ${
         appliedDiscountAmount > 0
           ? `+ ৳${appliedDiscountAmount.toLocaleString()} কুপন ছাড় সক্রিয় রয়েছে।`
@@ -221,223 +213,51 @@ export default function SmartUpsellNudge({
   if (!milestoneState) return null;
 
   const IconComponent = milestoneState.icon;
+  const smallBtn = { minHeight: 36, padding: "0 14px", fontSize: 14, gap: 6 } as const;
 
-  if (compact) {
-    return (
-      <div className="w-full bg-gradient-to-r from-emerald-50 via-teal-50/70 to-emerald-50 border border-emerald-200/90 rounded-2xl p-3 sm:p-3.5 shadow-xs transition-all">
-        <div className="flex items-start gap-2.5">
-          {/* Icon */}
-          <div
-            className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 shadow-2xs mt-0.5 ${
-              milestoneState.stage === 3
-                ? "bg-amber-500 text-white"
-                : milestoneState.stage === 2
-                ? "bg-emerald-600 text-white"
-                : "bg-emerald-100 text-emerald-800"
-            }`}
-          >
-            <IconComponent size={16} />
-          </div>
-
-          {/* Text Content: Full headline and subline without truncation */}
-          <div className="min-w-0 flex-1">
-            <h4 className="text-xs sm:text-[13px] font-bold text-gray-900 leading-snug">
-              {milestoneState.headline}
-            </h4>
-            <p className="text-[11px] text-gray-600 mt-0.5 leading-snug">
-              {milestoneState.subline}
-            </p>
-
-            {/* Action Buttons: Wrap cleanly under the message */}
-            <div className="mt-2.5 flex items-center gap-2 flex-wrap">
-              {milestoneState.actionType === "apply_coupon" &&
-              milestoneState.couponCode &&
-              onApplyCoupon ? (
-                <button
-                  type="button"
-                  onClick={() => onApplyCoupon(milestoneState.couponCode!)}
-                  className="px-3 py-1 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-[11px] font-bold rounded-lg shadow-2xs transition-all cursor-pointer inline-flex items-center gap-1"
-                >
-                  <FiTag size={12} />
-                  <span>অ্যাপ্লাই {milestoneState.couponCode}</span>
-                </button>
-              ) : milestoneState.actionType === "add_items" ? (
-                <Link
-                  href="/search"
-                  className="px-3 py-1 bg-white hover:bg-emerald-50 border border-emerald-300 text-emerald-800 text-[11px] font-bold rounded-lg shadow-2xs transition-all inline-flex items-center gap-1 cursor-pointer"
-                >
-                  <span>+যোগ করুন</span>
-                  <FiArrowRight size={11} />
-                </Link>
-              ) : null}
-
-              {onOpenCouponDrawer && (
-                <button
-                  type="button"
-                  onClick={onOpenCouponDrawer}
-                  className="px-2.5 py-1 bg-amber-50 hover:bg-amber-100 border border-amber-200/80 text-amber-800 text-[11px] font-bold rounded-lg shadow-2xs transition-all inline-flex items-center gap-1 cursor-pointer"
-                >
-                  <span>🎟️</span>
-                  <span>Available Coupons</span>
-                </button>
-              )}
-            </div>
-          </div>
-        </div>
-
-        {/* Mini progress bar with progress details */}
-        <div className="mt-2.5 pt-2 border-t border-emerald-200/50">
-          <div className="flex items-center justify-between text-[10px] font-bold text-gray-500 mb-1">
-            <span className="text-emerald-900 flex items-center gap-1">
-              <FiTruck size={11} className="text-emerald-600" />
-              কার্ট প্রগ্রেস
-            </span>
-            <span className="font-mono text-emerald-800">
-              ৳{currentSubtotal.toLocaleString()} / ৳
-              {(milestoneState.targetAmount || dynamicFreeDeliveryThreshold).toLocaleString()} (
-              {milestoneState.progressPercent}%)
-            </span>
-          </div>
-          <div className="relative h-1.5 w-full bg-emerald-100/90 rounded-full overflow-hidden">
-            <div
-              className={`h-full rounded-full transition-all duration-700 ease-out ${
-                milestoneState.stage === 3
-                  ? "bg-gradient-to-r from-emerald-500 to-amber-500"
-                  : "bg-gradient-to-r from-emerald-500 to-teal-500"
-              }`}
-              style={{ width: `${milestoneState.progressPercent}%` }}
-            />
-          </div>
-        </div>
-      </div>
-    );
-  }
-
+  // এক লাইনের বার্তা + ছোট বাটন + progress বার
   return (
-    <div className="w-full bg-gradient-to-r from-emerald-50 via-teal-50/70 to-emerald-50 border border-emerald-200/90 rounded-2xl p-4 sm:p-5 shadow-xs transition-all duration-300">
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        {/* Left: Icon & Text Info */}
-        <div className="flex items-start gap-3.5 flex-1 min-w-0">
-          <div
-            className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 shadow-xs transition-transform duration-300 ${
-              milestoneState.stage === 3
-                ? "bg-amber-500 text-white shadow-amber-200"
-                : milestoneState.stage === 2
-                ? "bg-emerald-600 text-white shadow-emerald-200"
-                : "bg-emerald-100 text-emerald-800"
-            }`}
-          >
-            <IconComponent size={22} className="animate-pulse" />
-          </div>
-
-          <div className="flex-1 min-w-0 space-y-1">
-            <div className="flex items-center gap-2 flex-wrap">
-              <span
-                className={`text-[11px] font-extrabold uppercase px-2.5 py-0.5 rounded-full tracking-wide inline-flex items-center gap-1 ${
-                  milestoneState.stage === 3
-                    ? "bg-amber-100 text-amber-900 border border-amber-200"
-                    : milestoneState.stage === 2
-                    ? "bg-emerald-100 text-emerald-900 border border-emerald-200"
-                    : "bg-teal-100/90 text-teal-900 border border-teal-200"
-                }`}
-              >
-                {milestoneState.badgeText}
-              </span>
-
-              {milestoneState.isFreeShippingUnlocked && (
-                <span className="text-[10px] font-bold text-emerald-700 bg-white/90 border border-emerald-200 px-2 py-0.5 rounded-md inline-flex items-center gap-1">
-                  <FiCheckCircle size={11} className="text-emerald-600" /> ফ্রি
-                  ডেলিভারি
-                </span>
-              )}
-            </div>
-
-            <h4 className="text-xs sm:text-sm font-black text-gray-900 leading-snug tracking-tight">
-              {milestoneState.headline}
-            </h4>
-
-            <p className="text-[11px] sm:text-xs text-gray-600 font-medium">
-              {milestoneState.subline}
-            </p>
-          </div>
-        </div>
-
-        {/* Right Action Button */}
-        <div className="flex items-center gap-2 self-stretch sm:self-auto justify-end shrink-0">
-          {milestoneState.actionType === "apply_coupon" &&
-          milestoneState.couponCode &&
-          onApplyCoupon ? (
-            <button
-              type="button"
-              onClick={() => onApplyCoupon(milestoneState.couponCode!)}
-              className="w-full sm:w-auto px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs font-black rounded-xl shadow-sm transition-all flex items-center justify-center gap-1.5 cursor-pointer"
-            >
-              <FiTag size={14} />
-              অ্যাপ্লাই {milestoneState.couponCode}
+    <div className="mm-card" style={{ background: "var(--mm-sage)", borderColor: "var(--mm-sage-3)", padding: compact ? "14px 16px" : "16px 20px" }}>
+      <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
+        <span
+          style={{
+            width: 36, height: 36, borderRadius: "50%", flex: "none", display: "flex", alignItems: "center", justifyContent: "center",
+            background: milestoneState.stage === 1 ? "#fff" : "var(--mm-green)",
+            color: milestoneState.stage === 1 ? "var(--mm-green)" : "#fff",
+          }}
+        >
+          <IconComponent size={17} />
+        </span>
+        <div style={{ flex: "1 1 200px", minWidth: 0, fontWeight: 600, fontSize: 15, lineHeight: 1.4 }}>{milestoneState.headline}</div>
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          {milestoneState.actionType === "apply_coupon" && milestoneState.couponCode && onApplyCoupon ? (
+            <button type="button" className="mm-ob pri" style={smallBtn} onClick={() => onApplyCoupon(milestoneState.couponCode!)}>
+              <FiTag size={14} /> লাগান
             </button>
-          ) : milestoneState.actionType === "add_items" ? (
-            <div className="flex items-center gap-2 flex-wrap justify-end">
-              <Link
-                href="/search"
-                className="w-full sm:w-auto px-4 py-2 bg-white hover:bg-emerald-50 text-emerald-800 border border-emerald-300 hover:border-emerald-400 text-xs font-bold rounded-xl shadow-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer"
-              >
-                আরো যোগ করুন <FiArrowRight size={13} />
-              </Link>
-              {onOpenCouponDrawer && (
-                <button
-                  type="button"
-                  onClick={onOpenCouponDrawer}
-                  className="px-3 py-2 bg-amber-50 hover:bg-amber-100 border border-amber-200/80 text-amber-800 text-xs font-bold rounded-xl shadow-2xs transition-all inline-flex items-center gap-1 cursor-pointer"
-                >
-                  <span>🎟️</span>
-                  <span>Available Coupons</span>
-                </button>
-              )}
-            </div>
-          ) : (
-            <div className="flex items-center gap-2 flex-wrap justify-end">
-              <span className="text-xs font-bold text-emerald-700 bg-white/80 border border-emerald-200 px-3 py-1.5 rounded-xl shadow-2xs inline-flex items-center gap-1">
-                <FiCheckCircle size={14} className="text-emerald-600" /> সেভিংস সক্রিয়
-              </span>
-              {onOpenCouponDrawer && (
-                <button
-                  type="button"
-                  onClick={onOpenCouponDrawer}
-                  className="px-3 py-1.5 bg-amber-50 hover:bg-amber-100 border border-amber-200/80 text-amber-800 text-xs font-bold rounded-xl shadow-2xs transition-all inline-flex items-center gap-1 cursor-pointer"
-                >
-                  <span>🎟️</span>
-                  <span>Available Coupons</span>
-                </button>
-              )}
-            </div>
+          ) : milestoneState.actionType === "add_items" && !compact ? (
+            <Link href="/search" className="mm-ob" style={{ ...smallBtn, background: "#fff" }}>
+              আরো যোগ করুন <FiArrowRight size={14} />
+            </Link>
+          ) : null}
+          {onOpenCouponDrawer && (
+            <button type="button" className="mm-ob" style={{ ...smallBtn, background: "#fff" }} onClick={onOpenCouponDrawer}>
+              <FiTag size={14} /> কুপন
+            </button>
           )}
         </div>
       </div>
-
-      {/* Unified Multi-Tier Progress Bar */}
-      <div className="mt-3.5 pt-3 border-t border-emerald-200/60">
-        <div className="flex items-center justify-between text-[11px] font-bold text-gray-600 mb-1.5">
-          <span className="flex items-center gap-1 text-emerald-900">
-            <FiTruck size={12} className="text-emerald-600" /> কার্ট প্রগ্রেস
-          </span>
-          <span className="font-mono text-emerald-800">
-            ৳{currentSubtotal.toLocaleString()} / ৳
-            {(milestoneState.targetAmount || dynamicFreeDeliveryThreshold).toLocaleString()} (
-            {milestoneState.progressPercent}%)
-          </span>
+      {milestoneState.progressPercent < 100 && (
+        <div
+          role="progressbar"
+          aria-label="কার্ট প্রগ্রেস"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={milestoneState.progressPercent}
+          style={{ height: 5, borderRadius: 3, background: "var(--mm-sage-3)", marginTop: 12 }}
+        >
+          <div style={{ width: `${milestoneState.progressPercent}%`, height: "100%", borderRadius: 3, background: "var(--mm-green)", transition: "width .5s" }} />
         </div>
-
-        <div className="relative h-2.5 w-full bg-emerald-100/90 rounded-full overflow-hidden p-0.5">
-          <div
-            className={`h-full rounded-full transition-all duration-700 ease-out ${
-              milestoneState.stage === 3
-                ? "bg-gradient-to-r from-emerald-500 via-teal-500 to-amber-500"
-                : "bg-gradient-to-r from-emerald-500 to-teal-500"
-            }`}
-            style={{ width: `${milestoneState.progressPercent}%` }}
-          />
-        </div>
-      </div>
+      )}
     </div>
   );
 }

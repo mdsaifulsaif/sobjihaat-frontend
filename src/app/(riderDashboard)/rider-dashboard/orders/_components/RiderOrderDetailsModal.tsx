@@ -1,19 +1,6 @@
 "use client";
 
-import React from "react";
-import {
-  FiX,
-  FiMapPin,
-  FiPhone,
-  FiPackage,
-  FiTruck,
-  FiUser,
-  FiDollarSign,
-  FiCheck,
-  FiClock,
-  FiAlertCircle,
-  FiFileText,
-} from "react-icons/fi";
+import { FiX, FiMapPin, FiPhone, FiPackage, FiUser, FiDollarSign, FiCheck, FiAlertCircle, FiFileText } from "react-icons/fi";
 import { useGetOrderDetailsQuery } from "@/redux/api/orderApi";
 import { getAreaLabel } from "../../../../../types/rider-order.types";
 
@@ -68,9 +55,6 @@ export default function RiderOrderDetailsModal({
               </h2>
               {order?.status && statusBadge(order.status)}
             </div>
-            <p className="text-xs text-gray-500 mt-0.5">
-              Type: <span className="font-semibold uppercase">{order?.deliveryType || "Local"}</span>
-            </p>
           </div>
           <button
             onClick={onClose}

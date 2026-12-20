@@ -2,6 +2,21 @@ import { baseApi } from "./baseApi";
 
 export const paymentApi = baseApi.injectEndpoints({
     endpoints: (builder) => ({
+        // ===== Customer: online payment (SSLCommerz) =====
+        getPaymentConfig: builder.query({
+            query: () => ({ url: '/payment/config', method: 'GET' }),
+        }),
+        initOnlinePayment: builder.mutation({
+            query: (orderId: string) => ({
+                url: '/payment/init',
+                method: 'POST',
+                body: { orderId },
+            }),
+        }),
+        getOrderPaymentStatus: builder.query({
+            query: (orderRef: string) => ({ url: `/payment/order/${orderRef}/status`, method: 'GET' }),
+            providesTags: ['Orders'],
+        }),
         getAdminPayments: builder.query({
             query: (params) => ({
                 url: '/payments/admin/all',
@@ -35,6 +50,9 @@ export const paymentApi = baseApi.injectEndpoints({
 });
 
 export const {
+    useGetPaymentConfigQuery,
+    useInitOnlinePaymentMutation,
+    useGetOrderPaymentStatusQuery,
     useGetAdminPaymentsQuery,
     useGetPaymentStatsQuery,
     useMarkCODPaidMutation,

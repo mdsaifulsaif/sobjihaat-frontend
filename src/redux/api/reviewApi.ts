@@ -15,6 +15,15 @@ export const reviewApi = baseApi.injectEndpoints({
       invalidatesTags: ['Reviews'],
     }),
 
+    // লগইন করা customer এই product এর review দিতে পারবে কিনা (delivered order লাগে)
+    getReviewEligibility: builder.query<
+      { data: { canReview: boolean; reason?: "not_purchased" | "already_reviewed" } },
+      string
+    >({
+      query: (productId) => `/reviews/eligibility/${productId}`,
+      providesTags: ['Reviews'],
+    }),
+
     // Get all reviews (Public/User)
     getReviews: builder.query({
       query: (params) => ({
@@ -61,5 +70,6 @@ export const {
   useGetReviewByIdQuery,
   useGetProductReviewsQuery,
   useGetFeaturedReviewsQuery,
+  useGetReviewEligibilityQuery,
 
 } = reviewApi;

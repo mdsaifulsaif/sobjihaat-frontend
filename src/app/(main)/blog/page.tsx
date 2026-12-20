@@ -1,9 +1,9 @@
 "use client";
 
-import React, { useState } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { FiSearch, FiChevronRight, FiCalendar, FiUser, FiMessageSquare } from 'react-icons/fi';
+import { FiSearch, FiChevronRight, FiCalendar, FiMessageSquare } from 'react-icons/fi';
 
 const blogPosts = [
     {

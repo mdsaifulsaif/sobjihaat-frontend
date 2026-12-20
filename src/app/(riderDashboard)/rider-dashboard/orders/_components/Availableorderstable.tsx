@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import { useState } from "react";
 import {
   useGetAvailableOrdersQuery,
   useAcceptOrderMutation,
@@ -165,9 +165,6 @@ const AvailableOrdersTable = () => {
                         {order.orderNumber}
                         <FiEye size={13} className="opacity-70" />
                       </button>
-                      <p className="text-[10px] text-gray-400 font-medium uppercase mt-0.5">
-                        {order.deliveryType}
-                      </p>
                       <button
                         onClick={() => handleCopy(order.orderNumber)}
                         className="mt-1 text-[11px] text-gray-400 hover:text-gray-600 flex items-center gap-1 cursor-pointer"

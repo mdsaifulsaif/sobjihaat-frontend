@@ -2,7 +2,7 @@
 
 "use client";
 
-import React, { useState } from "react";
+import { useState } from "react";
 import RiderStatusToggle from "./_components/Riderstatustoggle";
 import AvailableOrdersTable from "./_components/Availableorderstable";
 import AssignedOrdersTable from "./_components/Assignedorderstable";

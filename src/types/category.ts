@@ -19,7 +19,3 @@ export interface Category {
   updatedAt: string;
   productCount: number;
 }
-
-interface HomeCategoryProps {
-  initialCategories?: Category[];
-}

@@ -10,6 +10,7 @@ import { FiHome, FiShoppingCart, FiLogOut, FiMenu, FiX, FiBell, FiCreditCard, Fi
 import { useSocket } from "@/lib/socket";
 import { useGetMyRiderProfileQuery, useUpdateRiderStatusMutation } from "@/redux/api/riderApi";
 import { toast } from "react-hot-toast";
+import { useStoreSettings } from "@/components/providers/StoreSettingsProvider";
 
 interface AdminLayoutProps {
   children: React.ReactNode;
@@ -24,11 +25,17 @@ const menuItems = [
   { name: "Profile", href: "/rider-dashboard/profile", icon: FiUser },
 ];
 
+const pageTitle = (pathname: string) => {
+  const match = [...menuItems].sort((a, b) => b.href.length - a.href.length).find((m) => pathname.startsWith(m.href));
+  return match?.name || "Dashboard";
+};
+
 const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
   const pathname = usePathname();
+  const store = useStoreSettings();
   const router = useRouter();
   const notificationRef = useRef<HTMLDivElement>(null);
 
@@ -46,6 +53,10 @@ const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
   const [updateRiderStatus, { isLoading: isUpdatingStatus }] = useUpdateRiderStatusMutation();
 
   const riderProfile = riderProfileData?.data;
+  // socket এর area নাম না এলে profile এর assignedAreas থেকে নেওয়া
+  const areaNames: string[] = riderAreas?.length
+    ? riderAreas
+    : (riderProfile?.assignedAreas || []).map((a: any) => a?.name).filter(Boolean);
   const isOnline = riderProfile?.status === "online";
 
   const handleToggleOnline = async () => {
@@ -102,7 +113,7 @@ const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
       if (diffHours < 24) return `${diffHours}h ago`;
       if (diffDays < 7) return `${diffDays}d ago`;
       return date.toLocaleDateString();
-    } catch (e) {
+    } catch {
       return "Just now";
     }
   };
@@ -124,13 +135,9 @@ const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
 
   // ✅ Get display text for areas
   const getAreaDisplayText = () => {
-    if (!riderAreas || riderAreas.length === 0) {
-      return "No Area";
-    }
-    if (riderAreas.length === 1) {
-      return riderAreas[0];
-    }
-    return `${riderAreas.length} Areas`;
+    if (areaNames.length === 0) return "No area yet";
+    if (areaNames.length === 1) return areaNames[0];
+    return `${areaNames.length} areas`;
   };
 
   // payout আর payout/request আলাদা — তাই payout শুধু নিজের পাতায় active
@@ -172,13 +179,14 @@ const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
       )}
 
       <aside className={`mm-rd-side ${sidebarOpen ? "" : "is-mini"} ${mobileMenuOpen ? "is-open" : ""}`}>
-        <div style={{ height: 72, display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0 20px", borderBottom: "1px solid rgba(246,243,236,.12)" }}>
-          {sidebarOpen && (
-            <Link href="/rider-dashboard" style={{ display: "flex", flexDirection: "column", lineHeight: 1.2 }}>
-              <span className="mm-serif" style={{ fontSize: 20, fontWeight: 700 }}>Rider panel</span>
-              <span style={{ fontSize: 13, opacity: 0.7 }}>Deliveries and earnings</span>
-            </Link>
-          )}
+        <div className={`mm-rd-brand ${sidebarOpen ? "" : "is-mini"}`}>
+          <Link href="/rider-dashboard" aria-label={`${store.siteName} rider panel`} className="mm-rd-logo">
+            {sidebarOpen ? (
+              <Image src={store.logo || "/images/logo.png"} alt={store.siteName} width={180} height={40} priority style={{ height: 36, width: "auto", maxWidth: 170, objectFit: "contain" }} />
+            ) : (
+              <Image src={store.favicon || "/images/fav.png"} alt={store.siteName} width={36} height={36} priority style={{ width: 36, height: 36, objectFit: "contain" }} />
+            )}
+          </Link>
           <button type="button" className="mm-rd-ic hidden lg:flex" onClick={() => setSidebarOpen(!sidebarOpen)} aria-label="Collapse menu">
             <FiMenu size={20} />
           </button>
@@ -189,7 +197,7 @@ const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
 
         {nav}
 
-        <div style={{ marginTop: "auto", padding: 16, borderTop: "1px solid rgba(246,243,236,.12)", display: "flex", flexDirection: "column", gap: 4 }}>
+        <div style={{ marginTop: "auto", padding: 16, borderTop: "1px solid var(--mm-line)", display: "flex", flexDirection: "column", gap: 4 }}>
           <Link href="/" className="mm-rd-link">
             <FiGlobe size={19} style={{ flex: "none" }} />
             {sidebarOpen && <span>Back to shop</span>}
@@ -207,13 +215,15 @@ const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
             <button type="button" className="mm-ic mm-rd-menu" onClick={() => setMobileMenuOpen(true)} aria-label="Open menu">
               <FiMenu size={22} />
             </button>
-            <Link href="/" aria-label="Home" className="hidden sm:block">
-              <Image src="/logo.png" alt="" width={120} height={36} style={{ height: 36, width: "auto" }} />
-            </Link>
+            <div className="mm-rd-crumb">
+              <span className="hidden sm:inline">Rider panel</span>
+              <span className="hidden sm:inline" aria-hidden="true">/</span>
+              <b>{pageTitle(pathname)}</b>
+            </div>
           </div>
 
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            <span className="mm-st-badge hidden sm:inline-flex" style={{ background: riderAreas?.length ? "var(--mm-sage)" : "#F6EBD0", color: riderAreas?.length ? "var(--mm-green)" : "#8A5A12", height: 36 }}>
+            <span className="mm-st-badge hidden sm:inline-flex" title={areaNames.join(", ") || undefined} style={{ background: areaNames.length ? "var(--mm-sage)" : "#F6EBD0", color: areaNames.length ? "var(--mm-green)" : "#8A5A12", height: 36 }}>
               <FiMapPin size={14} /> {getAreaDisplayText()}
             </span>
 

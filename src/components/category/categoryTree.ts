@@ -4,7 +4,6 @@ import { useMemo } from "react";
 import { useGetCategoriesQuery } from "@/redux/api/categoryApi";
 import { buildCategoryTree, type CategoryItem } from "./categoryUtils";
 
-export { CATEGORY_TINTS } from "./categoryUtils";
 
 export const useCategoryTree = () => {
   const { data, isLoading } = useGetCategoriesQuery({ status: "active", limit: 200 });

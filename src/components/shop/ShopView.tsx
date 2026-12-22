@@ -7,7 +7,7 @@ import { useEffect, useMemo, useState } from "react";
 import ProductCard from "@/components/shared/ProductCard";
 import ProductModal, { type Product } from "@/components/shared/ProductModal";
 import MmSelect from "@/components/shared/MmSelect";
-import { CATEGORY_TINTS, useCategoryTree } from "@/components/category/categoryTree";
+import { useCategoryTree } from "@/components/category/categoryTree";
 import { useGetProductsQuery } from "@/redux/api/productApi";
 
 const PAGE_SIZE = 20;
@@ -170,14 +170,13 @@ export default function ShopView({ categorySlug }: { categorySlug?: string }) {
             </Link>
             {catsLoading
               ? [0, 1, 2, 3, 4].map((i) => <div key={i} className="mm-shop-cat-skel" aria-hidden="true" />)
-              : tree.map((cat, index) => {
-                  const color = CATEGORY_TINTS[index % CATEGORY_TINTS.length];
+              : tree.map((cat) => {
                   const isActive = cat.slug === categorySlug;
                   const showKids = cat.children.length > 0 && (isActive || cat.children.some((c) => c.slug === categorySlug));
                   return (
                     <div key={cat._id} style={{ display: "contents" }}>
                       <Link href={`/category/${cat.slug}`} className="mm-shop-cat" aria-current={isActive ? "page" : undefined}>
-                        <span className="mm-shop-cdot" style={{ background: color.tint, color: color.ink }}>
+                        <span className="mm-shop-cdot">
                           {cat.image ? <Image src={cat.image} alt="" fill sizes="32px" className="object-contain p-1" /> : cat.name.charAt(0)}
                         </span>
                         <span style={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis" }}>{cat.name}</span>

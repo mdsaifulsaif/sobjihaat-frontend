@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { CATEGORY_TINTS, useCategoryTree } from "@/components/category/categoryTree";
+import { useCategoryTree } from "@/components/category/categoryTree";
 
 const LINKS = [
   { href: "/search?filter=featured", label: "Featured" },
@@ -102,12 +102,11 @@ export default function NavBar() {
               <p className="mm-cap" style={{ padding: "8px 0" }}>Loading categories…</p>
             ) : (
               <div className="mm-mega-grid">
-                {tree.map((cat, index) => {
-                  const color = CATEGORY_TINTS[index % CATEGORY_TINTS.length];
+                {tree.map((cat) => {
                   return (
                     <div key={cat._id} className="mm-mega-col">
                       <Link href={`/category/${cat.slug}`} className="mm-mega-parent">
-                        <span className="mm-mega-ic" style={{ background: color.tint, color: color.ink }}>
+                        <span className="mm-mega-ic">
                           {cat.image ? <Image src={cat.image} alt="" fill sizes="40px" className="object-contain p-1.5" /> : cat.name.charAt(0)}
                         </span>
                         <span style={{ minWidth: 0 }}>

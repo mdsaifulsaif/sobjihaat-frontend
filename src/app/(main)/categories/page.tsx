@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Metadata } from "next";
 import { serverFetch } from "@/services/api";
 import { getStoreSettings } from "@/services/storeSettings";
-import { buildCategoryTree, CATEGORY_TINTS, type CategoryItem } from "@/components/category/categoryUtils";
+import { buildCategoryTree, type CategoryItem } from "@/components/category/categoryUtils";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { siteName } = await getStoreSettings();
@@ -48,12 +48,11 @@ export default async function CategoriesPage() {
         </div>
       ) : (
         <div className="mm-allcats">
-          {tree.map((cat, index) => {
-            const color = CATEGORY_TINTS[index % CATEGORY_TINTS.length];
+          {tree.map((cat) => {
             return (
               <div key={cat._id} className="mm-allcat">
                 <Link href={`/category/${cat.slug}`} className="mm-cat">
-                  <span className="mm-cico" style={{ background: color.tint, color: color.ink }}>
+                  <span className="mm-cico">
                     {cat.image ? (
                       <Image src={cat.image} alt="" fill sizes="(max-width: 700px) 45vw, 200px" className="object-contain p-4" />
                     ) : (

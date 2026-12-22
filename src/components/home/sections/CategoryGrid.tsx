@@ -2,7 +2,6 @@ import Image from "next/image";
 import Link from "next/link";
 import SectionHead from "./SectionHead";
 import type { HomeSectionData } from "./types";
-import { CATEGORY_TINTS as TINTS } from "@/components/category/categoryUtils";
 
 
 const BagIcon = () => (
@@ -19,11 +18,10 @@ export default function CategoryGrid({ section, categories }: { section: HomeSec
     <section className="mm-wrap mm-sec" id="categories" style={{ paddingTop: 64 }}>
       <SectionHead eyebrow={section.eyebrow} title={section.title} linkLabel={section.viewAllLabel} linkHref={section.viewAllLink || "/categories"} />
       <div className="mm-g10" style={{ ["--mm-cols" as string]: Math.min(list.length, 10) }}>
-        {list.map((cat, index) => {
-          const color = TINTS[index % TINTS.length];
+        {list.map((cat) => {
           return (
             <Link key={cat._id} href={`/category/${cat.slug}`} className="mm-cat">
-              <span className="mm-cico" style={{ background: color.tint, color: color.ink }}>
+              <span className="mm-cico">
                 {cat.image ? (
                   <Image src={cat.image} alt="" fill sizes="(max-width: 700px) 25vw, 120px" className="object-contain p-3" />
                 ) : (

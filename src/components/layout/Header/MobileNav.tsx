@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { useAppSelector } from "@/redux";
-import { CATEGORY_TINTS, useCategoryTree } from "@/components/category/categoryTree";
+import { useCategoryTree } from "@/components/category/categoryTree";
 
 interface MobileNavProps {
   onClose: () => void;
@@ -52,15 +52,14 @@ export default function MobileNav({ onClose }: MobileNavProps) {
         <p className="mm-cap">No categories found</p>
       ) : (
         <ul className="mm-mnav-cats">
-          {tree.map((cat, index) => {
-            const color = CATEGORY_TINTS[index % CATEGORY_TINTS.length];
+          {tree.map((cat) => {
             const isOpen = expanded === cat._id;
             const hasKids = cat.children.length > 0;
             return (
               <li key={cat._id}>
                 <div className="mm-mnav-cat">
                   <Link href={`/category/${cat.slug}`} onClick={onClose} className="mm-mnav-catlink">
-                    <span className="mm-mega-ic" style={{ background: color.tint, color: color.ink }}>
+                    <span className="mm-mega-ic">
                       {cat.image ? <Image src={cat.image} alt="" fill sizes="40px" className="object-contain p-1.5" /> : cat.name.charAt(0)}
                     </span>
                     <span style={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{cat.name}</span>

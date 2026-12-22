@@ -452,8 +452,13 @@ h6 {
 .mm-g3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 48px; }
 
 .mm-cat { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
-.mm-cico { position: relative; width: 100%; aspect-ratio: 1 / 1; border-radius: var(--mm-r); background: var(--mm-cat-bg); border: 1px solid var(--mm-line-soft); color: var(--mm-green); display: flex; align-items: center; justify-content: center; overflow: hidden; transition: background .2s, color .2s; }
-.mm-cat:hover .mm-cico { border-color: var(--mm-green); box-shadow: 0 0 0 1px var(--mm-green); }
+.mm-cico { position: relative; width: 100%; aspect-ratio: 1 / 1; border-radius: var(--mm-r); background: var(--mm-cat-bg); border: 1px solid var(--mm-line-soft); color: var(--mm-green); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+/* hover: রং বদলায় না — ছবি একটু বড় হয়ে উপরে ওঠে */
+.mm-cico img, .mm-mega-ic img, .mm-shop-cdot img { transition: transform .35s ease; }
+.mm-cat:hover .mm-cico img { transform: translateY(-4px) scale(1.08); }
+.mm-cat:hover .mm-cico svg { transform: translateY(-3px); transition: transform .35s ease; }
+:is(a, button):hover > .mm-mega-ic img, :is(a, button):hover > .mm-shop-cdot img { transform: scale(1.1); }
+@media (prefers-reduced-motion: reduce) { .mm-cico img, .mm-mega-ic img, .mm-shop-cdot img { transition: none; transform: none !important; } }
 
 .mm-pcard { position: relative; background: #fff; border: 1px solid var(--mm-line-soft); border-radius: var(--mm-r); overflow: hidden; transition: box-shadow .2s, border-color .2s; height: 100%; display: flex; flex-direction: column; cursor: pointer; }
 .mm-pcard:hover { border-color: var(--mm-green); box-shadow: 0 10px 28px rgba(23, 38, 30, .10); }

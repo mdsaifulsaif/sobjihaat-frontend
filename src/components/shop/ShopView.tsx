@@ -163,7 +163,7 @@ export default function ShopView({ categorySlug }: { categorySlug?: string }) {
           <div className="mm-eyebrow mm-shop-side-title">Categories</div>
           <nav className="mm-shop-cats">
             <Link href="/search" className="mm-shop-cat" aria-current={!categorySlug && !hasFilters ? "page" : undefined}>
-              <span className="mm-shop-cdot" style={{ background: "#E8EAEC", color: "#4A5B6C" }}>
+              <span className="mm-shop-cdot">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1.5" /><rect x="14" y="4" width="6" height="6" rx="1.5" /><rect x="4" y="14" width="6" height="6" rx="1.5" /><rect x="14" y="14" width="6" height="6" rx="1.5" /></svg>
               </span>
               All products

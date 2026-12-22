@@ -89,8 +89,9 @@ export default function StaticBanner({ section, promoBanners }: { section: HomeS
           )}
         </div>
         {section.image && (
-          <div style={{ flex: "1 1 380px", minWidth: 0, padding: 16 }}>
-            <div style={{ position: "relative", width: "100%", height: "100%", minHeight: 320, borderRadius: "var(--mm-r)", overflow: "hidden", background: "#CBD8C3" }}>
+          // ছবির মাপ নির্দিষ্ট 3:2 — dashboard এ লেখা আছে 1200 × 800 px
+          <div style={{ flex: "1 1 380px", minWidth: 0, padding: 16, alignSelf: "center" }}>
+            <div style={{ position: "relative", width: "100%", aspectRatio: "3 / 2", borderRadius: "var(--mm-r)", overflow: "hidden", background: "#CBD8C3" }}>
               <Image src={section.image} alt="" fill sizes="(max-width: 900px) 100vw, 560px" className="object-cover" />
             </div>
           </div>

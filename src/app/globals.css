@@ -997,7 +997,7 @@ input:focus-visible + .mm-rider-drop { outline: 2px solid var(--mm-green); outli
 .mm-rp-val { margin-left: auto; font-weight: 600; text-align: right; }
 .mm-rp-nid { position: relative; width: 100%; aspect-ratio: 16 / 10; border-radius: var(--mm-r); overflow: hidden; background: var(--mm-sand); border: 1px solid var(--mm-line-soft); }
 
-/* ===== Home hero: নির্দিষ্ট মাপ, যাতে dashboard এ লেখা image size সবসময় খাটে =====
+/* ===== Home hero: নির্দিষ্ট মাপ — যাতে dashboard এ লেখা image size সবসময় খাটে =====
    desktop: main 3.4:1 (2040×600), পাশের banner 340px চওড়া, main এর সমান উঁচু (680×600)
    mobile: main 2:1 — mobile image না দিলে desktop ছবির মাঝের অংশ দেখায় */
 .mm-hero { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }

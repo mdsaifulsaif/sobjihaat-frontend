@@ -38,6 +38,7 @@ export default function HeroSection({ section, banners }: { section: HomeSection
       <div className={`mm-hero ${hasSide ? "has-side" : ""}`}>
         <div
           className="mm-hero-main"
+          style={{ position: "relative", overflow: "hidden", borderRadius: "var(--mm-r)" }}
           onMouseEnter={() => setPaused(true)}
           onMouseLeave={() => setPaused(false)}
           onTouchStart={(e) => (touchX.current = e.touches[0].clientX)}
@@ -95,6 +96,7 @@ export default function HeroSection({ section, banners }: { section: HomeSection
             href={section.link}
             className="mm-hero-side"
             label={section.buttonLabel || "Offer"}
+            style={{ position: "relative", overflow: "hidden", borderRadius: "var(--mm-r)" }}
           >
             <Image src={section.image!} alt="" fill sizes="340px" className="object-cover" />
             {section.buttonLabel && (

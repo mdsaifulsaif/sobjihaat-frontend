@@ -34,9 +34,10 @@ export default function HeroSection({ section, banners }: { section: HomeSection
   return (
     <section className="mm-wrap" style={{ paddingTop: 24 }} aria-roledescription="carousel" aria-label="Offer banners">
       <h1 className="mm-sr">Online grocery delivery</h1>
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 16 }}>
+      {/* মাপ (dashboard এ লেখা আছে): desktop এ main 3.4:1 (2040×600), mobile এ মাঝের 2:1, পাশেরটা 680×600 */}
+      <div className={`mm-hero ${hasSide ? "has-side" : ""}`}>
         <div
-          style={{ flex: "1 1 620px", minWidth: 0, position: "relative", aspectRatio: "62 / 30", maxHeight: 300, minHeight: 170, borderRadius: "var(--mm-r)", overflow: "hidden", background: "var(--mm-sage)" }}
+          className="mm-hero-main"
           onMouseEnter={() => setPaused(true)}
           onMouseLeave={() => setPaused(false)}
           onTouchStart={(e) => (touchX.current = e.touches[0].clientX)}
@@ -92,9 +93,8 @@ export default function HeroSection({ section, banners }: { section: HomeSection
         {hasSide && (
           <SmartLink
             href={section.link}
-            className="mm-hide-sm"
+            className="mm-hero-side"
             label={section.buttonLabel || "Offer"}
-            style={{ flex: "0 1 340px", minWidth: 280, height: 300, position: "relative", borderRadius: "var(--mm-r)", overflow: "hidden", display: "block", background: "var(--mm-sage-2)" }}
           >
             <Image src={section.image!} alt="" fill sizes="340px" className="object-cover" />
             {section.buttonLabel && (

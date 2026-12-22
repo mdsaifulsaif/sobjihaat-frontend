@@ -996,3 +996,13 @@ input:focus-visible + .mm-rider-drop { outline: 2px solid var(--mm-green); outli
 .mm-rp-row:first-of-type { border-top: 0; padding-top: 0; }
 .mm-rp-val { margin-left: auto; font-weight: 600; text-align: right; }
 .mm-rp-nid { position: relative; width: 100%; aspect-ratio: 16 / 10; border-radius: var(--mm-r); overflow: hidden; background: var(--mm-sand); border: 1px solid var(--mm-line-soft); }
+
+/* ===== Home hero: নির্দিষ্ট মাপ, যাতে dashboard এ লেখা image size সবসময় খাটে =====
+   desktop: main 3.4:1 (2040×600), পাশের banner 340px চওড়া, main এর সমান উঁচু (680×600)
+   mobile: main 2:1 — mobile image না দিলে desktop ছবির মাঝের অংশ দেখায় */
+.mm-hero { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.mm-hero.has-side { grid-template-columns: minmax(0, 1fr) 340px; }
+.mm-hero-main { position: relative; aspect-ratio: 34 / 10; border-radius: var(--mm-r); overflow: hidden; background: var(--mm-sage); }
+.mm-hero-side { position: relative; display: block; border-radius: var(--mm-r); overflow: hidden; background: var(--mm-sage-2); }
+@media (max-width: 1023px) { .mm-hero.has-side { grid-template-columns: minmax(0, 1fr); } .mm-hero-side { display: none; } }
+@media (max-width: 767px) { .mm-hero-main { aspect-ratio: 2 / 1; } }

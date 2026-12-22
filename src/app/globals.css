@@ -410,6 +410,8 @@ h6 {
   --mm-green: #1F4D3A;
   --mm-green-dark: #17382B;
   --mm-cream: #F6F3EC;
+  /* page / panel এর background — এক জায়গা থেকে বদলায় */
+  --mm-bg: #FFFFFF;
   --mm-sand: #EBE6D9;
   --mm-line: #D9D4C5;
   --mm-line-soft: #E3DFD3;
@@ -427,7 +429,7 @@ h6 {
   --mm-font: var(--font-jakarta), 'Plus Jakarta Sans', system-ui, sans-serif;
 }
 
-.mm-page { background: var(--mm-cream); color: var(--mm-ink); font-family: var(--mm-font); }
+.mm-page { background: var(--mm-bg); color: var(--mm-ink); font-family: var(--mm-font); }
 .mm-page a:hover { color: var(--mm-green); }
 .mm-wrap { width: 100%; max-width: 1440px; margin: 0 auto; padding: 0 32px; }
 .mm-serif { letter-spacing: -.02em; }
@@ -490,7 +492,7 @@ h6 {
 
 /* modal, drawer, বাছাই এর বোতাম */
 .mm-overlay { position: fixed; inset: 0; z-index: 120; background: rgba(23, 38, 30, .55); display: flex; align-items: flex-start; justify-content: center; overflow-y: auto; padding: 32px 16px; font-family: var(--mm-font); color: var(--mm-ink); }
-.mm-dialog { position: relative; width: 100%; background: var(--mm-cream); border-radius: var(--mm-r); box-shadow: 0 40px 100px rgba(0, 0, 0, .4); overflow: hidden; }
+.mm-dialog { position: relative; width: 100%; background: var(--mm-bg); border-radius: var(--mm-r); box-shadow: 0 40px 100px rgba(0, 0, 0, .4); overflow: hidden; }
 .mm-circle { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--mm-input); background: transparent; color: var(--mm-ink); display: flex; align-items: center; justify-content: center; flex: none; cursor: pointer; }
 .mm-circle:hover { background: var(--mm-hover); }
 .mm-opt { min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid var(--mm-input); background: transparent; color: var(--mm-ink); font-size: 15px; font-weight: 500; cursor: pointer; }
@@ -537,7 +539,7 @@ h6 {
 @media (min-width: 768px) { .mm-chat-fab { padding: 8px 22px 8px 8px; } }
 .mm-chat-fab:hover { background: var(--mm-ink); }
 .mm-chat-ico { width: 44px; height: 44px; border-radius: 50%; background: rgba(255, 255, 255, .15); display: flex; align-items: center; justify-content: center; flex: none; }
-.mm-chat { width: auto; height: 560px; max-height: 80vh; display: flex; flex-direction: column; background: var(--mm-cream); color: var(--mm-ink); border: 1px solid var(--mm-line); border-radius: var(--mm-r); overflow: hidden; box-shadow: 0 24px 60px rgba(23, 38, 30, .25); }
+.mm-chat { width: auto; height: 560px; max-height: 80vh; display: flex; flex-direction: column; background: var(--mm-bg); color: var(--mm-ink); border: 1px solid var(--mm-line); border-radius: var(--mm-r); overflow: hidden; box-shadow: 0 24px 60px rgba(23, 38, 30, .25); }
 @media (min-width: 640px) { .mm-chat { width: 400px; } }
 .mm-chat-head { display: flex; align-items: center; gap: 12px; padding: 16px 16px 16px 20px; background: var(--mm-green); color: #fff; flex: none; }
 .mm-chat-dot { position: absolute; right: 1px; bottom: 1px; width: 11px; height: 11px; border-radius: 50%; background: #8BC79E; border: 2px solid var(--mm-green); }
@@ -603,19 +605,28 @@ h6 {
 .mm-acct > :not(aside) { flex: 1 1 560px; min-width: 0; }
 @media (max-width: 900px) { .mm-acct { gap: 40px; } .mm-acct > aside { flex: 1 1 100%; } }
 
-/* ===== MojutMart — পুরনো component গুলো যেন design এর সবুজ পায় =====
-   DynamicTheme <html> এ --color-primary বসায় (DB theme, যেমন #619d23)।
-   body তে আবার বসালে ভেতরের সব কিছু design এর রং পায়। */
+/* ===== MojutMart — পুরনো component গুলোও যেন design এর রং পায় =====
+   DynamicTheme <html> এ DB theme এর রং বসায় (যেমন #619d23, #F8FAFC)।
+   body তে আবার বসালে ভেতরের সব কিছু এই globals.css এর রং পায়। */
 body {
-  --color-primary: #1F4D3A;
-  --color-primary-dark: #17382B;
+  --color-primary: var(--mm-green);
+  --color-primary-dark: var(--mm-green-dark);
   --color-primary-light: #E6EBDD;
+  --color-secondary: var(--mm-text-2);
+  --color-accent: var(--mm-rust);
+  --color-background: var(--mm-bg);
+  --color-surface: var(--mm-cream);
+  --color-text-primary: var(--mm-ink);
+  --color-text-secondary: var(--mm-text-2);
+  --color-text-muted: var(--mm-muted);
+  background-color: var(--mm-bg);
+  color: var(--mm-ink);
 }
 
 /* ===== MojutMart — floating cart ===== */
 .mm-fcart { position: fixed; top: 50%; right: 0; transform: translateY(-50%); z-index: 50; width: 84px; padding: 16px 8px; display: flex; flex-direction: column; align-items: center; gap: 4px; background: var(--mm-green); color: var(--mm-cream); border: 0; border-radius: var(--mm-r) 0 0 var(--mm-r); box-shadow: -8px 12px 30px rgba(23, 38, 30, .25); cursor: pointer; font-family: inherit; }
 .mm-fcart:hover { background: var(--mm-ink); }
-.mm-mbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; display: flex; align-items: center; gap: 12px; padding: 10px 16px; background: var(--mm-cream); border-top: 1px solid var(--mm-line); box-shadow: 0 -8px 24px rgba(23, 38, 30, .08); }
+.mm-mbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; display: flex; align-items: center; gap: 12px; padding: 10px 16px; background: var(--mm-bg); border-top: 1px solid var(--mm-line); box-shadow: 0 -8px 24px rgba(23, 38, 30, .08); }
 .mm-mbar .mm-btn { flex: 1; min-height: 48px; padding: 0 16px; }
 .mm-mbar-ic { position: relative; width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--mm-input); background: #fff; color: var(--mm-green); display: flex; align-items: center; justify-content: center; flex: none; cursor: pointer; }
 .mm-fcart { display: none; }
@@ -653,7 +664,7 @@ body {
 .mm-page input:focus-visible:not(.mm-search input):not(.mm-srch input):not(.mm-ck-pre input):not(.mm-auth-pre input) { box-shadow: 0 0 0 3px rgba(31, 77, 58, .15); }
 
 /* ===== MojutMart — rider panel ===== */
-.mm-rd { background: var(--mm-cream); color: var(--mm-ink); }
+.mm-rd { background: var(--mm-bg); color: var(--mm-ink); }
 .mm-rd-side { position: fixed; top: 0; left: 0; bottom: 0; z-index: 50; width: 264px; background: #fff; color: var(--mm-ink); border-right: 1px solid var(--mm-line); display: flex; flex-direction: column; transition: width .25s, transform .25s; transform: translateX(-100%); }
 .mm-rd-side.is-open { transform: none; }
 @media (min-width: 1024px) { .mm-rd-side { transform: none; } .mm-rd-side.is-mini { width: 84px; } }
@@ -668,7 +679,7 @@ body {
 .mm-rd-logo { display: flex; align-items: center; min-width: 0; }
 .mm-rd-crumb { display: flex; align-items: center; gap: 8px; font-size: 15px; color: var(--mm-muted); min-width: 0; white-space: nowrap; }
 .mm-rd-crumb b { color: var(--mm-ink); font-weight: 600; font-size: 17px; }
-.mm-rd-top { position: sticky; top: 0; z-index: 30; height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 clamp(16px, 3vw, 32px); background: rgba(246, 243, 236, .92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--mm-line); }
+.mm-rd-top { position: sticky; top: 0; z-index: 30; height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 clamp(16px, 3vw, 32px); background: color-mix(in srgb, var(--mm-bg) 92%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--mm-line); }
 .mm-rd-pop { position: absolute; right: 0; top: calc(100% + 8px); width: min(380px, calc(100vw - 32px)); background: #fff; border: 1px solid var(--mm-line-soft); border-radius: var(--mm-r); box-shadow: 0 24px 60px rgba(23, 38, 30, .18); overflow: hidden; z-index: 60; }
 .mm-rd-main { padding: clamp(16px, 3vw, 32px); min-height: calc(100vh - 72px); }
 
@@ -736,7 +747,7 @@ body {
 /* ===== Category mega menu (desktop nav) ===== */
 .mm-hnav-cat { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; border: 0; background: none; padding: 0; font: inherit; font-size: 15px; font-weight: 500; color: inherit; white-space: nowrap; cursor: pointer; }
 .mm-hnav-cat:hover { color: var(--mm-green); }
-.mm-mega { position: absolute; top: 100%; left: 0; right: 0; z-index: 60; background: var(--mm-cream); border-top: 1px solid var(--mm-line-soft); border-bottom: 1px solid var(--mm-line); box-shadow: 0 18px 40px rgba(23, 38, 30, .10); padding: 24px 0 8px; max-height: calc(100vh - var(--header-height, 140px)); overflow-y: auto; }
+.mm-mega { position: absolute; top: 100%; left: 0; right: 0; z-index: 60; background: var(--mm-bg); border-top: 1px solid var(--mm-line-soft); border-bottom: 1px solid var(--mm-line); box-shadow: 0 18px 40px rgba(23, 38, 30, .10); padding: 24px 0 8px; max-height: calc(100vh - var(--header-height, 140px)); overflow-y: auto; }
 .mm-mega-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 6px 24px; }
 .mm-mega-col { min-width: 0; }
 .mm-hnav .mm-mega a.mm-mega-parent, .mm-mnav-catlink { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 6px 10px; border-radius: var(--mm-r); white-space: normal; }
@@ -828,7 +839,7 @@ body {
 
 /* ===== Offer popup ===== */
 .mm-offer { align-items: center; }
-.mm-offer-box { position: relative; width: 100%; max-width: 560px; border-radius: var(--mm-r); overflow: hidden; background: var(--mm-cream); box-shadow: 0 40px 100px rgba(0, 0, 0, .4); animation: mm-offer-in .25s ease-out; }
+.mm-offer-box { position: relative; width: 100%; max-width: 560px; border-radius: var(--mm-r); overflow: hidden; background: var(--mm-bg); box-shadow: 0 40px 100px rgba(0, 0, 0, .4); animation: mm-offer-in .25s ease-out; }
 .mm-offer-x { position: absolute; top: 10px; right: 10px; z-index: 2; width: 40px; height: 40px; border-radius: 50%; border: 0; background: rgba(246, 243, 236, .92); color: var(--mm-ink); display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 2px 8px rgba(0, 0, 0, .15); }
 .mm-offer-x:hover { background: #fff; }
 @keyframes mm-offer-in { from { opacity: 0; transform: translateY(12px) scale(.98); } to { opacity: 1; transform: none; } }
@@ -925,7 +936,7 @@ input:focus-visible + .mm-rider-drop { outline: 2px solid var(--mm-green); outli
 }
 
 /* ===== Login / register ((account) group): design board 10–11 ===== */
-.mm-auth { display: flex; min-height: 100vh; background: var(--mm-cream); }
+.mm-auth { display: flex; min-height: 100vh; background: var(--mm-bg); }
 .mm-auth-col { flex: 1 1 50%; min-width: 0; display: flex; flex-direction: column; }
 .mm-auth-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 24px 56px; }
 .mm-auth-back { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 15px; font-weight: 600; color: var(--mm-green); }

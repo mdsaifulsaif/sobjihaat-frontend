@@ -55,7 +55,7 @@ const Header: React.FC = () => {
     <>
       <TopHeader />
       <header ref={headerRef} className="mm-page sticky top-0 z-50">
-        <Suspense fallback={<div style={{ height: 76, background: "var(--mm-cream)" }} />}>
+        <Suspense fallback={<div style={{ height: 76, background: "var(--mm-bg)" }} />}>
           <MinHeader onToggleMobile={handleToggleMobileMenu} />
         </Suspense>
         <NavBar />
@@ -78,7 +78,7 @@ const Header: React.FC = () => {
           className={`mm-page relative w-[85%] max-w-sm h-full shadow-2xl z-10 flex flex-col overflow-y-auto transform transition-transform duration-300 ease-in-out ${
             isMobileMenuOpen ? "translate-x-0" : "-translate-x-full"
           }`}
-          style={{ background: "var(--mm-cream)", padding: "18px 20px 28px" }}
+          style={{ background: "var(--mm-bg)", padding: "18px 20px 28px" }}
           aria-label="Menu"
         >
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, paddingBottom: 14, marginBottom: 16, borderBottom: "1px solid var(--mm-line)" }}>

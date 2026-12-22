@@ -52,7 +52,7 @@ const MiniCart = () => {
         role="dialog"
         aria-modal="true"
         aria-label="Cart"
-        style={{ position: "absolute", top: 0, right: 0, bottom: 0, width: "min(480px, 100%)", background: "var(--mm-cream)", boxShadow: "-24px 0 60px rgba(23,38,30,.25)", display: "flex", flexDirection: "column" }}
+        style={{ position: "absolute", top: 0, right: 0, bottom: 0, width: "min(480px, 100%)", background: "var(--mm-bg)", boxShadow: "-24px 0 60px rgba(23,38,30,.25)", display: "flex", flexDirection: "column" }}
       >
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "24px 28px 16px" }}>
           <div>

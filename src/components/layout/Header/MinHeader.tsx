@@ -113,7 +113,7 @@ const MinHeader = ({ onToggleMobile }: MinHeaderProps) => {
   const showSuggestions = isSearchOpen && Boolean(trimmed);
 
   return (
-    <div style={{ background: "var(--mm-cream)", borderBottom: "1px solid var(--mm-line-soft)" }}>
+    <div style={{ background: "var(--mm-bg)", borderBottom: "1px solid var(--mm-line-soft)" }}>
       <div className="mm-wrap mm-hdr">
         <button type="button" className="mm-ic mm-only-sm" onClick={onToggleMobile} aria-label="Open menu">
           <Icon d="M4 7h16M4 12h16M4 17h16" />

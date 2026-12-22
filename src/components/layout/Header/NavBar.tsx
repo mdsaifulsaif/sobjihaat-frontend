@@ -64,7 +64,7 @@ export default function NavBar() {
     <nav
       className="mm-hnav hidden md:block"
       aria-label="Main menu"
-      style={{ position: "relative", background: "var(--mm-cream)", borderBottom: "1px solid var(--mm-line-soft)" }}
+      style={{ position: "relative", background: "var(--mm-bg)", borderBottom: "1px solid var(--mm-line-soft)" }}
       onMouseLeave={hideSoon}
     >
       <div className="mm-wrap mm-noscroll" style={{ display: "flex", gap: 32, overflowX: "auto" }}>

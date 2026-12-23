@@ -85,7 +85,7 @@ const MiniCart = () => {
           {items.length === 0 ? (
             <div style={{ padding: "64px 0", textAlign: "center" }}>
               <div style={{ width: 88, height: 88, borderRadius: "50%", background: "var(--mm-sage)", color: "var(--mm-green)", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 20px" }}>
-                <Svg size={38} sw={1.2}><path d="M6 7h13l-1.4 10.2a2 2 0 0 1-2 1.8H9.4a2 2 0 0 1-2-1.8L6 7z" /><path d="M9 7V6a3 3 0 0 1 6 0v1" /></Svg>
+                <Svg size={38} sw={1.2}><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" /><path d="M3 6h18" /><path d="M16 10a4 4 0 0 1-8 0" /></Svg>
               </div>
               <div className="mm-serif" style={{ fontSize: 22, fontWeight: 600 }}>Your cart is empty</div>
               <p style={{ color: "var(--mm-text-2)", margin: "8px auto 0", maxWidth: 300, lineHeight: 1.6 }}>Browse fresh vegetables, groceries and everyday essentials.</p>

@@ -13,7 +13,7 @@ export default function AuthShell({ children }: { children: React.ReactNode }) {
       <div className="mm-auth-col">
         <header className="mm-auth-top">
           <Link href="/" aria-label={`${store.siteName} home`}>
-            <Image src={store.logo || "/images/logo.png"} alt={store.siteName} width={200} height={40} priority className="h-9 w-auto object-contain" />
+            <Image src={store.logo || "/images/mojutmart-logo.png"} alt={store.siteName} width={200} height={40} priority className="h-9 w-auto object-contain" />
           </Link>
           <Link href="/" className="mm-auth-back">
             <FiArrowLeft size={18} aria-hidden="true" />

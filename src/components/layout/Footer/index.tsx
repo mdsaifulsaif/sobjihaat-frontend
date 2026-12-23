@@ -67,7 +67,7 @@ const Footer: React.FC = () => {
         <div style={{ display: "flex", flexWrap: "wrap", gap: 40, paddingTop: 44 }}>
           <div style={{ flex: "2 1 280px", minWidth: 0 }}>
             <Link href="/" aria-label="Home">
-              <Image src={store.logo || "/images/logo.png"} alt={store.siteName} width={200} height={40} className="h-9 w-auto object-contain" />
+              <Image src={store.logo || "/images/mojutmart-logo.png"} alt={store.siteName} width={200} height={40} className="h-9 w-auto object-contain" />
             </Link>
             {store.tagline && (
               <p style={{ fontSize: 15, lineHeight: 1.7, color: "var(--mm-text-2)", margin: "12px 0 0", maxWidth: 340 }}>{store.tagline}</p>

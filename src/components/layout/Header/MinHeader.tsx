@@ -120,7 +120,7 @@ const MinHeader = ({ onToggleMobile }: MinHeaderProps) => {
         </button>
 
         <Link href="/" aria-label="Home" style={{ display: "flex", alignItems: "center" }}>
-          <Image src={store.logo || "/images/logo.png"} alt={store.siteName} width={200} height={40} priority className="h-8 md:h-9 w-auto object-contain" />
+          <Image src={store.logo || "/images/mojutmart-logo.png"} alt={store.siteName} width={200} height={40} priority className="h-8 md:h-9 w-auto object-contain" />
         </Link>
 
         <form

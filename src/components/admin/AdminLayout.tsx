@@ -182,9 +182,9 @@ const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
         <div className={`mm-rd-brand ${sidebarOpen ? "" : "is-mini"}`}>
           <Link href="/rider-dashboard" aria-label={`${store.siteName} rider panel`} className="mm-rd-logo">
             {sidebarOpen ? (
-              <Image src={store.logo || "/images/logo.png"} alt={store.siteName} width={180} height={40} priority style={{ height: 36, width: "auto", maxWidth: 170, objectFit: "contain" }} />
+              <Image src={store.logo || "/images/mojutmart-logo.png"} alt={store.siteName} width={180} height={40} priority style={{ height: 36, width: "auto", maxWidth: 170, objectFit: "contain" }} />
             ) : (
-              <Image src={store.favicon || "/images/fav.png"} alt={store.siteName} width={36} height={36} priority style={{ width: 36, height: 36, objectFit: "contain" }} />
+              <Image src={store.favicon || "/images/mojutmart-icon.png"} alt={store.siteName} width={36} height={36} priority style={{ width: 36, height: 36, objectFit: "contain" }} />
             )}
           </Link>
           <button type="button" className="mm-rd-ic hidden lg:flex" onClick={() => setSidebarOpen(!sidebarOpen)} aria-label="Collapse menu">

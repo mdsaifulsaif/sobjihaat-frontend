@@ -57,7 +57,8 @@ const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
   const areaNames: string[] = riderAreas?.length
     ? riderAreas
     : (riderProfile?.assignedAreas || []).map((a: any) => a?.name).filter(Boolean);
-  const isOnline = riderProfile?.status === "online";
+  // হাতে order থাকলে status "busy" — সেটাও online ধরা হয়
+  const isOnline = !!riderProfile?.status && riderProfile.status !== "offline";
 
   const handleToggleOnline = async () => {
     const nextStatus = isOnline ? "offline" : "online";

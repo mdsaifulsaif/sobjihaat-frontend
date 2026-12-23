@@ -45,7 +45,8 @@ const AvailableOrdersTable = () => {
 
   const { data: profileData } = useGetMyRiderProfileQuery(undefined);
   const rider = profileData?.data;
-  const isOnline = rider?.status === "online";
+  // হাতে order থাকলে status "busy" — সেটাও online ধরা হয়
+  const isOnline = !!rider?.status && rider.status !== "offline";
 
   const [acceptOrder, { isLoading: isAccepting }] = useAcceptOrderMutation();
 

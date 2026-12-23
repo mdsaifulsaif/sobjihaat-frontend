@@ -915,6 +915,29 @@ input:focus-visible + .mm-rider-drop { outline: 2px solid var(--mm-green); outli
   .mm-feat-wrap { overflow-x: auto; }
 }
 
+/* ===== Home brand সারি — logo একটানা সরে, দুই পাশে page এর রঙে মিলিয়ে যায় ===== */
+.mm-brands { position: relative; overflow: hidden; margin-top: 20px; }
+.mm-brands::before, .mm-brands::after { content: ""; position: absolute; top: 0; bottom: 0; width: 96px; z-index: 1; pointer-events: none; }
+.mm-brands::before { left: 0; background: linear-gradient(to right, var(--mm-bg), transparent); }
+.mm-brands::after { right: 0; background: linear-gradient(to left, var(--mm-bg), transparent); }
+.mm-brands-track { list-style: none; margin: 0; padding: 4px 0; display: flex; gap: 16px; width: max-content; animation: mm-feat-run var(--mm-brand-dur, 30s) linear infinite; }
+.mm-brands:hover .mm-brands-track, .mm-brands:focus-within .mm-brands-track { animation-play-state: paused; }
+.mm-brand { position: relative; display: flex; align-items: center; justify-content: center; width: 160px; height: 80px; background: var(--mm-bg); border: 1px solid var(--mm-line); border-radius: 14px; transition: border-color .2s, box-shadow .2s; }
+.mm-brand:hover { border-color: var(--mm-green); box-shadow: 0 6px 18px rgba(0,0,0,.06); }
+.mm-brand-img { object-fit: contain; padding: 14px 18px; }
+.mm-brand-name { font-size: 18px; font-weight: 600; color: var(--mm-text-2); padding: 0 12px; text-align: center; }
+@media (max-width: 640px) {
+  .mm-brands::before, .mm-brands::after { width: 40px; }
+  .mm-brands-track { gap: 12px; }
+  .mm-brand { width: 120px; height: 64px; border-radius: 12px; }
+  .mm-brand-img { padding: 10px 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mm-brands { overflow-x: auto; }
+  .mm-brands-track { animation: none; }
+  .mm-brands-track [aria-hidden="true"] { display: none; }
+}
+
 /* ===== Home product সারি — desktop এ এক লাইন slider (arrow চাপলে সরে), mobile এ 2 কলাম grid ===== */
 .mm-prow { position: relative; --per: 6; --gap: 20px; }
 .mm-prow-track { display: flex; gap: var(--gap); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 4px 0; }

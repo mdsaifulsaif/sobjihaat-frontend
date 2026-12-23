@@ -586,7 +586,7 @@ h6 {
 .mm-ob:hover { background: var(--mm-sage); }
 .mm-ob:disabled { opacity: .5; cursor: not-allowed; }
 .mm-ob.pri { background: var(--mm-green); color: var(--mm-cream); }
-.mm-ob.pri:hover { background: #17382B; }
+.mm-ob.pri:hover { background: var(--mm-green-dark); }
 .mm-ob.dng { border-color: #E3C9BD; color: var(--mm-rust); background: #fff; }
 .mm-ob.dng:hover { background: #F8EBE5; }
 .mm-tx { min-height: 44px; padding: 0 10px; border: 0; background: none; font-size: 15px; font-weight: 600; color: var(--mm-rust); font-family: inherit; cursor: pointer; }
@@ -613,8 +613,7 @@ h6 {
 @media (max-width: 900px) { .mm-acct { gap: 40px; } .mm-acct > aside { flex: 1 1 100%; } }
 
 /* ===== MojutMart — পুরনো component গুলোও যেন design এর রং পায় =====
-   DynamicTheme <html> এ DB theme এর রং বসায় (যেমন #619d23, #F8FAFC)।
-   body তে আবার বসালে ভেতরের সব কিছু এই globals.css এর রং পায়। */
+   পুরনো --color-* নামগুলোও design এর --mm-* রং থেকে আসে (dashboard এর Theme বদলালে এগুলোও বদলায়)। */
 body {
   --color-primary: var(--mm-green);
   --color-primary-dark: var(--mm-green-dark);

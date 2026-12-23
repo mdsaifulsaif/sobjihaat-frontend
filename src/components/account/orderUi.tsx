@@ -7,12 +7,12 @@ import { useCancelOrderMutation } from "@/redux/api/orderApi";
 // অর্ডার status এর রং — design এর badge palette
 const STATUS: Record<string, { bg: string; fg: string; label: string; note: string }> = {
   pending: { bg: "#F6EBD0", fg: "#8A5A12", label: "Pending", note: "Waiting for confirmation" },
-  confirmed: { bg: "#E6EBDD", fg: "#1F4D3A", label: "Confirmed", note: "Order confirmed" },
-  assigned: { bg: "#E6EBDD", fg: "#1F4D3A", label: "Rider assigned", note: "A rider has been assigned" },
-  processing: { bg: "#E6EBDD", fg: "#1F4D3A", label: "Packing", note: "Your items are being packed" },
-  shipped: { bg: "#E6EBDD", fg: "#1F4D3A", label: "Packing", note: "Your items are being packed" },
-  out_for_delivery: { bg: "#DCE5D6", fg: "#1F4D3A", label: "On the way", note: "Out for delivery" },
-  delivered: { bg: "#1F4D3A", fg: "#F6F3EC", label: "Delivered", note: "Delivered" },
+  confirmed: { bg: "var(--mm-sage)", fg: "var(--mm-green)", label: "Confirmed", note: "Order confirmed" },
+  assigned: { bg: "var(--mm-sage)", fg: "var(--mm-green)", label: "Rider assigned", note: "A rider has been assigned" },
+  processing: { bg: "var(--mm-sage)", fg: "var(--mm-green)", label: "Packing", note: "Your items are being packed" },
+  shipped: { bg: "var(--mm-sage)", fg: "var(--mm-green)", label: "Packing", note: "Your items are being packed" },
+  out_for_delivery: { bg: "var(--mm-sage-2)", fg: "var(--mm-green)", label: "On the way", note: "Out for delivery" },
+  delivered: { bg: "var(--mm-green)", fg: "var(--mm-cream)", label: "Delivered", note: "Delivered" },
   cancelled: { bg: "#F8EBE5", fg: "#9A3F1B", label: "Cancelled", note: "This order was cancelled" },
   returned: { bg: "#F1EEE5", fg: "#3E4A41", label: "Returned", note: "This order was returned" },
 };
@@ -34,7 +34,7 @@ const PAY_LABEL: Record<string, string> = { cod: "COD", online: "Online", bkash:
 export function PaymentBadge({ method, status }: { method?: string; status?: string }) {
   const paid = status === "paid";
   return (
-    <span className="mm-st-badge" style={{ background: paid ? "#E6EBDD" : "#F1EEE5", color: paid ? "#1F4D3A" : "#3E4A41" }}>
+    <span className="mm-st-badge" style={{ background: paid ? "var(--mm-sage)" : "#F1EEE5", color: paid ? "var(--mm-green)" : "#3E4A41" }}>
       {PAY_LABEL[method || ""] || (method || "COD").toUpperCase()} · {(status || "unpaid").replace(/_/g, " ").replace(/^\w/, (c) => c.toUpperCase())}
     </span>
   );

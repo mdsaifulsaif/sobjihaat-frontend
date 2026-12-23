@@ -45,7 +45,7 @@ export const metadata: Metadata = {
 
 import { Toaster } from 'react-hot-toast';
 import MarketingScripts from "@/components/analytics/MarketingScripts";
-import DynamicTheme from "@/components/theme/DynamicTheme";
+import ThemeStyle from "@/components/theme/ThemeStyle";
 
 // design এর font — css এ var(--font-jakarta) নামে পাওয়া যায়
 const jakarta = Plus_Jakarta_Sans({
@@ -65,9 +65,9 @@ export default function RootLayout({
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <ThemeStyle />
       </head>
       <body className="antialiased overflow-x-hidden" suppressHydrationWarning>
-        <DynamicTheme />
         <MarketingScripts />
         <AuthSessionProvider >
           <ReduxProvider>

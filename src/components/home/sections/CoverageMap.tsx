@@ -72,7 +72,9 @@ interface Zone {
   polygon: [number, number][];
 }
 
-const PRIMARY = '#1F4D3A';
+// leaflet এর SVG এ css var চলে না — তাই theme এর আসল রং পড়ে নেওয়া হয়
+const themeGreen = () =>
+  getComputedStyle(document.documentElement).getPropertyValue('--mm-green').trim() || '#1F4D3A';
 const COMING = '#94a3b8';
 
 /* ─── Leaflet Map Subcomponent ─── */
@@ -125,9 +127,10 @@ function LeafletMap({ zones }: { zones: Zone[] }) {
 
         const allLatLngs: [number, number][] = [];
 
+        const primary = themeGreen();
         zones.forEach((zone) => {
           const isActive = zone.status === 'active';
-          const color = isActive ? PRIMARY : COMING;
+          const color = isActive ? primary : COMING;
 
           // Delivery coverage zone polygon
           L.polygon(zone.polygon as [number, number][], {

@@ -22,12 +22,12 @@ const STEPS = [
 // প্রতিটা status এ customer কে কী বলা হবে
 const NOTICE: Record<string, { title: string; text: string; bg: string; line: string; fg: string }> = {
   pending: { title: "Waiting for confirmation.", text: "We will notify you as soon as your order is confirmed.", bg: "#FBF4E2", line: "#F0E2BC", fg: "#6E4A10" },
-  confirmed: { title: "Order confirmed.", text: "We are getting a rider ready for your order.", bg: "#E6EBDD", line: "#CBD8C3", fg: "#1F4D3A" },
-  assigned: { title: "Rider assigned.", text: "Your rider will pick up the order soon.", bg: "#E6EBDD", line: "#CBD8C3", fg: "#1F4D3A" },
-  processing: { title: "Packing your items.", text: "Your order will leave the store shortly.", bg: "#E6EBDD", line: "#CBD8C3", fg: "#1F4D3A" },
-  shipped: { title: "Packing your items.", text: "Your order will leave the store shortly.", bg: "#E6EBDD", line: "#CBD8C3", fg: "#1F4D3A" },
-  out_for_delivery: { title: "On the way.", text: "Keep your phone close, the rider may call you.", bg: "#E6EBDD", line: "#CBD8C3", fg: "#1F4D3A" },
-  delivered: { title: "Delivered.", text: "Thank you for shopping with us.", bg: "#E6EBDD", line: "#CBD8C3", fg: "#1F4D3A" },
+  confirmed: { title: "Order confirmed.", text: "We are getting a rider ready for your order.", bg: "var(--mm-sage)", line: "var(--mm-sage-3)", fg: "var(--mm-green)" },
+  assigned: { title: "Rider assigned.", text: "Your rider will pick up the order soon.", bg: "var(--mm-sage)", line: "var(--mm-sage-3)", fg: "var(--mm-green)" },
+  processing: { title: "Packing your items.", text: "Your order will leave the store shortly.", bg: "var(--mm-sage)", line: "var(--mm-sage-3)", fg: "var(--mm-green)" },
+  shipped: { title: "Packing your items.", text: "Your order will leave the store shortly.", bg: "var(--mm-sage)", line: "var(--mm-sage-3)", fg: "var(--mm-green)" },
+  out_for_delivery: { title: "On the way.", text: "Keep your phone close, the rider may call you.", bg: "var(--mm-sage)", line: "var(--mm-sage-3)", fg: "var(--mm-green)" },
+  delivered: { title: "Delivered.", text: "Thank you for shopping with us.", bg: "var(--mm-sage)", line: "var(--mm-sage-3)", fg: "var(--mm-green)" },
   cancelled: { title: "This order was cancelled.", text: "", bg: "#F8EBE5", line: "#E3C9BD", fg: "#9A3F1B" },
   returned: { title: "This order was returned.", text: "", bg: "#F1EEE5", line: "#E3DFD3", fg: "#3E4A41" },
 };

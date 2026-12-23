@@ -58,7 +58,7 @@ export default function StaticBanner({ section, promoBanners }: { section: HomeS
   }
 
   const dark = variant === "dark";
-  const bg = section.bgColor || (dark ? "#1F4D3A" : "#E6EBDD");
+  const bg = section.bgColor || (dark ? "var(--mm-green)" : "var(--mm-sage)");
   const ink = dark ? "var(--mm-cream)" : "var(--mm-ink)";
   const soft = dark ? "#CFDCCF" : "var(--mm-text-2)";
 
@@ -91,7 +91,7 @@ export default function StaticBanner({ section, promoBanners }: { section: HomeS
         {section.image && (
           // ছবির মাপ নির্দিষ্ট 3:2 — dashboard এ লেখা আছে 1200 × 800 px
           <div style={{ flex: "1 1 380px", minWidth: 0, padding: 16, alignSelf: "center" }}>
-            <div style={{ position: "relative", width: "100%", aspectRatio: "3 / 2", borderRadius: "var(--mm-r)", overflow: "hidden", background: "#CBD8C3" }}>
+            <div style={{ position: "relative", width: "100%", aspectRatio: "3 / 2", borderRadius: "var(--mm-r)", overflow: "hidden", background: "var(--mm-sage-3)" }}>
               <Image src={section.image} alt="" fill sizes="(max-width: 900px) 100vw, 560px" className="object-cover" />
             </div>
           </div>

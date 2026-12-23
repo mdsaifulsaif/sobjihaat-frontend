@@ -1,240 +1,131 @@
 "use client";
 
-import React, { useState } from 'react';
-import Link from 'next/link';
-import Image from 'next/image';
-import {
-    FiMail,
-    FiPhone,
-    FiMapPin,
-    FiSend,
-    FiChevronRight,
-    FiFacebook,
-    FiInstagram,
-    FiYoutube,
-    FiClock,
-    FiCheckCircle
-} from 'react-icons/fi';
-import { useStoreSettings } from '@/components/providers/StoreSettingsProvider';
+import React, { useState } from "react";
+import Link from "next/link";
+import toast from "react-hot-toast";
+import { FiCheckCircle, FiClock, FiFacebook, FiInstagram, FiMail, FiMapPin, FiMessageCircle, FiPhone, FiYoutube } from "react-icons/fi";
+import { intlNumber, useStoreSettings } from "@/components/providers/StoreSettingsProvider";
+import { useSendContactMessageMutation } from "@/redux/api/contactApi";
 
+const EMPTY = { name: "", email: "", phone: "", subject: "", message: "", website: "" };
+
+// message টা dashboard এর Messages এ যায়
 export default function ContactPage() {
-    const store = useStoreSettings();
-    const socials = [
-        { href: store.socialLinks.facebook, label: "Facebook", Icon: FiFacebook },
-        { href: store.socialLinks.instagram, label: "Instagram", Icon: FiInstagram },
-        { href: store.socialLinks.youtube, label: "YouTube", Icon: FiYoutube },
-    ].filter((s) => s.href);
-    const [formData, setFormData] = useState({
-        name: '',
-        email: '',
-        subject: '',
-        message: ''
-    });
-    const [isSubmitting, setIsSubmitting] = useState(false);
-    const [isSent, setIsSent] = useState(false);
+  const store = useStoreSettings();
+  const [form, setForm] = useState(EMPTY);
+  const [sent, setSent] = useState(false);
+  const [send, { isLoading }] = useSendContactMessageMutation();
+  const set = (key: keyof typeof EMPTY, value: string) => setForm((f) => ({ ...f, [key]: value }));
 
-    const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault();
-        setIsSubmitting(true);
-        // Simulate API call
-        await new Promise(resolve => setTimeout(resolve, 2000));
-        setIsSubmitting(false);
-        setIsSent(true);
-        setFormData({ name: '', email: '', subject: '', message: '' });
-        setTimeout(() => setIsSent(false), 5000);
-    };
+  const socials = [
+    { href: store.socialLinks.facebook, label: "Facebook", Icon: FiFacebook },
+    { href: store.socialLinks.instagram, label: "Instagram", Icon: FiInstagram },
+    { href: store.socialLinks.youtube, label: "YouTube", Icon: FiYoutube },
+  ].filter((s) => s.href);
 
-    const contactInfo = [
-        {
-            icon: <FiMapPin size={22} />,
-            title: "Operating Hub",
-            details: store.address,
-            color: "text-blue-600 bg-blue-50"
-        },
-        {
-            icon: <FiPhone size={22} />,
-            title: "Helpline",
-            details: store.phone,
-            color: "text-emerald-600 bg-emerald-50"
-        },
-        {
-            icon: <FiMail size={22} />,
-            title: "Support Email",
-            details: store.email,
-            color: "text-rose-600 bg-rose-50"
-        },
-        {
-            icon: <FiClock size={22} />,
-            title: "Service Hours",
-            details: store.serviceHours,
-            color: "text-amber-600 bg-amber-50"
-        }
-    ];
+  const info = [
+    { Icon: FiPhone, title: "Call us", text: store.phone, href: store.phone ? `tel:+${intlNumber(store.phone)}` : "" },
+    { Icon: FiMessageCircle, title: "WhatsApp", text: store.whatsapp, href: store.whatsapp ? `https://wa.me/${intlNumber(store.whatsapp)}` : "" },
+    { Icon: FiMail, title: "Email", text: store.email, href: store.email ? `mailto:${store.email}` : "" },
+    { Icon: FiMapPin, title: "Address", text: store.address, href: "" },
+    { Icon: FiClock, title: "Service hours", text: store.serviceHours, href: "" },
+  ].filter((i) => i.text);
 
-    return (
-        <div className="bg-white min-h-screen">
-            {/* Minimal Header */}
-            <div className="bg-gray-50/50 border-b border-gray-100 py-6 sm:py-8">
-                <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl">
-                    <div className="flex items-center gap-2 text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-3">
-                        <Link href="/" className="hover:text-[var(--color-primary)] transition-colors">Home</Link>
-                        <FiChevronRight />
-                        <span className="text-gray-900">Contact</span>
-                    </div>
-                    <h1 className="text-3xl sm:text-4xl font-black text-gray-900 tracking-tight">
-                        Contact <span className="text-[var(--color-primary)]">Us</span>
-                    </h1>
-                    <p className="mt-2 text-gray-500 font-medium max-w-lg leading-relaxed text-sm">
-                        We're here to help you. Send us a message and we'll respond as soon as possible.
-                    </p>
-                </div>
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      await send({ ...form, name: form.name.trim(), email: form.email.trim(), message: form.message.trim() }).unwrap();
+      setSent(true);
+      setForm(EMPTY);
+    } catch (error: any) {
+      toast.error(error?.data?.message || "Could not send your message. Please try again.");
+    }
+  };
+
+  return (
+    <main className="mm-wrap" style={{ paddingTop: 32, paddingBottom: 96, maxWidth: 1200 }}>
+      <nav aria-label="Breadcrumb" className="mm-cap" style={{ display: "flex", gap: 8, alignItems: "center", fontSize: 14 }}>
+        <Link href="/" style={{ color: "var(--mm-muted)" }}>Home</Link>
+        <span aria-hidden="true">/</span>
+        <span style={{ color: "var(--mm-ink)", fontWeight: 600 }}>Contact</span>
+      </nav>
+
+      <header style={{ marginTop: 20 }}>
+        <div className="mm-eyebrow">We are here to help</div>
+        <h1 className="mm-serif mm-shop-title" style={{ textTransform: "none" }}>Contact us</h1>
+        <p style={{ margin: "6px 0 0", color: "var(--mm-text-2)", fontSize: 16, lineHeight: 1.55, maxWidth: 560 }}>
+          Questions about an order, delivery or a product? Send us a message and we will get back to you soon.
+        </p>
+      </header>
+
+      <div className="mm-contact">
+        <aside className="mm-contact-side">
+          {info.map(({ Icon, title, text, href }) => (
+            <div key={title} className="mm-contact-row">
+              <span className="mm-rp-ico lg" aria-hidden="true"><Icon size={19} /></span>
+              <div style={{ minWidth: 0 }}>
+                <div className="mm-cap" style={{ fontSize: 14 }}>{title}</div>
+                {href ? (
+                  <a href={href} target={href.startsWith("http") ? "_blank" : undefined} rel="noopener noreferrer" style={{ fontWeight: 600, overflowWrap: "anywhere" }}>{text}</a>
+                ) : (
+                  <div style={{ fontWeight: 600 }}>{text}</div>
+                )}
+              </div>
             </div>
-
-            <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl py-6 sm:py-8">
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-
-                    {/* Contact Details */}
-                    <div className="lg:col-span-5 space-y-6">
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 gap-4">
-                            {contactInfo.map((info, idx) => (
-                                <div key={idx} className="flex items-start gap-4 p-5 rounded-md border border-gray-100 bg-white hover:border-[var(--color-primary)] transition-colors group">
-                                    <div className={`w-12 h-12 rounded-md ${info.color} flex items-center justify-center shrink-0`}>
-                                        {info.icon}
-                                    </div>
-                                    <div>
-                                        <h3 className="text-sm font-black text-gray-900 mb-1">{info.title}</h3>
-                                        <p className="text-sm text-gray-500 font-medium leading-relaxed">{info.details}</p>
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
-
-                        {/* Social Connect — dashboard এ দেওয়া link গুলোই দেখায় */}
-                        {socials.length > 0 && (
-                        <div className="p-6 rounded-md bg-gray-900 text-white">
-                            <h3 className="text-sm font-black uppercase tracking-widest mb-6">Connect With Us</h3>
-                            <div className="flex gap-3">
-                                {socials.map(({ href, label, Icon }) => (
-                                    <a key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={label} className="w-10 h-10 rounded-md bg-white/10 flex items-center justify-center hover:bg-[var(--color-primary)] hover:text-white transition-all">
-                                        <Icon size={18} />
-                                    </a>
-                                ))}
-                            </div>
-                        </div>
-                        )}
-                    </div>
-
-                    {/* Contact Form */}
-                    <div className="lg:col-span-7">
-                        <div className="bg-white rounded-md p-8 md:p-10 border border-gray-100 shadow-sm">
-                            <h2 className="text-2xl font-black text-gray-900 mb-8 tracking-tight">Send Message</h2>
-
-                            <form onSubmit={handleSubmit} className="space-y-6">
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                    <div className="space-y-2">
-                                        <label className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Full Name</label>
-                                        <input
-                                            type="text"
-                                            required
-                                            className="w-full bg-gray-50 border border-gray-100 rounded-md px-5 py-3.5 text-sm font-medium outline-none focus:border-[var(--color-primary)] focus:bg-white transition-all"
-                                            placeholder="Your Name"
-                                            value={formData.name}
-                                            onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                                        />
-                                    </div>
-                                    <div className="space-y-2">
-                                        <label className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Email Address</label>
-                                        <input
-                                            type="email"
-                                            required
-                                            className="w-full bg-gray-50 border border-gray-100 rounded-md px-5 py-3.5 text-sm font-medium outline-none focus:border-[var(--color-primary)] focus:bg-white transition-all"
-                                            placeholder="your@email.com"
-                                            value={formData.email}
-                                            onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                                        />
-                                    </div>
-                                </div>
-
-                                <div className="space-y-2">
-                                    <label className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Subject</label>
-                                    <input
-                                        type="text"
-                                        required
-                                        className="w-full bg-gray-50 border border-gray-100 rounded-md px-5 py-3.5 text-sm font-medium outline-none focus:border-[var(--color-primary)] focus:bg-white transition-all"
-                                        placeholder="Message Subject"
-                                        value={formData.subject}
-                                        onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
-                                    />
-                                </div>
-
-                                <div className="space-y-2">
-                                    <label className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Your Message</label>
-                                    <textarea
-                                        rows={5}
-                                        required
-                                        className="w-full bg-gray-50 border border-gray-100 rounded-md px-5 py-3.5 text-sm font-medium outline-none focus:border-[var(--color-primary)] focus:bg-white transition-all resize-none"
-                                        placeholder="How can we assist you?"
-                                        value={formData.message}
-                                        onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                                    ></textarea>
-                                </div>
-
-                                <button
-                                    type="submit"
-                                    disabled={isSubmitting}
-                                    className={`w-full md:w-auto min-w-[180px] h-14 rounded-md font-bold text-xs uppercase tracking-widest flex items-center justify-center gap-3 transition-all ${isSent
-                                        ? 'bg-emerald-500 text-white'
-                                        : 'bg-gray-900 text-white hover:bg-[var(--color-primary)] active:scale-95 shadow-lg shadow-gray-200 hover:shadow-[var(--color-primary)]/20'
-                                        }`}
-                                >
-                                    {isSubmitting ? (
-                                        <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
-                                    ) : isSent ? (
-                                        <><FiCheckCircle size={18} /> Sent Successfully</>
-                                    ) : (
-                                        <><FiSend size={18} /> Send Message</>
-                                    )}
-                                </button>
-                            </form>
-                        </div>
-                    </div>
-                </div>
+          ))}
+          {socials.length > 0 && (
+            <div style={{ display: "flex", gap: 8, paddingTop: 8 }}>
+              {socials.map(({ href, label, Icon }) => (
+                <a key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={label} className="mm-circle"><Icon size={18} /></a>
+              ))}
             </div>
+          )}
+        </aside>
 
-            {/* Stylized Map View */}
-            <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl pb-8 sm:pb-12">
-                <div className="w-full h-[360px] sm:h-[400px] bg-gray-100 rounded-md relative overflow-hidden group shadow-sm">
-                    <Image
-                        src="https://images.unsplash.com/photo-1526778548025-fa2f459cd5c1?q=80&w=2000"
-                        className="w-full h-full object-cover grayscale opacity-30 group-hover:scale-105 transition-transform duration-1000"
-                        alt="Location"
-                        fill
-                        sizes="100vw"
-                    />
-                    <div className="absolute inset-0 flex items-center justify-center">
-                        <div className="bg-white p-8 rounded-md shadow-2xl text-center max-w-xs border border-gray-50 transform hover:-translate-y-2 transition-all duration-300">
-                            <div className="w-12 h-12 bg-[var(--color-primary)] text-white rounded-md flex items-center justify-center mx-auto mb-4 animate-bounce-slow">
-                                <FiMapPin size={24} />
-                            </div>
-                            <h3 className="text-lg font-black text-gray-900 mb-1 tracking-tight">VISIT US</h3>
-                            <p className="text-xs text-gray-500 font-medium px-4 leading-relaxed">Fashion Avenue, NY 10001, United States</p>
-                            <button className="mt-4 text-[9px] font-black text-[var(--color-primary)] uppercase tracking-widest hover:underline">View Map Location</button>
-                        </div>
-                    </div>
-                    {/* Minimal pattern overlay */}
-                    <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-[0.03]"></div>
-                </div>
+        <section className="mm-card" style={{ padding: "clamp(20px, 4vw, 32px)" }}>
+          {sent ? (
+            <div role="status" style={{ textAlign: "center", padding: "32px 0" }}>
+              <FiCheckCircle size={40} style={{ color: "var(--mm-green)" }} aria-hidden="true" />
+              <h2 className="mm-serif" style={{ fontSize: 24, fontWeight: 600, margin: "12px 0 6px" }}>Message sent</h2>
+              <p className="mm-cap" style={{ fontSize: 15, margin: "0 0 20px" }}>Thank you! Our team will reply to your email soon.</p>
+              <button type="button" className="mm-btn mm-btn-l" onClick={() => setSent(false)}>Send another message</button>
             </div>
-
-            <style jsx>{`
-                @keyframes bounce-slow {
-                    0%, 100% { transform: translateY(0); }
-                    50% { transform: translateY(-8px); }
-                }
-                .animate-bounce-slow {
-                    animation: bounce-slow 2s ease-in-out infinite;
-                }
-            `}</style>
-        </div>
-    );
+          ) : (
+            <form onSubmit={submit} className="mm-contact-form">
+              <h2 className="mm-serif" style={{ fontSize: 22, fontWeight: 600, margin: 0 }}>Send a message</h2>
+              <div className="mm-auth-row">
+                <div>
+                  <label htmlFor="c-name" className="mm-label">Your name</label>
+                  <input id="c-name" className="mm-field" required maxLength={80} autoComplete="name" value={form.name} onChange={(e) => set("name", e.target.value)} />
+                </div>
+                <div>
+                  <label htmlFor="c-email" className="mm-label">Email</label>
+                  <input id="c-email" className="mm-field" type="email" required maxLength={120} autoComplete="email" value={form.email} onChange={(e) => set("email", e.target.value)} />
+                </div>
+              </div>
+              <div className="mm-auth-row">
+                <div>
+                  <label htmlFor="c-phone" className="mm-label">Phone <span className="mm-cap" style={{ fontWeight: 400 }}>(optional)</span></label>
+                  <input id="c-phone" className="mm-field" type="tel" maxLength={20} autoComplete="tel" placeholder="01XXXXXXXXX" value={form.phone} onChange={(e) => set("phone", e.target.value)} />
+                </div>
+                <div>
+                  <label htmlFor="c-subject" className="mm-label">Subject <span className="mm-cap" style={{ fontWeight: 400 }}>(optional)</span></label>
+                  <input id="c-subject" className="mm-field" maxLength={120} placeholder="e.g. Order #1234" value={form.subject} onChange={(e) => set("subject", e.target.value)} />
+                </div>
+              </div>
+              <div>
+                <label htmlFor="c-message" className="mm-label">Message</label>
+                <textarea id="c-message" className="mm-field" required minLength={5} maxLength={3000} rows={6} value={form.message} onChange={(e) => set("message", e.target.value)} placeholder="How can we help?" />
+              </div>
+              {/* মানুষ দেখে না — bot ভরে ফেললে message save হয় না */}
+              <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" value={form.website} onChange={(e) => set("website", e.target.value)} style={{ position: "absolute", left: -9999, width: 1, height: 1, opacity: 0 }} />
+              <button type="submit" className="mm-btn mm-btn-d" disabled={isLoading} style={{ alignSelf: "flex-start", minWidth: 200 }}>
+                {isLoading ? "Sending…" : "Send message"}
+              </button>
+            </form>
+          )}
+        </section>
+      </div>
+    </main>
+  );
 }

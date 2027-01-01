@@ -77,7 +77,8 @@ const AssignedOrdersTable = () => {
   } = useGetMyAssignedOrdersQuery(undefined, { pollingInterval: 15000 });
 
   const { data: profileData } = useGetMyRiderProfileQuery(undefined);
-  const isOnline = profileData?.data?.status === "online";
+  // হাতে order থাকলে status "busy" — সেটাও online ধরা হয়
+  const isOnline = !!profileData?.data?.status && profileData?.data?.status !== "offline";
 
   const [markOutForDelivery, { isLoading: isMarkingOut }] = useMarkOutForDeliveryMutation();
   const [markDelivered, { isLoading: isMarkingDelivered }] = useMarkDeliveredMutation();

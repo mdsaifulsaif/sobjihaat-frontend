@@ -113,14 +113,14 @@ const MinHeader = ({ onToggleMobile }: MinHeaderProps) => {
   const showSuggestions = isSearchOpen && Boolean(trimmed);
 
   return (
-    <div style={{ background: "var(--mm-cream)", borderBottom: "1px solid var(--mm-line-soft)" }}>
+    <div style={{ background: "var(--mm-bg)", borderBottom: "1px solid var(--mm-line-soft)" }}>
       <div className="mm-wrap mm-hdr">
         <button type="button" className="mm-ic mm-only-sm" onClick={onToggleMobile} aria-label="Open menu">
           <Icon d="M4 7h16M4 12h16M4 17h16" />
         </button>
 
         <Link href="/" aria-label="Home" style={{ display: "flex", alignItems: "center" }}>
-          <Image src={store.logo || "/images/logo.png"} alt={store.siteName} width={200} height={40} priority className="h-8 md:h-9 w-auto object-contain" />
+          <Image src={store.logo || "/images/mojutmart-logo.png"} alt={store.siteName} width={200} height={40} priority className="h-8 md:h-9 w-auto object-contain" />
         </Link>
 
         <form
@@ -273,7 +273,7 @@ const MinHeader = ({ onToggleMobile }: MinHeaderProps) => {
             onClick={() => dispatch(openMiniCart())}
             aria-label={`Cart, ${mounted ? totalQuantity : 0} items, ৳${mounted ? totalPrice : 0}`}
           >
-            <Icon size={18}><path d="M6 7h13l-1.4 10.2a2 2 0 0 1-2 1.8H9.4a2 2 0 0 1-2-1.8L6 7z" /><path d="M9 7V6a3 3 0 0 1 6 0v1" /></Icon>
+            <Icon size={18}><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" /><path d="M3 6h18" /><path d="M16 10a4 4 0 0 1-8 0" /></Icon>
             <span className="mm-cartbtn-txt">{mounted ? `${totalQuantity} · ৳${totalPrice.toLocaleString("en-US")}` : "0 · ৳0"}</span>
             {mounted && totalQuantity > 0 && <span className="mm-cartbtn-n">{totalQuantity}</span>}
           </button>

@@ -30,7 +30,7 @@ const CartPage = () => {
     return (
       <div className="mm-wrap" style={{ padding: "96px 0", textAlign: "center" }}>
         <div style={{ width: 120, height: 120, borderRadius: "50%", background: "var(--mm-sage)", color: "var(--mm-green)", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 24px" }}>
-          <Svg size={52} sw={1.2}><path d="M6 7h13l-1.4 10.2a2 2 0 0 1-2 1.8H9.4a2 2 0 0 1-2-1.8L6 7z" /><path d="M9 7V6a3 3 0 0 1 6 0v1" /></Svg>
+          <Svg size={52} sw={1.2}><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" /><path d="M3 6h18" /><path d="M16 10a4 4 0 0 1-8 0" /></Svg>
         </div>
         <h1 className="mm-h2">Your cart is empty</h1>
         <p style={{ color: "var(--mm-text-2)", margin: "12px auto 0", maxWidth: 420, fontSize: 17, lineHeight: 1.6 }}>

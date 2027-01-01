@@ -12,8 +12,6 @@ interface ProductCardProps {
 }
 
 // ছবির পেছনের হালকা রং — product id থেকে ঠিক হয়, তাই প্রতিবার একই থাকে
-const TINTS = ["#EFE8D6", "#F1E2DC", "#F2E4D2", "#E3EADA", "#F3EBD9", "#E3E9EE", "#F3EBC8", "#EFE4E6"];
-const tintFor = (id: string) => TINTS[[...String(id)].reduce((sum, ch) => sum + ch.charCodeAt(0), 0) % TINTS.length];
 
 const HeartIcon = ({ filled }: { filled: boolean }) => (
   <svg width="20" height="20" viewBox="0 0 24 24" fill={filled ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -137,7 +135,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, onQuickView }) => {
       }}
       aria-label={`View ${productName}`}
     >
-      <div className="mm-pimg" style={{ background: tintFor(productId) }}>
+      <div className="mm-pimg">
         <Image
           src={productImage}
           alt={productName || "Product image"}

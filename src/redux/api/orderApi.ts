@@ -88,28 +88,28 @@ export const orderApi = baseApi.injectEndpoints({
                 url: `/order/rider/${id}/accept`,
                 method: 'PATCH',
             }),
-            invalidatesTags: ['Orders'],
+            invalidatesTags: ['Orders', 'RiderProfile'],
         }),
         rejectOrder: builder.mutation({
             query: (id) => ({
                 url: `/order/rider/${id}/reject`,
                 method: 'PATCH',
             }),
-            invalidatesTags: ['Orders'],
+            invalidatesTags: ['Orders', 'RiderProfile'],
         }),
         markOutForDelivery: builder.mutation({
             query: (id) => ({
                 url: `/order/rider/${id}/out-for-delivery`,
                 method: 'PATCH',
             }),
-            invalidatesTags: ['Orders'],
+            invalidatesTags: ['Orders', 'RiderProfile'],
         }),
         markDelivered: builder.mutation({
             query: (id) => ({
                 url: `/order/rider/${id}/delivered`,
                 method: 'PATCH',
             }),
-            invalidatesTags: ['Orders'],
+            invalidatesTags: ['Orders', 'RiderProfile'],
         }),
         markReturned: builder.mutation({
             query: ({ id, ...body }: { id: string; returnReason?: string; returnCondition?: string; returnNote?: string }) => ({
@@ -117,7 +117,7 @@ export const orderApi = baseApi.injectEndpoints({
                 method: 'PATCH',
                 body,
             }),
-            invalidatesTags: ['Orders'],
+            invalidatesTags: ['Orders', 'RiderProfile'],
         }),
         getOrderDetails: builder.query({
             query: (id) => ({

@@ -5,6 +5,7 @@ import CoverageSection from "./CoverageSection";
 import DeliveryTiers from "./DeliveryTiers";
 import FeatureStrip from "./FeatureStrip";
 import HeroSection from "./HeroSection";
+import OfferCoupons from "./OfferCoupons";
 import ProductRow from "./ProductRow";
 import ProductTabs from "./ProductTabs";
 import ReviewSlider from "./ReviewSlider";
@@ -46,6 +47,8 @@ export default function HomeSections({ sections, data }: { sections: HomeSection
         return <DeliveryTiers section={section} shipping={data.shipping} />;
       case "reviews":
         return <ReviewSlider section={section} reviews={data.reviews} />;
+      case "offers":
+        return <OfferCoupons section={section} />;
       case "coverage":
         return <CoverageSection section={section} areas={data.areas} />;
       default:

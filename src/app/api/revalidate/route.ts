@@ -19,7 +19,7 @@ async function handleRevalidate(req: NextRequest) {
     // Expected secret token from env or default secure fallback
     const expectedSecret = process.env.REVALIDATION_SECRET || 'sobjihaat_secret_revalidate_2026';
 
-    if (secret && secret !== expectedSecret) {
+    if (secret !== expectedSecret) {
       return NextResponse.json({ success: false, message: 'Invalid secret token' }, { status: 401 });
     }
 

@@ -10,7 +10,8 @@ export type SectionType =
   | "subscriptions"
   | "deliveryCharges"
   | "reviews"
-  | "coverage";
+  | "coverage"
+  | "offers";
 
 export interface HomeSectionData {
   _id: string;

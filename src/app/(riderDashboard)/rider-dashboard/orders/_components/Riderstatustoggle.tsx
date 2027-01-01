@@ -21,7 +21,8 @@ const RiderStatusToggle = () => {
   const [updateRiderLocation] = useUpdateRiderLocationMutation();
 
   const rider = profileData?.data;
-  const isOnline = rider?.status === "online";
+  // হাতে order থাকলে status "busy" — সেটাও online ধরা হয়
+  const isOnline = !!rider?.status && rider?.status !== "offline";
 
   const pushLocation = () => {
     if (typeof navigator === "undefined" || !navigator.geolocation) return;

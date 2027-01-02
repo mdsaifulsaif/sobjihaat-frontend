@@ -26,6 +26,9 @@ describe("deals section", () => {
   it("product card পাশাপাশি (row) layout পায়", () => {
     expect(deals).toMatch(/layout="row"/);
     expect(rule(".mm-pcard.mm-pcard-row")).toMatch(/flex-direction:\s*row/);
+    // ছবি ৫০, লেখা ৫০
+    expect(rule(".mm-pcard-row .mm-pimg")).toMatch(/flex:\s*0 0 50%/);
+    expect(rule(".mm-pcard-row .mm-pbody")).toMatch(/flex:\s*0 0 50%/);
   });
 
   it("link ছাড়া banner এ Shop now দেখায় না", () => {

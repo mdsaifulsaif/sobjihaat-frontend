@@ -66,7 +66,7 @@ export default function CartFly() {
 
     const animation = fly.animate(flightKeyframes(click, center(target.getBoundingClientRect())), {
       duration: 700,
-      easing: "cubic-bezier(.5, 0, .3, 1)",
+      easing: "ease-in-out",
       fill: "forwards",
     });
     animation.onfinish = () => {

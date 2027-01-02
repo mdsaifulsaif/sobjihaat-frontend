@@ -9,12 +9,12 @@ const read = (f: string) => readFileSync(path.join(root, f), "utf8");
 const xy = (k: Keyframe) => (String(k.transform).match(/translate\((-?\d+)px, (-?\d+)px\)/) || []).slice(1).map(Number);
 
 describe("cart fly animation", () => {
-  it("ক্লিকের জায়গা থেকে শুরু, cart এর মাঝে শেষ, মাঝে উপরে ওঠে", () => {
+  it("ক্লিকের জায়গা থেকে শুরু, সোজা cart এর দিকে যায়, cart এর মাঝে শেষ", () => {
     const frames = flightKeyframes({ x: 300, y: 600 }, { x: 1200, y: 40 });
     const h = FLY_SIZE / 2;
     expect(xy(frames[0])).toEqual([300 - h, 600 - h]);
     expect(xy(frames.at(-1)!)).toEqual([1200 - h, 40 - h]);
-    expect(xy(frames[2])[1]).toBeLessThan(40 - h); // cart এর চেয়েও উপরে — বাঁকা পথ
+    expect(xy(frames[2])).toEqual([750 - h, 320 - h]); // ঠিক মাঝপথে — উপরে ঘুরে যায় না
     expect(frames.at(-1)!.offset).toBe(1);
   });
 

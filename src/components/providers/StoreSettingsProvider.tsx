@@ -27,7 +27,7 @@ export const DEFAULT_STORE_SETTINGS: StoreSettings = {
   phone: "01783-176838",
   whatsapp: "01522-114096",
   address: "Barisal city, Bangladesh",
-  serviceHours: "7 days · 7:00 AM – 10:00 PM",
+  serviceHours: "Every day · 8:00 AM – 5:00 PM", // server না পেলে — আসল মান Order Hours থেকে
   announcement: "Free delivery on your first order · 40–60 min across Barisal city",
   socialLinks: { facebook: "", instagram: "", youtube: "", tiktok: "" },
 };

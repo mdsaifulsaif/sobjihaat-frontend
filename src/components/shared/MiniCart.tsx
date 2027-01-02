@@ -24,7 +24,7 @@ const MiniCart = () => {
 
   // free delivery কত টাকা থেকে — shipping tier থেকে
   const freeFrom = useMemo(() => {
-    const free = (shipping?.data?.tiers || []).find((t: any) => Number(t.charge) === 0 && Number(t.min) > 0);
+    const free = (shipping?.data?.tiers || []).find((t: { charge: number | string; min: number | string }) => Number(t.charge) === 0 && Number(t.min) > 0);
     return free ? Number(free.min) : 0;
   }, [shipping]);
 
@@ -54,12 +54,9 @@ const MiniCart = () => {
         aria-label="Cart"
         style={{ position: "absolute", top: 0, right: 0, bottom: 0, width: "min(480px, 100%)", background: "var(--mm-bg)", boxShadow: "-24px 0 60px rgba(23,38,30,.25)", display: "flex", flexDirection: "column" }}
       >
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "24px 28px 16px" }}>
-          <div>
-            <div className="mm-eyebrow">Your cart</div>
-            <div className="mm-serif" style={{ fontSize: 26, fontWeight: 600, marginTop: 4 }}>
-              {totalQuantity} item{totalQuantity === 1 ? "" : "s"}
-            </div>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "14px 24px 10px" }}>
+          <div className="mm-serif" style={{ fontSize: 20, fontWeight: 600 }}>
+            Your cart <span style={{ color: "var(--mm-muted)", fontWeight: 500, fontSize: 16 }}>· {totalQuantity} item{totalQuantity === 1 ? "" : "s"}</span>
           </div>
           <button type="button" className="mm-circle" onClick={close} aria-label="Close cart">
             <Svg><path d="M6 6l12 12M18 6 6 18" /></Svg>
@@ -67,21 +64,17 @@ const MiniCart = () => {
         </div>
 
         {freeFrom > 0 && items.length > 0 && (
-          <div style={{ margin: "0 28px", padding: "16px 18px", borderRadius: "var(--mm-r)", background: "var(--mm-sage)" }}>
-            <div style={{ fontSize: 15, lineHeight: 1.5, fontWeight: 500 }}>
+          <div style={{ margin: "0 24px", padding: "8px 12px", borderRadius: 10, background: "var(--mm-sage)" }}>
+            <div style={{ fontSize: 13, lineHeight: 1.4, fontWeight: 500 }}>
               {left > 0 ? <>Add {money(left)} more for <b>free delivery</b></> : <>You&apos;ve unlocked <b>free delivery</b></>}
             </div>
-            <div role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label="Free delivery progress" style={{ height: 6, borderRadius: 3, background: "var(--mm-sage-3)", marginTop: 12 }}>
-              <div style={{ width: `${pct}%`, height: "100%", borderRadius: 3, background: "var(--mm-green)", transition: "width .3s" }} />
-            </div>
-            <div className="mm-cap" style={{ display: "flex", justifyContent: "space-between", marginTop: 8 }}>
-              <span>{money(totalPrice)}</span>
-              <span>{money(freeFrom)}</span>
+            <div role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label="Free delivery progress" style={{ height: 3, borderRadius: 2, background: "var(--mm-sage-3)", marginTop: 6 }}>
+              <div style={{ width: `${pct}%`, height: "100%", borderRadius: 2, background: "var(--mm-green)", transition: "width .3s" }} />
             </div>
           </div>
         )}
 
-        <div style={{ flex: 1, overflowY: "auto", padding: "8px 28px 0", minHeight: 0 }}>
+        <div style={{ flex: 1, overflowY: "auto", padding: "4px 24px 0", minHeight: 0 }}>
           {items.length === 0 ? (
             <div style={{ padding: "64px 0", textAlign: "center" }}>
               <div style={{ width: 88, height: 88, borderRadius: "50%", background: "var(--mm-sage)", color: "var(--mm-green)", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 20px" }}>
@@ -95,14 +88,14 @@ const MiniCart = () => {
             items.map((item) => {
               const img = item.thumbnail || item.image;
               return (
-                <div key={item.id} style={{ display: "flex", gap: 16, padding: "20px 0", borderBottom: "1px solid var(--mm-line-soft)" }}>
-                  <div style={{ position: "relative", width: 80, height: 80, borderRadius: "var(--mm-r)", overflow: "hidden", background: "var(--mm-sage)", flex: "none" }}>
-                    {img && <Image src={img} alt="" fill sizes="80px" className="object-cover" />}
+                <div key={item.id} style={{ display: "flex", gap: 14, padding: "14px 0", borderBottom: "1px solid var(--mm-line-soft)" }}>
+                  <div style={{ position: "relative", width: 64, height: 64, borderRadius: 12, overflow: "hidden", background: "var(--mm-sage)", flex: "none" }}>
+                    {img && <Image src={img} alt="" fill sizes="64px" className="object-cover" />}
                   </div>
-                  <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 6 }}>
+                  <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 4 }}>
                     <div style={{ display: "flex", justifyContent: "space-between", gap: 8, alignItems: "flex-start" }}>
                       <div style={{ minWidth: 0 }}>
-                        <div className="line-clamp-2" style={{ fontWeight: 600, fontSize: 16, lineHeight: 1.4 }}>{item.name}</div>
+                        <div className="line-clamp-2" style={{ fontWeight: 600, fontSize: 15, lineHeight: 1.35 }}>{item.name}</div>
                         <div className="mm-cap">{money(item.price)} each</div>
                       </div>
                       <button type="button" className="mm-del" onClick={() => dispatch(removeFromCart(item.id))} aria-label={`Remove ${item.name}`} style={{ margin: "-8px -10px 0 0" }}>
@@ -120,7 +113,7 @@ const MiniCart = () => {
                         </button>
                       </div>
                       <div style={{ textAlign: "right" }}>
-                        <span className="mm-serif" style={{ fontSize: 19, fontWeight: 600 }}>{money(item.price * item.quantity)}</span>
+                        <span className="mm-serif" style={{ fontSize: 17, fontWeight: 600 }}>{money(item.price * item.quantity)}</span>
                         {item.mrp > item.price && <s className="mm-cap" style={{ marginLeft: 6 }}>{money(item.mrp * item.quantity)}</s>}
                       </div>
                     </div>
@@ -132,19 +125,15 @@ const MiniCart = () => {
         </div>
 
         {items.length > 0 && (
-          <div style={{ padding: "16px 28px 24px", borderTop: "1px solid var(--mm-line)", background: "var(--mm-sand)" }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
-              <span style={{ fontSize: 16, fontWeight: 500 }}>Subtotal</span>
-              <span className="mm-serif" style={{ fontSize: 28, fontWeight: 600 }}>{money(totalPrice)}</span>
+          <div style={{ display: "flex", alignItems: "center", gap: 16, padding: "12px 24px 16px", borderTop: "1px solid var(--mm-line)", background: "var(--mm-bg)" }}>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div className="mm-cap" style={{ fontSize: 13 }}>Subtotal</div>
+              <div className="mm-serif" style={{ fontSize: 22, fontWeight: 600, lineHeight: 1.2 }}>{money(totalPrice)}</div>
             </div>
-            <div className="mm-cap" style={{ margin: "2px 0 16px" }}>Delivery charge and coupons are added at checkout</div>
-            <Link href="/checkout" onClick={close} className="mm-btn mm-btn-d" style={{ width: "100%" }}>
-              Go to checkout
-              <Svg><path d="M5 12h14M13 6l6 6-6 6" /></Svg>
+            <Link href="/checkout" onClick={close} className="mm-btn mm-btn-d" style={{ minHeight: 48, padding: "0 24px", fontSize: 15, flex: "none" }}>
+              Checkout
+              <Svg size={16}><path d="M5 12h14M13 6l6 6-6 6" /></Svg>
             </Link>
-            <button type="button" onClick={close} style={{ display: "flex", alignItems: "center", justifyContent: "center", width: "100%", minHeight: 44, marginTop: 8, fontSize: 15, fontWeight: 600, color: "var(--mm-green)", background: "none", border: 0, cursor: "pointer" }}>
-              Continue shopping
-            </button>
           </div>
         )}
       </aside>

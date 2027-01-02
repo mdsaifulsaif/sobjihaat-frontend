@@ -42,6 +42,21 @@ export const subscriptionApi = baseApi.injectEndpoints({
       invalidatesTags: ['Subscriptions'],
     }),
 
+    // নিজের মতো প্ল্যান: admin ফোন করে item আর দাম ঠিক করে
+    requestCustomPlan: builder.mutation<
+      { success: boolean; message: string; data: { _id: string } },
+      {
+        customerName: string;
+        customerPhone: string;
+        deliveryAddress: string;
+        basePackage: string;
+        items: { itemName: string; quantity: string }[];
+        note?: string;
+      }
+    >({
+      query: (body) => ({ url: '/custom-plans', method: 'POST', body }),
+    }),
+
     getMySubscriptions: builder.query<{ success: boolean; data: any[] }, void>({
       query: () => ({
         url: '/subscriptions/my-subscriptions',
@@ -52,4 +67,4 @@ export const subscriptionApi = baseApi.injectEndpoints({
   }),
 });
 
-export const { useCreateSubscriptionMutation, useGetMySubscriptionsQuery } = subscriptionApi;
+export const { useCreateSubscriptionMutation, useRequestCustomPlanMutation, useGetMySubscriptionsQuery } = subscriptionApi;

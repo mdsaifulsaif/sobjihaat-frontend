@@ -23,7 +23,7 @@ interface Brand {
 export default async function BrandsPage() {
   const brandsResponse = await serverFetch<any>(
     "/brands?status=active&isDeleted=false&limit=100",
-    { tags: ["brands"] }
+    { tags: ["brands"], required: true }
   );
 
   const brands: Brand[] = brandsResponse?.data || [];

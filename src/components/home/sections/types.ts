@@ -11,7 +11,8 @@ export type SectionType =
   | "deliveryCharges"
   | "reviews"
   | "coverage"
-  | "offers";
+  | "offers"
+  | "deals";
 
 export interface HomeSectionData {
   _id: string;
@@ -34,6 +35,16 @@ export interface HomeSectionData {
   secondaryLink?: string;
   bgColor?: string;
   highlightPlan?: string;
+  slider?: boolean;
+  dealBanners?: DealBanner[];
+}
+
+export interface DealBanner {
+  title: string;
+  subtitle?: string;
+  image: string;
+  link?: string;
+  bgColor?: string;
 }
 
 export interface BannerItem {

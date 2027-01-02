@@ -9,6 +9,8 @@ import toast from "react-hot-toast";
 interface ProductCardProps {
   product: any;
   onQuickView?: () => void;
+  // row: ছবি বাঁয়ে, লেখা ডানে (home এর deals অংশে)
+  layout?: "column" | "row";
 }
 
 // ছবির পেছনের হালকা রং — product id থেকে ঠিক হয়, তাই প্রতিবার একই থাকে
@@ -25,7 +27,7 @@ const PlusIcon = () => (
   </svg>
 );
 
-const ProductCard: React.FC<ProductCardProps> = ({ product, onQuickView }) => {
+const ProductCard: React.FC<ProductCardProps> = ({ product, onQuickView, layout = "column" }) => {
   const dispatch = useAppDispatch();
 
   const productId = product._id || product.id;
@@ -126,7 +128,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, onQuickView }) => {
 
   return (
     <div
-      className="mm-pcard"
+      className={layout === "row" ? "mm-pcard mm-pcard-row" : "mm-pcard"}
       role="button"
       tabIndex={0}
       onClick={onQuickView}
@@ -158,7 +160,8 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, onQuickView }) => {
 
       <div className="mm-pbody">
         <div style={{ flex: 1 }}>
-          <div className="line-clamp-2" style={{ fontWeight: 600, fontSize: 16, lineHeight: 1.4 }}>{productName}</div>
+          {/* নাম এক লাইনের হলেও দুই লাইনের জায়গা — সব card এ দাম একই উচ্চতায় */}
+          <div className="line-clamp-2" style={{ fontWeight: 600, fontSize: 16, lineHeight: 1.4, minHeight: "2.8em" }}>{productName}</div>
           <div className="mm-cap" style={{ marginTop: 2 }}>{unitText}</div>
         </div>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, marginTop: 8 }}>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import DeliveryWhen from "@/components/shared/DeliveryWhen";
 import {
   useGetMyAssignedOrdersQuery,
   useMarkOutForDeliveryMutation,
@@ -267,6 +268,7 @@ const AssignedOrdersTable = () => {
                         >
                           <FiCopy size={11} /> Copy
                         </button>
+                        <div><DeliveryWhen order={order} /></div>
                       </td>
 
                       <td className="px-4 py-4">

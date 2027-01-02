@@ -6,6 +6,7 @@ import toast from "react-hot-toast";
 import { useAppDispatch } from "@/redux";
 import { addToCart } from "@/redux/slices/cartSlice";
 import SubscriptionModal from "@/components/shared/SubscriptionModal";
+import CustomPlanModal from "@/components/subscription/CustomPlanModal";
 import type { HomeSectionData } from "./types";
 
 const money = (n: number) => `৳${Number(n).toLocaleString("en-US")}`;
@@ -38,6 +39,7 @@ export default function SubscriptionPlans({ section }: { section: HomeSectionDat
   const router = useRouter();
   const dispatch = useAppDispatch();
   const [selected, setSelected] = useState<any | null>(null);
+  const [customOpen, setCustomOpen] = useState(false);
   // কোন card টা সামনে (cream bg) — শুরুতে highlight করা plan, ক্লিক করলে সেটা
   const [active, setActive] = useState<number | null>(null);
 
@@ -122,7 +124,7 @@ export default function SubscriptionPlans({ section }: { section: HomeSectionDat
                 </div>
                 {plan.items.length > 0 && (
                   <ul className="mm-pl" style={{ color: hi ? undefined : "#E6EEE5" }}>
-                    {plan.items.slice(0, 6).map((item, k) => <li key={k}>{item}</li>)}
+                    {plan.items.map((item, k) => <li key={k}>{item}</li>)}
                   </ul>
                 )}
                 <button
@@ -137,7 +139,21 @@ export default function SubscriptionPlans({ section }: { section: HomeSectionDat
             );
           })}
         </div>
+
+        {/* কাস্টম: customer item বাড়ায়/কমায়, admin ফোন করে দাম ঠিক করে */}
+        <div style={{ marginTop: 40, display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "center", gap: "12px 20px", textAlign: "center" }}>
+          <span style={{ color: "#CFDCCF", fontSize: 16 }}>আপনার যা লাগে তা এখানে নেই?</span>
+          <button
+            type="button"
+            className="mm-btn"
+            onClick={() => setCustomOpen(true)}
+            style={{ borderColor: "var(--mm-cream)", color: "var(--mm-cream)", background: "transparent" }}
+          >
+            নিজের মতো প্ল্যান চান
+          </button>
+        </div>
       </div>
+      {customOpen && <CustomPlanModal onClose={() => setCustomOpen(false)} plans={plans} startPlan={plans[current]?._id} />}
       <SubscriptionModal isOpen={Boolean(selected)} onClose={() => setSelected(null)} product={selected} />
     </section>
   );

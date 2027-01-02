@@ -21,7 +21,7 @@ const BagIcon = () => (
 );
 
 export default async function CategoriesPage() {
-  const res = await serverFetch<{ data?: CategoryItem[] }>("/categories?status=active&limit=200", { tags: ["categories"] });
+  const res = await serverFetch<{ data?: CategoryItem[] }>("/categories?status=active&limit=200", { tags: ["categories"], required: true });
   const tree = buildCategoryTree(res?.data || []);
 
   return (

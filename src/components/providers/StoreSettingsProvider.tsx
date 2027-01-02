@@ -27,14 +27,14 @@ export const DEFAULT_STORE_SETTINGS: StoreSettings = {
   phone: "01783-176838",
   whatsapp: "01522-114096",
   address: "Barisal city, Bangladesh",
-  serviceHours: "7 days · 7:00 AM – 10:00 PM",
+  serviceHours: "Every day · 8:00 AM – 5:00 PM", // server না পেলে — আসল মান Order Hours থেকে
   announcement: "Free delivery on your first order · 40–60 min across Barisal city",
   socialLinks: { facebook: "", instagram: "", youtube: "", tiktok: "" },
 };
 
 /** "01783-176838" → "8801783176838" (tel: / wa.me লিংকের জন্য) */
 export const intlNumber = (phone: string) => {
-  const digits = phone.replace(/\D/g, "");
+  const digits = String(phone || "").replace(/\D/g, "");
   if (digits.startsWith("880")) return digits;
   if (digits.startsWith("0")) return `88${digits}`;
   return digits;

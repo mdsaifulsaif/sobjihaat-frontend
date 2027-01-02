@@ -6,7 +6,9 @@ import Image from "next/image";
 import { useSession } from "next-auth/react";
 import { useAppDispatch, useAppSelector } from "@/redux";
 import { clearCart, setPlacingOrder } from "@/redux/slices/cartSlice";
-import { useCreateOrderMutation } from "@/redux/api/orderApi";
+import { useCreateOrderMutation, useGetOrderHoursQuery } from "@/redux/api/orderApi";
+import { dayLabel, dhakaDateKey, formatTime, slotLabel } from "@/lib/orderHours";
+import { clearCheckoutKey, getCheckoutKey } from "@/lib/checkoutKey";
 import {
   useGetPaymentConfigQuery,
   useInitOnlinePaymentMutation,
@@ -25,14 +27,6 @@ interface Area {
   name: string;
   isActive: boolean;
 }
-
-// ===== Delivery Time Slots =====
-const DELIVERY_TIME_SLOTS = [
-  { label: "09:00 AM - 11:00 AM", startHour: 9, startMinute: 0 },
-  { label: "11:00 AM - 01:00 PM", startHour: 11, startMinute: 0 },
-  { label: "02:00 PM - 04:00 PM", startHour: 14, startMinute: 0 },
-  { label: "04:00 PM - 06:00 PM", startHour: 16, startMinute: 0 },
-];
 
 const money = (n: number) => `৳${Number(n || 0).toLocaleString("en-US")}`;
 
@@ -145,33 +139,19 @@ const CheckoutContent = () => {
   const [wantsCustomTime, setWantsCustomTime] = useState(false);
   const [customTime, setCustomTime] = useState("");
 
-  // Delivery Time slot calculation
-  const isSlotDisabled = (slot: (typeof DELIVERY_TIME_SLOTS)[0]) => {
-    // Pre-order is for next day (tomorrow) -> always allowed
-    if (orderMode === "preorder") {
-      return false;
-    }
-
-    // Normal order is for today -> compare with current time
-    const now = new Date();
-    const currentMinutes = now.getHours() * 60 + now.getMinutes();
-    const slotStartMinutes = slot.startHour * 60 + slot.startMinute;
-
-    return currentMinutes >= slotStartMinutes;
-  };
-
-  const allSlotsDisabled =
-    orderMode === "normal" &&
-    DELIVERY_TIME_SLOTS.every((slot) => isSlotDisabled(slot));
-
-  useEffect(() => {
-    if (wantsCustomTime && customTime) {
-      const selected = DELIVERY_TIME_SLOTS.find((s) => s.label === customTime);
-      if (selected && isSlotDisabled(selected)) {
-        setCustomTime("");
-      }
-    }
-  }, [orderMode, wantsCustomTime]);
+  // ✅ Order নেওয়ার সময় আর slot dashboard থেকে; আজ/কাল আর কোন slot খোলা তা server (বাংলাদেশ সময়) বলে
+  const { data: hoursRes } = useGetOrderHoursQuery(undefined, { pollingInterval: 60_000, refetchOnFocus: true });
+  const hours = hoursRes?.data;
+  const ordersClosed = hours ? !hours.acceptingOrders : false;
+  const todayClosed = hours ? !hours.status.asapToday : false; // আজকের শেষ order এর সময় পার
+  const slots = hours?.slots || [];
+  const effectiveMode = todayClosed ? "preorder" : orderMode;
+  const isSlotDisabled = (start: string) =>
+    effectiveMode === "normal" && !hours?.status.todaySlots.find((s) => s.start === start)?.available;
+  const allSlotsDisabled = effectiveMode === "normal" && slots.length > 0 && slots.every((s) => isSlotDisabled(s.start));
+  const selectedSlot = slots.find((s) => s.start === customTime);
+  // বেছে রাখা slot সময় পার হয়ে বন্ধ হলে সরিয়ে দেওয়া (render এর সময় হিসাব, আলাদা state নয়)
+  const chosenTime = customTime && selectedSlot && !isSlotDisabled(customTime) ? customTime : "";
 
   // ✅ Location Verification state (Check if customer orders from outside Barisal)
   const [deviceCoords, setDeviceCoords] = useState<{ lat: number; lng: number } | null>(null);
@@ -236,10 +216,8 @@ const CheckoutContent = () => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  const todayStr = new Date().toISOString().split("T")[0];
-  const tomorrowStr = new Date(Date.now() + 86400000)
-    .toISOString()
-    .split("T")[0];
+  const todayStr = hours?.status.today || dhakaDateKey();
+  const tomorrowStr = hours?.status.tomorrow || dhakaDateKey(new Date(), 1);
 
   useEffect(() => {
     setCustomTime("");
@@ -285,7 +263,11 @@ const CheckoutContent = () => {
       return;
     }
     // ✅ সময় নির্বাচন সম্পূর্ণ optional — শুধু toggle অন থাকলে ও খালি রাখলে error
-    if (wantsCustomTime && !customTime) {
+    if (ordersClosed) {
+      toast.error(hours?.closedMessage || "We're not taking orders right now.");
+      return;
+    }
+    if (wantsCustomTime && !chosenTime) {
       toast.error("অনুগ্রহ করে ডেলিভারি সময় নির্বাচন করুন");
       return;
     }
@@ -318,23 +300,27 @@ const CheckoutContent = () => {
 
     // ✅ Pre-order হলে সবসময় deliveryDate = tomorrow, কিন্তু deliveryTime শুধু user বেছে নিলেই যাবে
     // ✅ Normal order হলে টগল অন থাকলেই today + time যাবে, নাহলে কিছুই যাবে না (ASAP)
-    if (orderMode === "preorder") {
+    if (effectiveMode === "preorder") {
       orderData.deliveryDate = tomorrowStr;
-      if (wantsCustomTime && customTime) {
-        orderData.deliveryTime = customTime;
+      if (wantsCustomTime && chosenTime) {
+        orderData.deliveryTime = chosenTime;
       }
-    } else if (wantsCustomTime && customTime) {
+    } else if (wantsCustomTime && chosenTime) {
       orderData.deliveryDate = todayStr;
-      orderData.deliveryTime = customTime;
+      orderData.deliveryTime = chosenTime;
     }
 
     if (orderData.paymentMethod === "online" && !onlinePaymentEnabled) {
       orderData.paymentMethod = "cod";
     }
 
+    // একই checkout আবার পাঠালে (double click/দুই tab/timeout) দ্বিতীয় order হয় না
+    orderData.requestKey = getCheckoutKey(orderData);
+
     dispatch(setPlacingOrder(true));
     try {
       const res: any = await createOrder(orderData).unwrap();
+      clearCheckoutKey();
       const created = res?.data;
       const orderRef = encodeURIComponent(created?.orderNumber || "");
 
@@ -392,8 +378,8 @@ const CheckoutContent = () => {
 
   const freeShip = Boolean((appliedCoupon as any)?.freeShipping || shippingPreview?.data?.isFirstOrder);
   const itemCount = items.reduce((s, i) => s + i.quantity, 0);
-  const slotsOn = orderMode === "preorder" || wantsCustomTime;
-  const tomorrowLabel = new Date(tomorrowStr).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "short" });
+  const slotsOn = effectiveMode === "preorder" || wantsCustomTime;
+  const tomorrowLabel = dayLabel(tomorrowStr);
 
   return (
     <main className="mm-wrap" style={{ paddingTop: 28, paddingBottom: 120 }}>
@@ -460,15 +446,39 @@ const CheckoutContent = () => {
           </Section>
 
           <Section n={3} title="Delivery time">
+            {ordersClosed ? (
+              <div className="mm-ck-notice mm-ck-notice-warn" role="alert">
+                <strong>We&apos;re not taking orders right now</strong>
+                <span>{hours?.closedMessage || "Please check back a little later."}</span>
+              </div>
+            ) : todayClosed ? (
+              <div className="mm-ck-notice" role="status">
+                <strong>Today&apos;s orders are closed</strong>
+                <span>
+                  We take same-day orders until {formatTime(hours!.lastOrderTime)}. Your order will be delivered tomorrow, {tomorrowLabel}.
+                </span>
+              </div>
+            ) : hours?.status.beforeOpening ? (
+              <div className="mm-ck-notice" role="status">
+                <span>We start delivering at {formatTime(hours.openTime)}. Orders placed now go out first.</span>
+              </div>
+            ) : null}
             <div role="radiogroup" aria-label="Order type" className="mm-ck-2">
               {(["normal", "preorder"] as const).map((mode) => {
-                const on = orderMode === mode;
+                const on = effectiveMode === mode;
+                const off = mode === "normal" && todayClosed;
                 return (
-                  <button key={mode} type="button" role="radio" aria-checked={on} className="mm-ck-opt" onClick={() => setOrderMode(mode)}>
+                  <button key={mode} type="button" role="radio" aria-checked={on} disabled={off} className="mm-ck-opt" onClick={() => setOrderMode(mode)}>
                     <Radio on={on} />
                     <span>
-                      <span style={{ display: "block", fontWeight: 600, fontSize: 16 }}>{mode === "normal" ? "Normal order" : "Pre-order"}</span>
-                      <span className="mm-cap" style={{ display: "block" }}>{mode === "normal" ? "Today, as soon as possible" : tomorrowLabel}</span>
+                      <span style={{ display: "block", fontWeight: 600, fontSize: 16 }}>{mode === "normal" ? "Today" : "Tomorrow"}</span>
+                      <span className="mm-cap" style={{ display: "block" }}>
+                        {mode === "normal"
+                          ? off
+                            ? `Closed · orders until ${formatTime(hours!.lastOrderTime)}`
+                            : "As soon as possible"
+                          : tomorrowLabel}
+                      </span>
                     </span>
                   </button>
                 );
@@ -478,7 +488,7 @@ const CheckoutContent = () => {
             <div style={{ display: "flex", alignItems: "center", gap: 16, marginTop: 16, padding: "14px 18px", borderRadius: "var(--mm-r)", background: "#F1EEE5" }}>
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ fontWeight: 600, fontSize: 16 }}>Want delivery at a specific time?</div>
-                <div className="mm-cap" style={{ marginTop: 2 }}>{orderMode === "preorder" ? "If not, it arrives tomorrow during the day" : "If not, it arrives as soon as possible"}</div>
+                <div className="mm-cap" style={{ marginTop: 2 }}>{effectiveMode === "preorder" ? "If not, it arrives tomorrow during the day" : "If not, it arrives as soon as possible"}</div>
               </div>
               <button
                 type="button"
@@ -500,31 +510,34 @@ const CheckoutContent = () => {
 
             {wantsCustomTime && (
               <div style={{ marginTop: 20 }}>
-                <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 10 }}>{orderMode === "preorder" ? "Choose a time for tomorrow" : "Choose a time for today"}</div>
+                <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 10 }}>{effectiveMode === "preorder" ? "Choose a time for tomorrow" : "Choose a time for today"}</div>
                 <div role="radiogroup" aria-label="Time slots" className="mm-ck-2">
-                  {DELIVERY_TIME_SLOTS.map((slot) => {
-                    const off = isSlotDisabled(slot);
-                    const on = customTime === slot.label;
+                  {slots.map((slot) => {
+                    const off = isSlotDisabled(slot.start);
+                    const on = chosenTime === slot.start;
                     return (
                       <button
-                        key={slot.label}
+                        key={slot.start}
                         type="button"
                         role="radio"
                         aria-checked={on}
                         disabled={off}
                         className="mm-ck-slot"
-                        onClick={() => setCustomTime(slot.label)}
+                        onClick={() => setCustomTime(slot.start)}
                         style={on ? { background: "var(--mm-green)", color: "var(--mm-cream)", borderColor: "var(--mm-green)" } : undefined}
                       >
-                        <span>{slot.label}</span>
-                        <span style={{ fontSize: 13, fontWeight: 500, opacity: 0.8 }}>{off ? "Not available" : orderMode === "preorder" ? "Tomorrow" : "Today"}</span>
+                        <span>{slotLabel(slot)}</span>
+                        <span style={{ fontSize: 13, fontWeight: 500, opacity: 0.8 }}>{off ? "Not available" : effectiveMode === "preorder" ? "Tomorrow" : "Today"}</span>
                       </button>
                     );
                   })}
                 </div>
+                {slots.length === 0 && (
+                  <p className="mm-cap" style={{ marginTop: 10, fontSize: 14 }}>No time slots are set right now — we&apos;ll deliver as soon as possible.</p>
+                )}
                 {allSlotsDisabled && (
                   <p className="mm-cap" style={{ marginTop: 10, fontSize: 14, color: "var(--mm-rust)" }}>
-                    আজকের সব স্লট শেষ। দ্রুত ডেলিভারির জন্য টগল বন্ধ করুন, অথবা Pre-order বাছুন।
+                    আজকের সব স্লট শেষ। দ্রুত ডেলিভারির জন্য টগল বন্ধ করুন, অথবা কালকের order বাছুন।
                   </p>
                 )}
               </div>
@@ -648,8 +661,14 @@ const CheckoutContent = () => {
             {couponDiscount > 0 && (
               <div className="mm-row" style={{ color: "var(--mm-green)" }}><span>Coupon ({appliedCoupon?.code})</span><span>−{money(couponDiscount)}</span></div>
             )}
-            {slotsOn && customTime && (
-              <div className="mm-row"><span style={{ color: "#3E4A41" }}>Delivery time</span><span>{orderMode === "preorder" ? "Tomorrow" : "Today"}, {customTime}</span></div>
+            {(effectiveMode === "preorder" || (slotsOn && selectedSlot && chosenTime)) && (
+              <div className="mm-row">
+                <span style={{ color: "#3E4A41" }}>Delivery time</span>
+                <span>
+                  {effectiveMode === "preorder" ? "Tomorrow" : "Today"}
+                  {slotsOn && selectedSlot && chosenTime ? `, ${slotLabel(selectedSlot)}` : ""}
+                </span>
+              </div>
             )}
             <div className="mm-row" style={{ borderTop: "1px solid #ECE8DC", marginTop: 8, paddingTop: 14, fontWeight: 700, fontSize: 17, alignItems: "baseline" }}>
               <span>Total</span>
@@ -663,7 +682,7 @@ const CheckoutContent = () => {
             </p>
           )}
 
-          <button type="submit" form="checkout-form" className="mm-btn mm-btn-d" style={{ width: "100%", marginTop: 20 }} disabled={isPlacingOrder || isShippingLoading}>
+          <button type="submit" form="checkout-form" className="mm-btn mm-btn-d" style={{ width: "100%", marginTop: 20 }} disabled={isPlacingOrder || isShippingLoading || ordersClosed}>
             {isPlacingOrder ? "Confirming order…" : `Place order · ${money(grandTotal)}`}
           </button>
           <p className="mm-cap" style={{ textAlign: "center", marginTop: 12 }}>

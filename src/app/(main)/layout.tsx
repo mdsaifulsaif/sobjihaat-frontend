@@ -3,6 +3,7 @@ import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import MiniCart from "@/components/shared/MiniCart";
 import FloatingCartButton from "@/components/shared/FloatingCartButton";
+import CartFly from "@/components/shared/CartFly";
 import ComplainModal from "@/components/modals/ComplainModal";
 import WhatsAppLiveChat from "@/components/chat/WhatsAppLiveChat";
 import { StoreSettingsProvider } from "@/components/providers/StoreSettingsProvider";
@@ -28,6 +29,7 @@ export default async function MainLayout({ children }: Readonly<{ children: Reac
         <main>{children}</main>
         <MiniCart />
         <FloatingCartButton />
+        <CartFly />
         <ComplainModal />
         <WhatsAppLiveChat />
         <OfferPopup popup={popupRes?.data ?? null} />

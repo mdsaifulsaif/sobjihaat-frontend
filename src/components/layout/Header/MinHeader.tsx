@@ -270,6 +270,7 @@ const MinHeader = ({ onToggleMobile }: MinHeaderProps) => {
           <button
             type="button"
             className="mm-cartbtn"
+            data-cart-target
             onClick={() => dispatch(openMiniCart())}
             aria-label={`Cart, ${mounted ? totalQuantity : 0} items, ৳${mounted ? totalPrice : 0}`}
           >

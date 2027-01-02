@@ -52,7 +52,7 @@ const FloatingCartButton = () => {
         <>
             {/* desktop: ডান পাশে cart tab */}
             {!isCheckoutPage && !isCartEmpty && (
-                <button type="button" onClick={() => dispatch(openMiniCart())} className="mm-fcart" aria-label={`Open cart, ${items.length} items`}>
+                <button type="button" onClick={() => dispatch(openMiniCart())} className="mm-fcart" data-cart-target aria-label={`Open cart, ${items.length} items`}>
                     {bag(24)}
                     <span style={{ fontSize: 13, opacity: 0.85 }}>{items.length} item{items.length === 1 ? '' : 's'}</span>
                     <span style={{ fontSize: 15, fontWeight: 700 }}>৳{Number(totalPrice).toLocaleString('en-US')}</span>
@@ -75,7 +75,7 @@ const FloatingCartButton = () => {
                     </button>
                 )}
 
-                <button type="button" onClick={() => dispatch(openMiniCart())} className="mm-mbar-ic" aria-label="Open cart">
+                <button type="button" onClick={() => dispatch(openMiniCart())} className="mm-mbar-ic" data-cart-target aria-label="Open cart">
                     {bag(20)}
                     {items.length > 0 && <span className="mm-badge" style={{ top: -4, right: -4 }}>{items.length}</span>}
                 </button>

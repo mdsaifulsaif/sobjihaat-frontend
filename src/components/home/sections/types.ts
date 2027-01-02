@@ -34,6 +34,7 @@ export interface HomeSectionData {
   secondaryLink?: string;
   bgColor?: string;
   highlightPlan?: string;
+  slider?: boolean;
 }
 
 export interface BannerItem {

@@ -17,26 +17,32 @@ type HomeCategory = { _id: string; slug: string; name: string; image?: string };
 export default function CategoryGrid({ section, categories }: { section: HomeSectionData; categories: HomeCategory[] }) {
   const list = categories.slice(0, section.limit || 20);
   if (!list.length) return null;
+  const tiles = list.map((cat) => (
+    <Link key={cat._id} href={`/category/${cat.slug}`} className="mm-cat">
+      <span className="mm-cico">
+        {cat.image ? (
+          <Image src={cat.image} alt="" fill sizes="(max-width: 700px) 33vw, 130px" className="object-contain p-3" />
+        ) : (
+          <BagIcon />
+        )}
+      </span>
+      <span className="mm-cat-name" style={{ fontWeight: 600, fontSize: 15, lineHeight: 1.35 }}>{cat.name}</span>
+    </Link>
+  ));
   return (
     <section className="mm-wrap mm-sec" id="categories" style={{ paddingTop: 64 }}>
       <SectionHead eyebrow={section.eyebrow} title={section.title} linkLabel={section.viewAllLabel} linkHref={section.viewAllLink || "/categories"} />
-      {/* tile এর মাপ সবসময় এক (৮টা এক লাইনে); কম হলে মাঝখানে, বেশি হলে slide */}
-      <Rail className="mm-prow mm-crow" label="categories" resetKey={list.length}>
-        {list.map((cat) => {
-          return (
-            <Link key={cat._id} href={`/category/${cat.slug}`} className="mm-cat">
-              <span className="mm-cico">
-                {cat.image ? (
-                  <Image src={cat.image} alt="" fill sizes="(max-width: 700px) 25vw, 120px" className="object-contain p-3" />
-                ) : (
-                  <BagIcon />
-                )}
-              </span>
-              <span className="mm-cat-name" style={{ fontWeight: 600, fontSize: 15, lineHeight: 1.35 }}>{cat.name}</span>
-            </Link>
-          );
-        })}
-      </Rail>
+      {/* tile এর মাপ সবসময় এক (desktop এ ৯টা, mobile এ ৩টা এক লাইনে); কম হলে মাঝখানে।
+          dashboard থেকে slider চালু থাকলে এক লাইনে slide, নাহলে সারি সারি */}
+      {section.slider ? (
+        <Rail className="mm-prow mm-crow" label="categories" resetKey={list.length}>
+          {tiles}
+        </Rail>
+      ) : (
+        <div className="mm-cgrid">
+          {tiles}
+        </div>
+      )}
     </section>
   );
 }

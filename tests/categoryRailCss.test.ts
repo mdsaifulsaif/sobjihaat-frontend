@@ -12,7 +12,17 @@ describe("home category rail", () => {
   it("কলাম সংখ্যা category এর সংখ্যা থেকে আসে না", () => {
     expect(grid).not.toMatch(/--mm-cols|list\.length,\s*10/);
     expect(grid).toContain('className="mm-prow mm-crow"');
-    expect(css).toMatch(/\.mm-prow\.mm-crow \{ --per: 8;/);
+    expect(grid).toContain('className="mm-cgrid"');
+    expect(css).toContain(".mm-cgrid, .mm-prow.mm-crow { --per: 9; --gap: 20px; }");
+  });
+
+  it("mobile এ এক লাইনে ৩টা", () => {
+    expect(css).toContain("@media (max-width: 700px) { .mm-cgrid, .mm-prow.mm-crow { --per: 3;");
+  });
+
+  it("slider শুধু dashboard থেকে চালু থাকলে", () => {
+    expect(grid).toMatch(/section\.slider \?/);
+    expect(css).toContain(".mm-cgrid { display: flex; flex-wrap: wrap; justify-content: center;");
   });
 
   it("কম category মাঝখানে থাকে", () => {

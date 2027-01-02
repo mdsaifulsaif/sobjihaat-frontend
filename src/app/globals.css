@@ -940,6 +940,8 @@ input:focus-visible + .mm-rider-drop { outline: 2px solid var(--mm-green); outli
 .mm-prow-track { display: flex; gap: var(--gap); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 4px 0; }
 .mm-prow-track::-webkit-scrollbar { display: none; }
 .mm-prow-track > * { flex: 0 0 calc((100% - (var(--per) - 1) * var(--gap)) / var(--per)); min-width: 0; scroll-snap-align: start; }
+/* card গুলো সারির সবচেয়ে লম্বাটার সমান (height: 100% flex এর ভেতরে কাজ করে না, তাই stretch) */
+.mm-prow-track > .mm-pcard { height: auto; align-self: stretch; }
 .mm-prow-btn { position: absolute; top: 34%; z-index: 2; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--mm-line); background: #fff; color: var(--mm-ink); display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 6px 18px rgba(23, 38, 30, .12); transition: background .15s, color .15s; }
 .mm-prow-btn:hover { background: var(--mm-green); color: var(--mm-cream); border-color: var(--mm-green); }
 .mm-prow-btn.prev { left: -22px; }
@@ -951,15 +953,15 @@ input:focus-visible + .mm-rider-drop { outline: 2px solid var(--mm-green); outli
   .mm-prow:not(.mm-prow-compact):not(.mm-crow) .mm-prow-track { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; overflow: visible; padding: 0; }
   .mm-prow:not(.mm-prow-compact):not(.mm-crow) .mm-prow-btn { display: none; }
 }
-/* Home category: tile এর মাপ ঠিক (৯ → ৭ → ৫ → mobile এ ৩টা এক লাইনে), কম থাকলে মাঝখানে।
+/* Home category: tile এর মাপ ঠিক (১২ → ৮ → ৫ → mobile এ ৩টা এক লাইনে), কম থাকলে মাঝখানে।
    mm-cgrid = সারি সারি (default), mm-crow = এক লাইনে slide (dashboard থেকে চালু) */
-.mm-cgrid, .mm-prow.mm-crow { --per: 9; --gap: 20px; }
+.mm-cgrid, .mm-prow.mm-crow { --per: 12; --gap: 16px; }
 .mm-cgrid { display: flex; flex-wrap: wrap; justify-content: center; gap: 24px var(--gap); }
 .mm-cgrid > * { flex: 0 0 calc((100% - (var(--per) - 1) * var(--gap)) / var(--per)); min-width: 0; }
 .mm-crow .mm-prow-track > :first-child { margin-left: auto; }
 .mm-crow .mm-prow-track > :last-child { margin-right: auto; }
 .mm-crow .mm-prow-btn { top: 38%; }
-@media (max-width: 1100px) { .mm-cgrid, .mm-prow.mm-crow { --per: 7; } }
+@media (max-width: 1100px) { .mm-cgrid, .mm-prow.mm-crow { --per: 8; } }
 @media (max-width: 860px) { .mm-cgrid, .mm-prow.mm-crow { --per: 5; } }
 @media (max-width: 700px) { .mm-cgrid, .mm-prow.mm-crow { --per: 3; --gap: 12px; } }
 

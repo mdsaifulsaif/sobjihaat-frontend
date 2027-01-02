@@ -158,7 +158,8 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, onQuickView }) => {
 
       <div className="mm-pbody">
         <div style={{ flex: 1 }}>
-          <div className="line-clamp-2" style={{ fontWeight: 600, fontSize: 16, lineHeight: 1.4 }}>{productName}</div>
+          {/* নাম এক লাইনের হলেও দুই লাইনের জায়গা — সব card এ দাম একই উচ্চতায় */}
+          <div className="line-clamp-2" style={{ fontWeight: 600, fontSize: 16, lineHeight: 1.4, minHeight: "2.8em" }}>{productName}</div>
           <div className="mm-cap" style={{ marginTop: 2 }}>{unitText}</div>
         </div>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, marginTop: 8 }}>

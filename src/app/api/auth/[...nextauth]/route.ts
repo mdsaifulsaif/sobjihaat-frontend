@@ -187,6 +187,8 @@ const authOptions: NextAuthOptions = {
                 firstName: user.name?.split(" ")[0] || "Google",
                 lastName: user.name?.split(" ").slice(1).join(" ") || "User",
                 googleId: account.providerAccountId,
+                // ✅ backend Google এর কাছে এটা যাচাই করে — email/googleId বিশ্বাস করে না
+                idToken: account.id_token,
                 avatarUrl: user.image || undefined,
               }),
             }

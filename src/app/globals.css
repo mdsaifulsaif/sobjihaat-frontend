@@ -953,6 +953,33 @@ input:focus-visible + .mm-rider-drop { outline: 2px solid var(--mm-green); outli
   .mm-prow:not(.mm-prow-compact):not(.mm-crow) .mm-prow-track { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; overflow: visible; padding: 0; }
   .mm-prow:not(.mm-prow-compact):not(.mm-crow) .mm-prow-btn { display: none; }
 }
+/* ===== Home deals: বাঁয়ে offer banner, ডানে ২ কলামে ৪টা product (ছবি বাঁয়ে, লেখা ডানে) ===== */
+.mm-deals { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 20px; }
+.mm-deals-banners { display: grid; grid-template-rows: 1fr 1fr; gap: 20px; }
+.mm-deals-banners.is-single { grid-template-rows: 1fr; }
+.mm-deal-banner { position: relative; display: flex; align-items: center; gap: 16px; min-height: 200px; padding: 24px; border-radius: var(--mm-r); background: var(--mm-cream); border: 1px solid var(--mm-line-soft); color: var(--mm-ink); overflow: hidden; transition: box-shadow .2s; }
+a.mm-deal-banner:hover { box-shadow: 0 10px 28px rgba(23, 38, 30, .12); }
+.mm-deal-text { flex: 1; min-width: 0; }
+.mm-deal-title { margin: 0; font-size: 24px; line-height: 1.25; font-weight: 700; letter-spacing: -.01em; }
+.mm-deal-price { margin: 10px 0 0; font-size: 20px; font-weight: 700; color: var(--mm-rust); }
+.mm-deal-cta { display: inline-block; margin-top: 14px; font-size: 14px; font-weight: 600; color: var(--mm-green); border-bottom: 1px solid currentColor; }
+.mm-deal-img { position: relative; flex: none; width: 42%; max-width: 200px; aspect-ratio: 1 / 1; border-radius: 12px; background: #fff; overflow: hidden; }
+.mm-deals-products { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.mm-pcard.mm-pcard-row { flex-direction: row; }
+.mm-pcard-row .mm-pimg { flex: none; width: 42%; aspect-ratio: 1 / 1; border-bottom: 0; border-right: 1px solid var(--mm-line-faint); }
+.mm-pcard-row .mm-pbody { justify-content: center; }
+@media (max-width: 1100px) {
+  .mm-deals { grid-template-columns: minmax(0, 1fr); }
+  .mm-deals-banners { grid-template-rows: none; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mm-deals-banners.is-single { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 700px) {
+  .mm-deals-banners, .mm-deals-products { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .mm-deal-banner { min-height: 150px; padding: 18px; }
+  .mm-deal-title { font-size: 19px; }
+  .mm-deal-price { font-size: 17px; }
+}
+
 /* Home category: tile এর মাপ ঠিক (১২ → ৮ → ৫ → mobile এ ৩টা এক লাইনে), কম থাকলে মাঝখানে।
    mm-cgrid = সারি সারি (default), mm-crow = এক লাইনে slide (dashboard থেকে চালু) */
 .mm-cgrid, .mm-prow.mm-crow { --per: 12; --gap: 16px; }

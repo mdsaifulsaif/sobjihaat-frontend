@@ -9,6 +9,8 @@ import toast from "react-hot-toast";
 interface ProductCardProps {
   product: any;
   onQuickView?: () => void;
+  // row: ছবি বাঁয়ে, লেখা ডানে (home এর deals অংশে)
+  layout?: "column" | "row";
 }
 
 // ছবির পেছনের হালকা রং — product id থেকে ঠিক হয়, তাই প্রতিবার একই থাকে
@@ -25,7 +27,7 @@ const PlusIcon = () => (
   </svg>
 );
 
-const ProductCard: React.FC<ProductCardProps> = ({ product, onQuickView }) => {
+const ProductCard: React.FC<ProductCardProps> = ({ product, onQuickView, layout = "column" }) => {
   const dispatch = useAppDispatch();
 
   const productId = product._id || product.id;
@@ -126,7 +128,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, onQuickView }) => {
 
   return (
     <div
-      className="mm-pcard"
+      className={layout === "row" ? "mm-pcard mm-pcard-row" : "mm-pcard"}
       role="button"
       tabIndex={0}
       onClick={onQuickView}

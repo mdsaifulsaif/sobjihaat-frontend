@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import BrandStrip from "./BrandStrip";
 import CategoryGrid from "./CategoryGrid";
 import CoverageSection from "./CoverageSection";
+import DealsSection from "./DealsSection";
 import DeliveryTiers from "./DeliveryTiers";
 import FeatureStrip from "./FeatureStrip";
 import HeroSection from "./HeroSection";
@@ -49,6 +50,8 @@ export default function HomeSections({ sections, data }: { sections: HomeSection
         return <ReviewSlider section={section} reviews={data.reviews} />;
       case "offers":
         return <OfferCoupons section={section} />;
+      case "deals":
+        return <DealsSection section={section} />;
       case "coverage":
         return <CoverageSection section={section} areas={data.areas} />;
       default:

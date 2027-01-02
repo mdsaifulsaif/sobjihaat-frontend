@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { useCategoryTree } from "@/components/category/categoryTree";
 
 const LINKS = [
+  { href: "/offers", label: "Offers" },
   { href: "/search?filter=featured", label: "Featured" },
   { href: "/search?type=combo", label: "Combo packs" },
   { href: "/#plans", label: "Subscriptions" },

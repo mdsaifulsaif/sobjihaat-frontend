@@ -12,6 +12,7 @@ interface MobileNavProps {
 
 const QUICK_LINKS = [
   { href: "/search", label: "All products" },
+  { href: "/offers", label: "Offers" },
   { href: "/search?filter=featured", label: "Featured" },
   { href: "/search?type=combo", label: "Combo packs" },
   { href: "/track-order", label: "Track order" },

@@ -980,6 +980,37 @@ a.mm-deal-banner:hover { box-shadow: 0 10px 28px rgba(23, 38, 30, .12); }
   .mm-deal-price { font-size: 17px; }
 }
 
+/* ===== Offer (campaign) page: উপরে নাম + ছাড় + সময়, ছবি থাকলে পেছনে ছবি ===== */
+.mm-camp-hero { position: relative; display: flex; align-items: center; min-height: 220px; margin-top: 20px; padding: 40px 48px; border-radius: var(--mm-r); background: var(--mm-green); color: var(--mm-cream); overflow: hidden; }
+.mm-camp-hero.has-img { min-height: 300px; }
+.mm-camp-hero.has-img::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(23, 38, 30, .82) 0%, rgba(23, 38, 30, .45) 55%, rgba(23, 38, 30, 0) 100%); }
+.mm-camp-img { object-fit: cover; }
+.mm-camp-text { position: relative; z-index: 1; max-width: 560px; }
+.mm-camp-badge { display: inline-block; padding: 6px 14px; border-radius: 999px; background: var(--mm-rust); color: #fff; font-size: 14px; font-weight: 700; letter-spacing: .02em; }
+.mm-camp-title { margin: 14px 0 0; font-size: 44px; line-height: 1.15; font-weight: 700; letter-spacing: -.01em; }
+.mm-camp-desc { margin: 12px 0 0; font-size: 17px; line-height: 1.5; opacity: .9; }
+.mm-camp-time { margin: 16px 0 0; font-size: 15px; opacity: .9; }
+.mm-camp-time strong { font-weight: 700; }
+.mm-camp-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.mm-camp-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-top: 28px; }
+.mm-camp-card { margin-top: 0; transition: box-shadow .2s; }
+.mm-camp-card:hover { box-shadow: 0 10px 28px rgba(23, 38, 30, .18); }
+.mm-camp-card .mm-camp-title { font-size: 30px; }
+.mm-camp-card .mm-deal-cta { margin-top: 18px; color: var(--mm-cream); }
+@media (max-width: 1280px) { .mm-camp-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+@media (max-width: 1100px) { .mm-camp-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 860px) {
+  .mm-camp-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .mm-camp-list { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 700px) {
+  .mm-camp-hero { min-height: 180px; padding: 28px 22px; }
+  .mm-camp-hero.has-img { min-height: 240px; }
+  .mm-camp-title, .mm-camp-card .mm-camp-title { font-size: 28px; }
+  .mm-camp-desc { font-size: 15px; }
+  .mm-camp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
 /* Home category: tile এর মাপ ঠিক (১২ → ৮ → ৫ → mobile এ ৩টা এক লাইনে), কম থাকলে মাঝখানে।
    mm-cgrid = সারি সারি (default), mm-crow = এক লাইনে slide (dashboard থেকে চালু) */
 .mm-cgrid, .mm-prow.mm-crow { --per: 12; --gap: 16px; }

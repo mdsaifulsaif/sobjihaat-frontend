@@ -147,3 +147,13 @@ export const {
     useMarkReturnedMutation,
     useGetOrderDetailsQuery,
 } = orderApi;
+// ✅ Order নেওয়ার সময় আর slot (dashboard এ সেট) — সময়ের সাথে বদলায়, তাই প্রতি মিনিটে আবার আনা
+export const orderHoursApi = baseApi.injectEndpoints({
+    endpoints: (builder) => ({
+        getOrderHours: builder.query<{ data: import('@/lib/orderHours').OrderHours }, void>({
+            query: () => ({ url: '/settings/order-hours', method: 'GET' }),
+        }),
+    }),
+});
+
+export const { useGetOrderHoursQuery } = orderHoursApi;

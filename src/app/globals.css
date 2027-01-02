@@ -1063,3 +1063,9 @@ input:focus-visible + .mm-rider-drop { outline: 2px solid var(--mm-green); outli
 .mm-state-title { font-size: 24px; font-weight: 600; margin: 16px 0 8px; }
 .mm-state-text { color: var(--mm-muted); font-size: 16px; line-height: 1.6; margin: 0 0 28px; }
 .mm-state-actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+
+/* ===== Checkout: order নেওয়ার সময়ের বার্তা ===== */
+.mm-ck-notice { display: flex; flex-direction: column; gap: 4px; margin-bottom: 16px; padding: 14px 18px; border-radius: var(--mm-r); background: var(--mm-sage); color: var(--mm-ink); font-size: 15px; line-height: 1.5; }
+.mm-ck-notice strong { font-weight: 600; }
+.mm-ck-notice-warn { background: #F8EBE5; color: var(--mm-rust); }
+.mm-ck-opt:disabled { opacity: .5; cursor: not-allowed; }

@@ -1,0 +1,26 @@
+// Home category: tile এর মাপ list এর দৈর্ঘ্যের উপর নির্ভর করে না (আগে ২টা category হলে
+// প্রতিটা অর্ধেক পাতা জুড়ে বিশাল হতো); কম হলে মাঝখানে, বেশি হলে slide
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { describe, expect, it } from "vitest";
+
+const root = path.resolve(__dirname, "..");
+const css = readFileSync(path.join(root, "src/app/globals.css"), "utf8");
+const grid = readFileSync(path.join(root, "src/components/home/sections/CategoryGrid.tsx"), "utf8");
+
+describe("home category rail", () => {
+  it("কলাম সংখ্যা category এর সংখ্যা থেকে আসে না", () => {
+    expect(grid).not.toMatch(/--mm-cols|list\.length,\s*10/);
+    expect(grid).toContain('className="mm-prow mm-crow"');
+    expect(css).toMatch(/\.mm-prow\.mm-crow \{ --per: 8;/);
+  });
+
+  it("কম category মাঝখানে থাকে", () => {
+    expect(css).toContain(".mm-crow .mm-prow-track > :first-child { margin-left: auto; }");
+    expect(css).toContain(".mm-crow .mm-prow-track > :last-child { margin-right: auto; }");
+  });
+
+  it("mobile এ product এর 2-কলাম grid নিয়ম category তে লাগে না (slide থাকে)", () => {
+    expect(css).toContain(".mm-prow:not(.mm-prow-compact):not(.mm-crow) .mm-prow-track { display: grid;");
+  });
+});

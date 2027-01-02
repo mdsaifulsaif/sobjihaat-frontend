@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import SectionHead from "./SectionHead";
+import Rail from "@/components/shared/Rail";
 import type { HomeSectionData } from "./types";
 
 
@@ -11,13 +12,16 @@ const BagIcon = () => (
   </svg>
 );
 
-export default function CategoryGrid({ section, categories }: { section: HomeSectionData; categories: any[] }) {
-  const list = categories.slice(0, section.limit || 8);
+type HomeCategory = { _id: string; slug: string; name: string; image?: string };
+
+export default function CategoryGrid({ section, categories }: { section: HomeSectionData; categories: HomeCategory[] }) {
+  const list = categories.slice(0, section.limit || 20);
   if (!list.length) return null;
   return (
     <section className="mm-wrap mm-sec" id="categories" style={{ paddingTop: 64 }}>
       <SectionHead eyebrow={section.eyebrow} title={section.title} linkLabel={section.viewAllLabel} linkHref={section.viewAllLink || "/categories"} />
-      <div className="mm-g10" style={{ ["--mm-cols" as string]: Math.min(list.length, 10) }}>
+      {/* tile এর মাপ সবসময় এক (৮টা এক লাইনে); কম হলে মাঝখানে, বেশি হলে slide */}
+      <Rail className="mm-prow mm-crow" label="categories" resetKey={list.length}>
         {list.map((cat) => {
           return (
             <Link key={cat._id} href={`/category/${cat.slug}`} className="mm-cat">
@@ -32,7 +36,7 @@ export default function CategoryGrid({ section, categories }: { section: HomeSec
             </Link>
           );
         })}
-      </div>
+      </Rail>
     </section>
   );
 }

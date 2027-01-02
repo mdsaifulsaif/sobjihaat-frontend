@@ -448,7 +448,6 @@ h6 {
 .mm-btn-l:hover { background: var(--mm-green); color: var(--mm-cream) !important; }
 .mm-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; margin-bottom: 28px; }
 
-.mm-g10 { display: grid; grid-template-columns: repeat(var(--mm-cols, 10), minmax(0, 1fr)); gap: 20px; }
 .mm-g3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 48px; }
 
 .mm-cat { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
@@ -521,14 +520,12 @@ h6 {
 .mm-card { background: #fff; border: 1px solid var(--mm-line-soft); border-radius: var(--mm-r); }
 
 @media (max-width: 1100px) {
-  .mm-g10 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .mm-g3 { grid-template-columns: minmax(0, 1fr); gap: 40px; }
   .mm-h2 { font-size: 30px; }
   .mm-sec { padding-top: 72px; }
 }
 @media (max-width: 700px) {
   .mm-wrap { padding: 0 16px; }
-  .mm-g10 { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
   .mm-h2 { font-size: 24px; }
   .mm-sec { padding-top: 56px; }
   .mm-cat span.mm-cat-name { font-size: 12px !important; }
@@ -951,9 +948,18 @@ input:focus-visible + .mm-rider-drop { outline: 2px solid var(--mm-green); outli
 @media (max-width: 1100px) { .mm-prow { --per: 4; } }
 @media (max-width: 860px) { .mm-prow { --per: 3; } .mm-prow-btn.prev { left: -12px; } .mm-prow-btn.next { right: -12px; } }
 @media (max-width: 700px) {
-  .mm-prow:not(.mm-prow-compact) .mm-prow-track { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; overflow: visible; padding: 0; }
-  .mm-prow:not(.mm-prow-compact) .mm-prow-btn { display: none; }
+  .mm-prow:not(.mm-prow-compact):not(.mm-crow) .mm-prow-track { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; overflow: visible; padding: 0; }
+  .mm-prow:not(.mm-prow-compact):not(.mm-crow) .mm-prow-btn { display: none; }
 }
+/* Home category সারি: tile এর মাপ ঠিক (৮ → ৬ → ৫ → ৪ টা এক লাইনে); কম থাকলে মাঝখানে, বেশি হলে slide */
+.mm-prow.mm-crow { --per: 8; --gap: 20px; }
+.mm-crow .mm-prow-track > :first-child { margin-left: auto; }
+.mm-crow .mm-prow-track > :last-child { margin-right: auto; }
+.mm-crow .mm-prow-btn { top: 38%; }
+@media (max-width: 1100px) { .mm-prow.mm-crow { --per: 6; } }
+@media (max-width: 860px) { .mm-prow.mm-crow { --per: 5; } }
+@media (max-width: 700px) { .mm-prow.mm-crow { --per: 4; --gap: 10px; } }
+
 /* modal এর related products: কম জায়গা — ৪টা → ৩টা → mobile এ ২টা করে slide */
 .mm-prow-compact { --per: 4; --gap: 16px; }
 @media (max-width: 860px) { .mm-prow-compact { --per: 3; } }

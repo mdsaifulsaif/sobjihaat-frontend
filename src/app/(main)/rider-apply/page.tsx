@@ -289,7 +289,9 @@ export default function RiderApplyPage() {
           </ul>
           <div className="mm-rider-help">
             <strong>Need help?</strong>
-            <span>Call <a href={`tel:${store.phone.replace(/[^\d+]/g, "")}`} className="mm-link">{store.phone}</a></span>
+            {store.phone && (
+              <span>Call <a href={`tel:${store.phone.replace(/[^\d+]/g, "")}`} className="mm-link">{store.phone}</a></span>
+            )}
             <span>Email <a href={`mailto:${store.email}`} className="mm-link">{store.email}</a></span>
           </div>
         </aside>

@@ -34,7 +34,7 @@ export const DEFAULT_STORE_SETTINGS: StoreSettings = {
 
 /** "01783-176838" → "8801783176838" (tel: / wa.me লিংকের জন্য) */
 export const intlNumber = (phone: string) => {
-  const digits = phone.replace(/\D/g, "");
+  const digits = String(phone || "").replace(/\D/g, "");
   if (digits.startsWith("880")) return digits;
   if (digits.startsWith("0")) return `88${digits}`;
   return digits;

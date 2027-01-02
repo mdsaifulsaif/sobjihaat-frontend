@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import NetworkStatus from "@/components/shared/NetworkStatus";
 import "./globals.css";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import { ReduxProvider } from "@/redux";
@@ -72,6 +73,7 @@ export default function RootLayout({
         <AuthSessionProvider >
           <ReduxProvider>
             <Toaster position="top-center" reverseOrder={false} />
+            <NetworkStatus />
             {children}
           </ReduxProvider>
         </AuthSessionProvider>

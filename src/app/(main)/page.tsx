@@ -5,7 +5,7 @@ import { serverFetch } from "@/services/api";
 type Res<T> = { data?: T } | null;
 
 export default async function Home() {
-  const res = await serverFetch<Res<HomeSectionData[]>>("/home-sections", { tags: ["home-sections", "products"] });
+  const res = await serverFetch<Res<HomeSectionData[]>>("/home-sections", { tags: ["home-sections", "products"], required: true });
   const sections = res?.data || [];
   const has = (type: SectionType) => sections.some((s) => s.type === type);
   const hasPromoGrid = sections.some((s) => s.type === "banner" && s.variant === "grid");

@@ -7,6 +7,7 @@ import { useSession } from "next-auth/react";
 import { useAppDispatch, useAppSelector } from "@/redux";
 import { clearCart, setPlacingOrder } from "@/redux/slices/cartSlice";
 import { useCreateOrderMutation } from "@/redux/api/orderApi";
+import { clearCheckoutKey, getCheckoutKey } from "@/lib/checkoutKey";
 import {
   useGetPaymentConfigQuery,
   useInitOnlinePaymentMutation,
@@ -332,9 +333,13 @@ const CheckoutContent = () => {
       orderData.paymentMethod = "cod";
     }
 
+    // একই checkout আবার পাঠালে (double click/দুই tab/timeout) দ্বিতীয় order হয় না
+    orderData.requestKey = getCheckoutKey(orderData);
+
     dispatch(setPlacingOrder(true));
     try {
       const res: any = await createOrder(orderData).unwrap();
+      clearCheckoutKey();
       const created = res?.data;
       const orderRef = encodeURIComponent(created?.orderNumber || "");
 

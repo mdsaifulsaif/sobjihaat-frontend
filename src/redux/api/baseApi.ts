@@ -7,6 +7,7 @@ import {
     fetchBaseQuery,
 } from '@reduxjs/toolkit/query/react';
 import { getSession, signOut } from 'next-auth/react';
+import { withNetworkPolicy } from './networkPolicy';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -43,7 +44,7 @@ const fetchLatestSessionToken = async (): Promise<string | null> => {
     return sessionRefreshPromise;
 };
 
-const rawBaseQuery = fetchBaseQuery({
+const rawBaseQuery = withNetworkPolicy(fetchBaseQuery({
     baseUrl: API_URL,
     credentials: 'include',
     prepareHeaders: async (headers) => {
@@ -71,7 +72,7 @@ const rawBaseQuery = fetchBaseQuery({
 
         return headers;
     },
-});
+}));
 
 const baseQueryWithReauth: BaseQueryFn<
     string | FetchArgs,
@@ -96,6 +97,8 @@ const baseQueryWithReauth: BaseQueryFn<
 export const baseApi = createApi({
     reducerPath: 'api',
     baseQuery: baseQueryWithReauth,
+    // net চলে গিয়ে ফিরে এলে খোলা page এর data আবার আনা
+    refetchOnReconnect: true,
     tagTypes: [
         'Stats', 'Orders', 'Products', 'Users', 'Analytics', 'PageContent',
         'SiteContent', 'Categories', 'Payments', 'Shipping', 'Coupons',

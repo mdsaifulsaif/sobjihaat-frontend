@@ -1051,3 +1051,15 @@ input:focus-visible + .mm-rider-drop { outline: 2px solid var(--mm-green); outli
 .mm-offer-code { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; margin-top: 18px; padding: 0 6px 0 16px; border: 1px solid var(--mm-input); border-radius: 999px; background: #fff; font: inherit; font-weight: 700; letter-spacing: .08em; color: var(--mm-ink); cursor: pointer; }
 .mm-offer-code:hover { border-color: var(--mm-green); }
 .mm-offer-copy { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 999px; background: var(--mm-green); color: var(--mm-cream); font-size: 13px; letter-spacing: 0; font-weight: 600; }
+
+/* ===== Network status bar (net চলে গেলে / ফিরে এলে) ===== */
+.mm-net { position: fixed; top: 0; left: 0; right: 0; z-index: 1000; padding: 10px 16px; text-align: center; font: 600 14px/1.4 var(--mm-font); background: var(--mm-ink); color: var(--mm-cream); }
+.mm-net-on { background: var(--mm-green); }
+
+/* ===== Error / not-found page ===== */
+.mm-state { min-height: 70vh; display: flex; align-items: center; justify-content: center; padding: 48px 20px; background: var(--mm-bg); color: var(--mm-ink); font-family: var(--mm-font); }
+.mm-state-box { max-width: 460px; text-align: center; }
+.mm-state-code { font-size: 64px; line-height: 1; font-weight: 700; letter-spacing: -.03em; color: var(--mm-green); margin: 0; }
+.mm-state-title { font-size: 24px; font-weight: 600; margin: 16px 0 8px; }
+.mm-state-text { color: var(--mm-muted); font-size: 16px; line-height: 1.6; margin: 0 0 28px; }
+.mm-state-actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }

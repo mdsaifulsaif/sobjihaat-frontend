@@ -53,6 +53,7 @@ const AvailableOrdersTable = () => {
 
   const orders: RiderOrder[] = Array.isArray(availableData?.data) ? availableData.data : [];
   const meta = availableData?.meta;
+  const otherAreasLocked = meta?.otherAreasAllowed === false;
   const isBusy = isAccepting;
 
   const handleAccept = async (id: string) => {
@@ -91,10 +92,12 @@ const AvailableOrdersTable = () => {
 
       {/* Toolbar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white rounded-sm border border-gray-200 p-4 shadow-xs">
-        <label className="flex items-center gap-2 text-sm font-medium text-gray-600 cursor-pointer">
+        {/* নিজের area তে order থাকলে অন্য area দেখা যায় না (server ও তাই মানে) */}
+        <label className={`flex items-center gap-2 text-sm font-medium ${otherAreasLocked ? "text-gray-400 cursor-not-allowed" : "text-gray-600 cursor-pointer"}`}>
           <input
             type="checkbox"
-            checked={showAllAreas}
+            disabled={otherAreasLocked}
+            checked={showAllAreas && !otherAreasLocked}
             onChange={(e) => {
               setShowAllAreas(e.target.checked);
               setPage(1);
@@ -102,6 +105,7 @@ const AvailableOrdersTable = () => {
             className="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500"
           />
           Show all areas
+          {otherAreasLocked && <span className="text-xs font-normal">(নিজের এলাকার অর্ডার আগে নিন)</span>}
         </label>
 
         <button
